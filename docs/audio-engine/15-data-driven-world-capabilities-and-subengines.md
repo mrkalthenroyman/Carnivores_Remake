@@ -1,11 +1,11 @@
 # Data-Driven World Capabilities and Modular Audio Sub-Engines
 
 **Document ID:** CRE-AUDIO-016  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 02, 03, 04, 07, 08, 12, 13 and 14
+**Related:** Documents 02, 03, 04, 07, 08, 12, 13, 14, 16 and 17
 
 > تحدد هذه الوثيقة كيف يصف محتوى العالم قدراته واحتياجاته عبر بيانات منظمة، وكيف يحول المحرك تلك البيانات إلى وحدات ومحركات فرعية متاحة ونطاقات عمل وطلبات تنفيذ. كما تحدد بنية مصدرية مقسمة إلى sub-engines متخصصة تتشارك نواة واحدة. المخططات والأمثلة توضيحية وليست قراراً نهائياً بصيغة TOML أو API أو build system. لم يُنفذ أي resolver أو registry أو sub-engine runtime بعد.
 
@@ -535,6 +535,20 @@ tests/
 
 ---
 
+## 8.8 Heterogeneous propagation fields and shared sensor queries
+
+لا يكفي أن يخزن prepared map هوية المادة والفراغ والبوابة فقط؛ يمكن أن يحمل أيضاً ملخصات انتقال مرتبطة بنوع الوسط والقناة الفيزيائية. تختلف سرعة الوصول عن فقد الطاقة وعن الترشيح الطيفي وعن استجابة المستقبل، لذلك لا تختزل هذه القيم في معامل volume عام.
+
+يمكن أن تتضمن الحقول الثابتة المخبوزة effective propagation-speed models أو wave-mode metadata حيث تدعمها المادة، وfrequency-dependent attenuation/absorption summaries، واستجابات حدود المواد والوسط، وprobes أو region/portal summaries. أما الحرارة والرياح والتدفق وتبدل حالة الماء والانهيارات والتشققات وغيرها من المتغيرات الحية فتصل كـ overlays/deltas ذات revisions.
+
+لا نفترض أن سرعة الصوت في الهواء العادي تتغير كثيراً بين الترددات. قد يكون التوهين معتمداً على التردد بدرجة ملحوظة، بينما لا تستخدم frequency-dependent propagation velocity إلا في وسط/نموذج مشتت يبررها. تأخر الوصول لا يعني ارتفاع الصوت أو وضوحه. ويجب أن تبقى الموجات الأرضية/البنيوية قنوات منفصلة عن PCM الهوائي.
+
+تستهلك أجهزة القياس واجهة propagation query المشتركة نفسها، لكن كل جهاز يقرأ القناة الفيزيائية التي صمم لها: مقياس زلازل مثلاً يستقبل ground-borne wave/motion estimates، لا صوت السماعات. وتحدد معايرته وحساسيته ونطاقه وضوضاؤه وعدم يقينه القراءة النهائية. الخريطة prior مكاني وليست قياساً حياً أو معرفة شاملة.
+
+التفاصيل والعقود والاختبارات المقترحة في الوثيقة 17 — Heterogeneous Propagation Fields and Acoustic Sensor Queries.
+
+---
+
 ## 9. Architecture baseline before implementation
 
 نقترح عدم بدء تنفيذ المحرك الإنتاجي قبل اجتياز بوابة مراجعة معمارية. لا تعني البوابة تجميد كل فكرة مستقبلية؛ بل تثبيت العقود والقرارات التي سيعتمد عليها باقي الكود.
@@ -626,4 +640,4 @@ tests/
 
 ---
 
-**End of CRE-AUDIO-016 — Version 0.4.0**
+**End of CRE-AUDIO-016 — Version 0.5.0**
