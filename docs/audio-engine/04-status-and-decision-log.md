@@ -120,7 +120,14 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | BIO-001 | Define creature environmental sensing profiles | Planned | Species/individual hearing, vibration, waterborne/structure channels, attention and early responses |
 | BIO-002 | Bind locomotion and contact to acoustic/vibration emission | Planned | Generate player/creature movement stimuli from movement, mass, speed, surface and contact rather than visibility |
 | TEST-006 | Build multi-hazard early-warning reference scenarios | Planned | Volcano, flood/water surge, avalanche and storm with evidence confidence and sensor limitations |
-| TEST-007 | Build biological environmental and footsteps perception scenes | Planned | Creature early-wave response, different profiles, and movement detection across multiple materials |\n| HAZ-003 | Define shared World Hazard Evidence Contract | Planned | Stable IDs, provenance, time windows, modality, units, uncertainty, quality and revisions |\n| HAZ-004 | Define hazard horizons and state transitions | Planned | Long-term assessment, probabilistic forecast, anomaly/unrest, early warning after onset, incident detection |\n| HAZ-005 | Define sudden/unclassified incident response | Planned | Unknown creature, unexpected external impact, explosion and collapse without forecast precursor |\n| HAZ-006 | Define hazard evidence adapters by hazard family | Planned | Seismic, volcanic, flood, avalanche, severe storm and external-object evidence |\n| HAZ-007 | Define evidence fusion, confidence and stale-data policy | Planned | Preserve provenance and separate probability, severity, confidence, lead time and coverage |\n| BIO-003 | Define shared hazard evidence access for biological receivers | Planned | Same world evidence source with species/individual-specific modality, availability and response |\n| TEST-008 | Build forecast/early-warning/sudden-incident lifecycle tests | Planned | Long-horizon risk, rolling forecast, post-onset alert and no-precursor incident |
+| TEST-007 | Build biological environmental and footsteps perception scenes | Planned | Creature early-wave response, different profiles, and movement detection across multiple materials |
+| HAZ-003 | Define shared World Hazard Evidence Contract | Planned | Stable IDs, provenance, time windows, modality, units, uncertainty, quality and revisions |
+| HAZ-004 | Define hazard horizons and state transitions | Planned | Long-term assessment, probabilistic forecast, anomaly/unrest, early warning after onset, incident detection |
+| HAZ-005 | Define sudden/unclassified incident response | Planned | Unknown creature, unexpected external impact, explosion and collapse without forecast precursor |
+| HAZ-006 | Define hazard evidence adapters by hazard family | Planned | Seismic, volcanic, flood, avalanche, severe storm and external-object evidence |
+| HAZ-007 | Define evidence fusion, confidence and stale-data policy | Planned | Preserve provenance and separate probability, severity, confidence, lead time and coverage |
+| BIO-003 | Define shared hazard evidence access for biological receivers | Planned | Same world evidence source with species/individual-specific modality, availability and response |
+| TEST-008 | Build forecast/early-warning/sudden-incident lifecycle tests | Planned | Long-horizon risk, rolling forecast, post-onset alert and no-precursor incident |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -204,7 +211,8 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
 - Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.
 - Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.
-- Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.\n- Added the World Hazard Evidence and Warning Contract: time-horizon separation, earthquake probability versus prediction, rolling volcanic forecasts, shared evidence provenance, and sudden/unclassified incident detection for unknown creatures, impacts and explosions.
+- Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.
+- Added the World Hazard Evidence and Warning Contract: time-horizon separation, earthquake probability versus prediction, rolling volcanic forecasts, shared evidence provenance, and sudden/unclassified incident detection for unknown creatures, impacts and explosions.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -651,7 +659,10 @@ This section preserves important ideas that require investigation.
 - Which hazard-relevant world variables are already simulated, and which would require an authoritative World/Environment feature?
 - Which evidence channels are sufficient for each warning type, and how should confidence/false alarms be handled?
 - What localization can one handheld receiver support versus a multi-station network?
-- Which environmental signal modalities can each creature species/individual perceive?\n- How should each hazard family distinguish long-term probability, rolling forecast, unrest and post-onset early warning?\n- Which hazards can enter only through incident detection because no reliable precursor exists?\n- What evidence/provenance fields are required to audit a warning decision?
+- Which environmental signal modalities can each creature species/individual perceive?
+- How should each hazard family distinguish long-term probability, rolling forecast, unrest and post-onset early warning?
+- Which hazards can enter only through incident detection because no reliable precursor exists?
+- What evidence/provenance fields are required to audit a warning decision?
 - Which locomotion/contact parameters should affect movement emissions on each surface?
 
 Every resolved question should become a numbered decision in this document.
