@@ -442,4 +442,17 @@ ECS وDOD ليسا مترادفين ولا يضمن أي منهما الأداء
 
 ---
 
-**End of CRE-AUDIO-009 — Version 0.1.0**
+## 15. Individual perception and attention ownership
+
+لا ينبغي أن يحمل HearingProfile وحده كل الاختلافات بين المخلوقات. يجب أن تبقى الخصائص التالية منفصلة في World ECS/AI:
+- stable individual hearing traits;
+- current attention/vigilance and task load;
+- habituation and novelty response;
+- learned acoustic recognition and memory;
+- AI interpretation and action policy.
+
+قد يسمع فردان الإشارة الفيزيائية نفسها، لكن ينتبه أحدهما إليها ويتجاهلها الآخر. وقد ينتبه كلاهما لكن يتعرف الخبير على النداء بينما يظل المبتدئ غير متأكد. لا تسجل هذه الحالات كاختلاف في انتشار الصوت أو كفشل في الحساسية البيولوجية. التفاصيل في الوثيقة 10.
+
+---
+
+**End of CRE-AUDIO-009 — Version 0.2.0**
