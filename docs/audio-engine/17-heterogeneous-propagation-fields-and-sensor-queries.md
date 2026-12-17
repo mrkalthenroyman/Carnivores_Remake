@@ -1,11 +1,11 @@
 # Heterogeneous Propagation Fields and Acoustic Sensor Queries
 
 **Document ID:** CRE-AUDIO-018  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 02, 07, 08, 09, 10, 15 and 16
+**Related:** Documents 02, 07, 08, 09, 10, 15, 16 and 18
 
 > تحدد هذه الوثيقة كيف تختلف خصائص انتقال الصوت والاهتزاز من وسط إلى آخر ومن منطقة إلى أخرى، وكيف تستخدم المحاكاة وأجهزة الاستشعار حقول الانتشار المشتركة. وهي مواصفة تخطيطية؛ لا تعني أن solver أو خريطة انتشار أو جهاز قياس قد نُفذ.
 
@@ -221,6 +221,14 @@
 
 ---
 
+## 8.4 Shared fields for hazard inference and biological receivers
+
+يمكن أن تستخدم منظومات hazard assessment وأجهزة الإنذار والمخلوقات نتائج propagation fields نفسها، مع إضافة world-state evidence من النظام المالك للخطر. لا تنشئ هذه المستهلكات حقول انتشار خاصة أو تنسخ الحقائق الفيزيائية إلى ملفات الأجهزة. وتكون readings وconfidence والإنذارات حالات مشتقة.
+
+قد يكون signal query جزءاً من منظومة أوسع: مستوى الماء أو الثلج أو الضغط من World Simulation، واهتزاز أرضي/صوت من propagation field، وقياس مستقل من sensor. تدمج منظومة التقدير الأدلة المتوافقة فقط، وتحتفظ بمصدر كل دليل وزمنه وrevision والثقة.
+
+تستهلك المخلوقات نفس المجالات وتختلف النتائج بحسب profile. وتأتي انبعاثات الخطوات من locomotion/world physics وتنتقل بالقنوات المناسبة؛ لا تتولد بناءً على الرؤية. تفاصيل الإنذار المبكر والاستجابة الحيوية في الوثيقة 18.
+
 ## 9. Worked scenarios
 
 ### 9.1 One event, different media
@@ -293,4 +301,4 @@
 
 ---
 
-**End of CRE-AUDIO-018 — Version 0.1.0**
+**End of CRE-AUDIO-018 — Version 0.2.0**
