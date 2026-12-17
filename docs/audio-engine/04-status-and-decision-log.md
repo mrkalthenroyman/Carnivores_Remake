@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v1.5.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v1.6.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -49,7 +49,8 @@
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
 | Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |
 | Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |
-| Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed acoustic map preparation, and separation of world events, propagation, receiver detection and player output documented; no scheduler implementation |
+| Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
+| Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -101,6 +102,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | BAKE-009 | Define local invalidation for dynamic world changes | Planned | Revision/delta updates only affected region/material/portal/source caches and bake dependencies |
 | EVT-001 | Formalize event occurrence, propagation and receiver-specific arrival/detection | Planned | Preserve one world event independently of player presence; evaluate distinct arrivals and detection results per receiver |
 | EVT-002 | Separate world stimulus/perception from player PCM rendering/output | Planned | AI/creature stimuli never depend on player mute, camera or PCM generation; render only the player's received result |
+| EVT-003 | Define causal world-event graph and secondary-event contract | Planned | Preserve parent/causal-chain identity, new event origin/time, deduplication and persistence for cascading disturbances |
+| PHY-001 | Define World Physics / acoustic-vibration coupling boundary | Planned | Audio estimates typed pressure/vibration inputs; World Physics owns fracture, fall, collapse and authoritative object state |
+| MP-001 | Define per-player receiver profiles and perception results | Planned | Separate hearing traits, condition/equipment, attention, habituation and learned regional familiarity |
+| MP-002 | Define multiplayer event authority and replication contract | Planned | Shared event/world state, causal IDs, validated gameplay-relevant perception and client-local output |
+| SENSOR-001 | Define acoustic-map-assisted instrument query contract | Planned | Reuse baked region/material/portal data with live measurements and bounded sensor profiles/uncertainty |
+| TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
+| TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -336,6 +344,24 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Represent event occurrence as a world fact independent of player presence, camera visibility or player output. Propagation advances event/signal summaries through the world over time. Each receiver then gets its own arrival result and detection/recognition outcome according to location, modality, hearing/sensor profile, masking and attention; AI/Gameplay owns the reaction decision. Player rendering independently generates/mixes only the signal arriving at the player. Player Master/Mute/output-device state must not alter event occurrence, propagation or creature perception. Do not generate PCM for every world event or every distant receiver when a compact stimulus/propagation representation is sufficient.  
 **Reason:** The player is one receiver among many, not the cause or center of world simulation. Distant low-level sound may reach the player while nearby creatures receive stronger stimuli, and events must still affect creatures when the player cannot hear them.
 
+### DEC-028 — Physical world events and acoustic propagation form a causal chain without sharing ownership
+
+**Status:** Proposed architecture  
+**Decision:** Represent physical disturbances, propagation channels, receiver outcomes and secondary world events as related but distinct records. World Physics/Gameplay owns object state transitions such as fracture, tree fall and slope collapse. Audio/propagation systems provide typed pressure/vibration estimates and receiver results but do not mutate object state directly. Each important secondary event receives a new identity and parent/causal-chain reference.  
+**Reason:** An event may cause physical change even when no listener exists, and the resulting impact may create a new audible event. Keeping ownership separate prevents volume/PCM playback from becoming an accidental physics command and enables natural-disaster chains.
+
+### DEC-029 — Multiplayer shares world causality but not receiver perception
+
+**Status:** Proposed architecture  
+**Decision:** Maintain one authoritative shared event/world state. Evaluate arrival, detection, recognition and attention for each player/creature/sensor using that receiver's position, profile and current state. Separate stable sensory traits from temporary condition, attention, habituation and learned familiarity. Shared world changes and gameplay-relevant perception require authority validation; PCM and output-device behavior remain client-local.  
+**Reason:** Players can receive different outcomes from the same event without duplicating the world simulation or allowing local audio settings to alter shared gameplay.
+
+### DEC-030 — Acoustic bake is a spatial prior for sensors, not a live measurement
+
+**Status:** Proposed architecture  
+**Decision:** Permit instruments to reuse baked geometry/material/portal/probe data when interpreting live acoustic or vibration measurements. A device remains a bounded receiver or active emitter/receiver with explicit bandwidth, sensitivity, noise, dynamic range, directionality, calibration and uncertainty. Dynamic world revisions must be reflected in sensor queries.  
+**Reason:** Prepared map data can support future player equipment without granting omniscient knowledge or bypassing sensor physics and limitations.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -476,6 +502,18 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; expanded in document 08 v0.3.0 and document 15 v0.3.0. No propagation/event runtime is implemented.
 
+### OBS-021 — Physical disturbance can matter without audible perception
+
+**Observation:** A seismic or other mechanical disturbance may alter a tree, rock, slope or structure even if no player or creature hears it. A later fracture/fall/impact can generate a separate sound event that nearby receivers do hear.  
+**Action:** Define the physical-to-acoustic coupling boundary, supported vibration channels, body-response inputs, event lineage and secondary-event lifecycle. Never use PCM volume alone as a physical force.  
+**Status:** Proposed architecture; documented in documents 08 and 16. No World Physics coupling or cascade runtime is implemented.
+
+### OBS-022 — Multiplayer listeners share events but not necessarily perception
+
+**Observation:** Players at different positions or with different hearing traits, equipment, attention and regional experience may detect or recognize the same event differently. A resident may understand a familiar sound pattern better than a newcomer without receiving a physically stronger signal.  
+**Action:** Define server-authoritative world/event state, per-player Receiver Profiles, shared propagation reuse, validated perception results and client-local rendering.  
+**Status:** Proposed architecture; documented in document 16. No multiplayer or receiver runtime is implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -529,6 +567,12 @@ This section preserves important ideas that require investigation.
 - What receiver spatial-index strategy finds relevant creatures without testing every event against every entity?
 - Which player-hearing presentation threshold belongs to game audio design, separate from device Master/Mute controls?
 - What compact propagation summary is sufficient for dormant regions without retaining PCM waveforms?
+- Which physical disturbance quantities must World Physics expose to evaluate tree fracture, rockfall and slope instability?
+- Which secondary events require unique IDs, and which small repeated disturbances can be coalesced safely?
+- What event/cascade budgets and hysteresis policies preserve important world outcomes under load?
+- Which multiplayer perception outcomes affect authoritative Gameplay and which remain client-local presentation?
+- How should per-player hearing traits, temporary conditions, equipment and learned regional familiarity be persisted and replicated?
+- Which first acoustic instrument should consume baked map data, and what uncertainty/calibration fields must it expose?
 
 Every resolved question should become a numbered decision in this document.
 
@@ -567,4 +611,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.1.0**
+**End of CRE-AUDIO-005 — Version 1.2.0**
