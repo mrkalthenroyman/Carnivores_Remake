@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.7.0  
+**Version:** 1.8.0  
 **Status:** Living document  
 **Last updated:** 2026-12-18
 
@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v2.1.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v2.2.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -43,6 +43,7 @@
 | ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
 | Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation/sensitization, episodic acoustic memory, learned associations, social cues, active/passive acoustic localization and sensory remapping specified; no implementation |
+| Event investigation and AI decision provenance | Proposed / Planned | Causal event graphs, receiver observation history, decision traces and player/developer evidence views specified; no implementation |
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
@@ -141,6 +142,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | TEST-012 | Build individual acoustic memory divergence scene | Planned | Same-species individuals retain/retrieve a shared sound differently due to attention, experience and individual traits |
 | TEST-013 | Build social-cue-without-hearing scene | Planned | Creature observes herd panic and reacts without receiving or remembering the original sound |
 | TEST-014 | Build unknown-source recall and ambiguous-match tests | Planned | Remember an acoustic pattern without source identity; later similar cue retrieves memory with bounded confidence |
+| INVEST-001 | Define event/evidence causal graph and investigation contract | Planned | Typed causal/inferential/coincidence links, evidence provenance, confidence and unresolved/contradicted states |
+| TRACE-001 | Define per-creature AI decision provenance contract | Planned | Policy version, receiver observations, retrieved memories, context factors, candidate actions, constraints and selected action |
+| INVEST-002 | Define player/developer investigation access tiers | Planned | Player sees discovered evidence/hypotheses; developer tools can inspect recorded simulation and AI provenance |
+| TRACE-002 | Define bounded trace persistence and deterministic replay | Planned | Event-triggered snapshots, ring buffers, persistence tiers, budgets and rules/data versioning |
+| TEST-015 | Build gunshot/avalanche misleading-correlation investigation scene | Planned | Shot coincides with slide but direct physical trigger is herd loading/ground motion; preserve uncertainty in player view |
+| TEST-016 | Build divergent herd decisions and explanation scene | Planned | Individuals hear/ignore/remember differently, select distinct actions and produce independently inspectable traces |
+| TEST-017 | Build incomplete-evidence and hypothesis-revision scene | Planned | Player cannot know a hidden cause until evidence is found; later evidence can revise a prior hypothesis |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -466,6 +474,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** A world event is not automatically stored by every creature. A durable memory trace may form only from what that receiver detected/attended/encoded; the trace may preserve an acoustic pattern while source identity and cause remain unknown. Memory retention/retrieval depends on salience, context, attention, repetition, learned outcomes and individual traits, not age alone. Retrieval informs AI but does not dictate behavior. Observed group panic is a separate social cue, not proof that the observer heard the original sound.  
 **Reason:** Preserve individual experience, uncertainty and behavioral diversity without granting creatures omniscient world history or uniform species-wide reactions.
 
+### DEC-041 — Event investigation preserves causal uncertainty and decision provenance
+
+**Status:** Proposed architecture  
+**Decision:** Keep authoritative world-event causality, receiver observations, individual memory, AI decision provenance and investigator hypotheses as distinct linked records. Record structured factors/reason codes and policy/data versions rather than invented internal monologues. Distinguish confirmed causal links from coincidence, inference, unresolved hypotheses and contradicted claims. Player access is limited to discovered evidence; developer diagnostics may inspect recorded simulation traces. Use bounded event-triggered capture and persistence.
+**Reason:** Make emergent events and divergent creature decisions understandable and debuggable without granting omniscient knowledge or falsely attributing causes.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -642,6 +656,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define receiver-local acoustic observations, episodic traces, generalized patterns, learned associations, confidence/unknown-source handling, bounded retention and separate social observations. Keep AI action separate from memory retrieval.  
 **Status:** Proposed architecture; specified in document 10 v0.2.0 and integrated into the main specification and roadmap. No individual-memory or learning runtime is implemented.
 
+### OBS-028 — Investigation must distinguish event truth, individual knowledge and inferred explanation
+
+**Observation:** Players may mistake temporal coincidence for physical causation, while developers may need to inspect the actual recorded world/AI chain. Different creatures can hear, ignore, remember and react differently; their individual decisions may produce collective outcomes without a uniform group policy. A player should be able to build and revise hypotheses from discovered evidence, including cases where the cause remains unknown.
+**Action:** Define an event/evidence graph, per-receiver observation traces, AI decision provenance, investigation access tiers, causal confidence/status and bounded trace retention. Test misleading correlations, incomplete evidence, contradictory observations and different audience views.
+**Status:** Proposed architecture; specified in document 21 and integrated into the main specification, Doc10, roadmap and status log. No investigation or decision-trace runtime exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -661,6 +681,12 @@ This section preserves important ideas that require investigation.
 - How should uncertain acoustic matches retrieve memories without falsely revealing source identity or cause?
 - How should AI combine retrieved memory, current needs, risk state and social observations?
 - Which social cues should influence a creature that did not hear the original event, and how is that observation kept separate from acoustic memory?
+- Which event/cause links can World Physics assert authoritatively, and which must remain inference or unknown?
+- What decision factors/reason codes provide useful AI explanation without locking the engine to one AI algorithm?
+- Which traces are available to the player, and which are reserved for developer diagnostics?
+- How should causal hypotheses retain supporting and contradictory evidence over time?
+- What persistence and per-region/per-individual budget is justified for event and decision traces?
+- Which snapshots, random seeds and policy/data versions are required for meaningful deterministic replay?
 - Which regions should support active sonar, passive localization, acoustic-to-visual or optical-to-audio strategies?
 - How should uncertainty be presented when sensors localize sources through snow, fog, reflections or strong absorption?
 - How will World Engine expose spaces and portals?
@@ -760,4 +786,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.7.0**
+**End of CRE-AUDIO-005 — Version 1.8.0**
