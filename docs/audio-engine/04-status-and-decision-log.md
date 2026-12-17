@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.8.0  
+**Version:** 1.9.0  
 **Status:** Living document  
 **Last updated:** 2026-12-18
 
@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v2.2.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v2.3.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -44,6 +44,7 @@
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
 | Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation/sensitization, episodic acoustic memory, learned associations, social cues, active/passive acoustic localization and sensory remapping specified; no implementation |
 | Event investigation and AI decision provenance | Proposed / Planned | Causal event graphs, receiver observation history, decision traces and player/developer evidence views specified; no implementation |
+| Acoustic world information and multi-consumer data architecture | Proposed / Planned | Shared data lifecycle and distinct access/ownership for map tools, World Simulation, developers, players and creature receivers specified; no implementation |
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
@@ -149,6 +150,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | TEST-015 | Build gunshot/avalanche misleading-correlation investigation scene | Planned | Shot coincides with slide but direct physical trigger is herd loading/ground motion; preserve uncertainty in player view |
 | TEST-016 | Build divergent herd decisions and explanation scene | Planned | Individuals hear/ignore/remember differently, select distinct actions and produce independently inspectable traces |
 | TEST-017 | Build incomplete-evidence and hypothesis-revision scene | Planned | Player cannot know a hidden cause until evidence is found; later evidence can revise a prior hypothesis |
+| WINFO-001 | Define acoustic-world information lifecycle and consumer contracts | Planned | Shared IDs/provenance/revisions across world facts, emissions, propagation, observations, memories, decisions and presentation |
+| WINFO-002 | Define map/content-tool integration for acoustic data | Planned | Geometry/material manifests, offline bake/probe results, validation views and local re-bake/invalidation |
+| WINFO-003 | Define consumer-specific information access | Planned | Separate map, World Simulation, developer, player/equipment and creature views; prevent omniscient knowledge leakage |
+| WORLD-001 | Define persistent event/state history for inactive regions | Planned | Time/LOD policy, event summaries, re-entry updates and no replay of historical PCM |
+| TEST-018 | Build shared-world multi-consumer consistency scene | Planned | Map tools, developer diagnostics, player sensors and creatures reuse one authoritative event/propagation source |
+| TEST-019 | Build map-edit and acoustic-data invalidation scene | Planned | Change geometry/material locally, invalidate only dependent baked/derived data and preserve unrelated region data |
+| TEST-020 | Build inactive-region persistence/re-entry scene | Planned | Region evolves during absence; return loads state/evidence without replaying past sound or creating player-centric events |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -480,6 +488,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Keep authoritative world-event causality, receiver observations, individual memory, AI decision provenance and investigator hypotheses as distinct linked records. Record structured factors/reason codes and policy/data versions rather than invented internal monologues. Distinguish confirmed causal links from coincidence, inference, unresolved hypotheses and contradicted claims. Player access is limited to discovered evidence; developer diagnostics may inspect recorded simulation traces. Use bounded event-triggered capture and persistence.
 **Reason:** Make emergent events and divergent creature decisions understandable and debuggable without granting omniscient knowledge or falsely attributing causes.
 
+### DEC-042 — Acoustic data is a reusable world-information product for multiple consumers
+
+**Status:** Proposed architecture  
+**Decision:** Treat source emissions, propagation fields, event history, receiver observations, memory traces and investigation results as valuable but distinct information products. Map/content tools, World/Environment/Physics, developer diagnostics, players/equipment and creature receivers may reuse shared authoritative IDs/handles/snapshots/revisions, but receive different scoped information. Audio does not own geometry, material state, creature memory or AI decisions. Preserve provenance, uncertainty, access boundaries, inactive-region persistence and bounded storage/queries.
+**Reason:** Make acoustic simulation useful to the full world and its inhabitants without turning Audio into the owner of every subsystem or duplicating physical truth.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -662,6 +676,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define an event/evidence graph, per-receiver observation traces, AI decision provenance, investigation access tiers, causal confidence/status and bounded trace retention. Test misleading correlations, incomplete evidence, contradictory observations and different audience views.
 **Status:** Proposed architecture; specified in document 21 and integrated into the main specification, Doc10, roadmap and status log. No investigation or decision-trace runtime exists.
 
+### OBS-029 — Acoustic simulation provides shared information to multiple world consumers
+
+**Observation:** Acoustic source/propagation data and its derived observations are useful beyond player audio. Map/content tools can use geometry/material inputs and baked acoustic results; World/Environment/Physics can use explicitly typed disturbance evidence; developers can inspect causal and decision traces; players can investigate discovered evidence; and creatures form receiver-local observations and memories. These consumers share world truth but must not receive identical knowledge.
+**Action:** Define a common information lifecycle and consumer-specific access contracts with provenance, revisions, uncertainty, persistence/LOD and bounded cost. Preserve subsystem ownership and distinguish authoritative facts from observations, memories, estimates, hypotheses and presentation.
+**Status:** Proposed architecture; documented in document 22 and integrated into the main specification, roadmap and status log. No multi-consumer data pipeline or runtime integration exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -687,6 +707,11 @@ This section preserves important ideas that require investigation.
 - How should causal hypotheses retain supporting and contradictory evidence over time?
 - What persistence and per-region/per-individual budget is justified for event and decision traces?
 - Which snapshots, random seeds and policy/data versions are required for meaningful deterministic replay?
+- Which acoustic/propagation data should be exposed to map-authoring tools, and in what representation?
+- What are the consumer-specific access rules for map tools, World Simulation, developer diagnostics, players and creatures?
+- Which world/event histories must persist across inactive regions, and what summary/LOD policy preserves important causal outcomes?
+- Which shared identifiers, revisions and invalidation rules unify static bake data, dynamic world changes and receiver observations?
+- What data can be retained as compact evidence without retaining raw sound or duplicating authoritative world state?
 - Which regions should support active sonar, passive localization, acoustic-to-visual or optical-to-audio strategies?
 - How should uncertainty be presented when sensors localize sources through snow, fog, reflections or strong absorption?
 - How will World Engine expose spaces and portals?
@@ -786,4 +811,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.8.0**
+**End of CRE-AUDIO-005 — Version 1.9.0**
