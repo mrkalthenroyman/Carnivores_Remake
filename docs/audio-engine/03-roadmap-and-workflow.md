@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-18
 
@@ -362,6 +362,17 @@
 - model observed herd panic/alarm posture as a social cue independent of hearing or remembering the original event.
 - verify old high-salience memory versus recent low-salience exposure, conspecific divergence, ambiguous pattern matches, social cues without original hearing and bounded deterministic memory updates.
 
+### P29 — World Event Investigation and AI Decision Provenance
+
+- define distinct world-event, receiver-observation, individual-memory, AI-decision and investigator-evidence records.
+- formalize typed causal/evidence edges and statuses for confirmed simulation causes, supported inference, plausible hypothesis, unknown and contradicted.
+- record compact per-decision provenance: policy version, relevant context, observations, retrieved memories, confidence, candidate actions, constraints/reason codes, selected action and outcome.
+- preserve individual decision traces rather than inventing one uniform herd decision; represent social observations separately from hearing the originating event.
+- separate player-facing evidence and hypotheses from developer diagnostics and authoritative simulation knowledge.
+- build a misleading-correlation avalanche scenario where a gunshot is temporally nearby but herd loading/ground motion is the actual direct trigger.
+- define event-triggered capture, ring-buffer budgets, persistence tiers, trace sampling and deterministic replay/version requirements.
+- verify incomplete evidence, contradictory hypotheses, decision-bug diagnosis, causal uncertainty, different audience views and bounded overhead.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -483,4 +494,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.6.0**
+**End of CRE-AUDIO-004 — Version 1.7.0**
