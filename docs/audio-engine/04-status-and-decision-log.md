@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.6.0  
+**Version:** 0.7.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -47,6 +47,7 @@
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
+| Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional feature modules, build-time inclusion, runtime activation, per-source selection and safe lifecycle documented; no module manager/build manifest implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -72,11 +73,15 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.1.0 on this documentation branch |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.2.0 on this documentation branch; modular feature selection added |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
 | DOC-006 | Add status and engineering log | In Progress | Initial log added |
+| MOD-001 | Define Core/Feature Module boundaries and module contract | Planned | One source tree, module IDs, interface versions, dependencies, conflicts, platform support and fallback metadata |
+| MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
+| MOD-003 | Define runtime activation and lifecycle manager | Planned | Safe initialization/activation/suspension/shutdown outside Audio Callback; distinguish engine/world/region/source scopes |
+| MOD-004 | Verify modular build matrix and inactive-module overhead | Planned | Measure binary size, static data, peak runtime memory and CPU; test unavailable modules, dependencies and fallback behavior |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -263,6 +268,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Keep Weapon, Ammunition, Projectile and Muzzle Device acoustic descriptors as separate typed/versioned reusable profiles, then resolve them into a runtime configuration. Take projectile position/velocity/path from the authoritative World/Ballistics state rather than recomputing ballistics in Audio. Do not collapse the source into one ambiguous weapon-power scalar. Represent muzzle devices through role-specific acoustic modifiers rather than a universal gain control. Support Recorded, Procedural and Hybrid construction under the same propagation and receiver contracts, including authored-relative fictional weapon profiles and optional external recordings.  
 **Reason:** This preserves component reuse, makes physical causality explicit, supports varied weapon configurations without profile duplication, and lets fictional designs have intentional sound identities without forcing false real-world measurements.
 
+
+### DEC-020 — One source tree with build-time and runtime feature selection
+
+**Status:** Proposed architecture  
+**Decision:** Maintain one shared source tree divided into Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data. Select compiled modules centrally at build time through a manifest/build configuration, and independently select which compiled modules initialize and run through Runtime configuration. Allow source/region profiles to select only models supported by the build and current runtime configuration. Require declared module IDs, interface versions, dependencies, conflicts, platform support, runtime scope, resource budgets and fallbacks. Keep the dependency graph acyclic, avoid scattered feature macros, and perform module lifecycle changes safely outside Audio Callback. Initially prefer static/internal modules; defer dynamic plugin loading until a concrete need justifies its ABI and lifecycle complexity.  
+**Reason:** This avoids multiple engine forks while allowing advanced features to be developed once and included only in builds that need them. It separates binary footprint from runtime CPU/memory cost and makes unavailable capabilities explicit rather than silently substituting behavior.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -363,6 +375,14 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; documented in document 13, section 8.1.6–8.1.8. No configuration resolver or generator has been implemented.
 
+### OBS-016 — Unified source tree with selectable capabilities
+
+**Observation:** The engine may grow to include advanced procedural source models, acoustic propagation extensions, recorded/hybrid paths, specialized sensors, research models and offline tools. Requiring all of them in every game build would create unnecessary binary size, dependencies and potential runtime cost; maintaining separate engine source variants would create duplication and drift.
+
+**Action:** Keep one modular source tree. Define Core and optional Feature Module contracts, central build-time inclusion, runtime activation/deactivation, per-source/per-region model selection, dependency validation, lifecycle safety and measured resource budgets. Distinguish a module being absent from a build, present but disabled, initialized, and active.
+
+**Status:** Proposed architecture; documented in document 14 and summarized in the main specification. No module manager, manifest resolver or build profiles have been implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -396,6 +416,10 @@ This section preserves important ideas that require investigation.
 - Which source generator should be prototyped first, and what reference assets/measurements are available?
 - Which source mechanisms can World Simulation expose as stable typed inputs (flow, impacts, creature vocal effort, volcanic activity)?
 - What acceptable error/perceptual targets distinguish a game-quality reduced-order model from a research-grade coupled simulation?
+- Which build tool and module manifest format should implement build-time feature selection?
+- Which capabilities belong in mandatory Core, and which should be optional Feature Modules?
+- Which modules can be enabled/disabled live, and which require source, region or engine reinitialization?
+- What build matrix gives useful coverage without multiplying CI time unnecessarily?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
@@ -435,4 +459,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.6.0**
+**End of CRE-AUDIO-005 — Version 0.7.0**
