@@ -1,7 +1,7 @@
 # Unified Acoustic Source Profile Schema and Natural Sound Generation Models
 
 **Document ID:** CRE-AUDIO-014  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Proposed schema and research architecture  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -408,6 +408,88 @@ world_impacts = "consume_separate_world_events"
 
 ---
 
+#### 8.1.6 Composed weapon configuration: weapon, ammunition, projectile and muzzle device
+
+يجب ألا نحشر كل مواصفات التركيبة داخل Weapon Profile واحد. نقترح أربعة أوصاف مستقلة، ثم تكويناً runtime يربطها معاً:
+
+**A. Weapon Acoustic Profile**
+- Acoustic Proxy ومراسي الأجزاء ذات الصلة.
+- وصف مجرد لآلية التشغيل والأحداث الميكانيكية المسموعة.
+- خصائص المصدر الأساسية، والرنين والاتجاهية.
+- الخصائص الهندسية التي يحتاجها النموذج فعلياً، مثل مرجع محور الفوهة ووصف هندسي مناسب للسبطانة.
+- لا يُفترض أن كل قياس أو مضلع في المجسم المرئي يغيّر الصوت تلقائياً.
+
+**B. Ammunition Acoustic Profile**
+- فئة الذخيرة ووصف excitation/source envelope الذي يستهلكه نموذج الانبعاث.
+- خصائص حدث الإطلاق التي تخص الذخيرة، مع فصلها عن أصوات آلية السلاح.
+- لا تكرر هذه البيانات معلومات لا يملكها إلا نظام Ballistics، ولا تحول وصف الذخيرة إلى مجموعة حقول غير موثقة أو قيم رقمية بلا وحدات.
+
+**C. Projectile Acoustic Profile**
+- مرجع الشكل أو الفئة الهندسية للمقذوف.
+- خصائص المقذوف التي يستخدمها نموذج الصوت، مثل الكتلة/الوصف الهندسي حيث تكون ذات صلة.
+- خصائص الحركة الحالية، مثل متجه السرعة والمسار، تأتي من نظام Ballistics وقت التشغيل.
+- يستهلك Audio Engine حالة المقذوف التي ينتجها World/Ballistics؛ ولا ينشئ محاكاة مقذوفات ثانية أو يخمن سرعته من الرسوم.
+- لا تنشأ المساهمة الصوتية المتحركة تلقائياً لمجرد وجود مقذوف؛ بل تعتمد على شروط النموذج والوسط وسرعة الحركة الفعلية.
+
+**D. Muzzle Device Acoustic Profile**
+- يصف فئة الملحق المركب وتعديلاته الصوتية الموثقة.
+- يربط التعديلات بقنوات الانبعاث المناسبة: الطيف، الغلاف الزمني، الاتجاهية، أو اقتران الانبعاث بالوسط.
+- لا يعامل كل ملحق كـ gain موحد أو كمفتاح mute/unmute.
+- الفئات ليست مترادفات: suppressor، muzzle brake/compensator، flash hider، وblast diverter تمثل وظائف مختلفة. لا نسمّيها كلها "مضخم صوت". وإذا كان المقصود جهاز تضخيم إلكتروني لخرج السماعات، فهذا ينتمي إلى Player Output وليس إلى تكوين السلاح الفيزيائي.
+
+**Resolved Weapon Acoustic Configuration** هو تجميع للمراجع والإصدارات المتوافقة لهذه الملفات الأربعة، مع حالة الملحقات الفعلية. يمكن للسلاح نفسه استخدام ملفات ذخيرة/مقذوف مختلفة بحسب اللعبة، ويمكن استخدام فئة ذخيرة مشتركة مع أسلحة متعددة. لا ننشئ Profile جديداً يكرر البيانات لكل تركيبة؛ بل نتحقق من المراجع والقيود ثم ننشئ تكويناً محلولاً reusable.
+
+##### لا يوجد متغير واحد اسمه weapon_power يكفي للصوت
+
+لا نختزل أداء السلاح أو صوت الطلقة في قيمة عامة مثل `weapon_power = 0.8`. مصدر الصوت يعتمد على عدة مدخلات مستقلة، كما أن مصطلح "قوة السلاح" قد يعني أشياء مختلفة في أنظمة اللعبة. يجب أن يحدد كل model input معناه ووحدته ومصدره. خصائص الذخيرة/المقذوف الثابتة تأتي من ملفاتها، أما حالة الحركة والتوقيت الفعلية فتأتي من World/Ballistics. وتبقى قيم المعايرة الصوتية منفصلة عن قيم gameplay المجردة.
+
+##### Illustrative composition (not a finalized schema)
+
+~~~toml
+[weapon_configuration]
+weapon_profile = "weapon.rifle.family_a"
+ammunition_profile = "ammunition.type_a"
+projectile_profile = "projectile.profile_a"
+muzzle_device_profile = "muzzle_device.none"
+
+[weapon_configuration.generation]
+mode = "procedural"
+generator_id = "impulse.weapon_discharge.v1"
+
+# A different valid configuration can reference another ammunition,
+# projectile, or muzzle-device profile without duplicating weapon data.
+~~~
+
+هذا وصف تكوين فقط، وليس مجموعة مواصفات تصنيع أو قيم أداء لسلاح حقيقي. يجب أن تكون المراجع typed/versioned وأن يتحقق Profile Validator من وجودها وتوافقها.
+
+#### 8.1.7 Optional Recorded and Hybrid weapon sources
+
+يبقى مسار التسجيل الخارجي خياراً مشروعاً ضمن المخطط الموحد، وليس خروجاً عن معمارية المحرك:
+
+- **Procedural:** يولد النموذج الانبعاث من ملفات السلاح والذخيرة والمقذوف والملحقات وحالة الحدث.
+- **Recorded:** يستخدم ملفاً أو عدة ملفات كصوت مصدر authored. يظل المصدر مرتبطاً بموقع واتجاه الحدث ويمر عبر عقود الانتشار والمستقبلات المشتركة.
+- **Hybrid:** يجمع مولداً إجرائياً مع طبقة/طبقات مسجلة ذات أدوار واضحة. قد يعطي التسجيل هوية صوتية مميزة، بينما يضيف النموذج تغيرات الحدث أو الطبقات الإجرائية التي تتفاعل مع حالة العالم. يجب تحديد التزامن ومنع تكرار الحدث أو الطاقة.
+
+للأسلحة الخيالية، لا نحتاج إلى ادعاء أن لها نظيراً فيزيائياً حقيقياً أو إجبارها على قيم سلاح واقعي. يمكن للمصمم اختيار:
+- نموذج Procedural خيالي ذي معلمات authored ومعلنة بأنها simulation-relative.
+- ملف Recorded يعطي هوية صوتية مميزة.
+- Hybrid يستخدم التسجيل كطبقة شخصية/نسيج صوتي، مع مكونات إجرائية مرتبطة بحركة المقذوف والحدث والعالم، إذا كان ذلك مفيداً.
+
+حتى عند استخدام التسجيل، يجب توثيق ما إذا كان Dry أو Processed أو Field Recording. لا نعيد إضافة صدى أو اتجاهية/Spatialization مخبوزة في التسجيل إذا كانت مرحلة Propagation ستنتجها من العالم، إلا إذا عُرّفت طبقة المعالجة صراحةً.
+
+#### 8.1.8 Additional acceptance tests for composed weapon configurations
+
+- يمكن لسلاح واحد استخدام تكوينات ذخيرة/مقذوف مختلفة دون تكرار Weapon Acoustic Profile.
+- يمكن لذخيرة واحدة أن ترتبط بأكثر من Weapon Profile عندما تسمح قواعد المحتوى بذلك.
+- يغير Muzzle Device Profile القنوات التي ينص عليها فقط؛ لا يتحول إلى خفض/رفع شامل غير مفسر.
+- لا تعتمد موجة المقذوف المتحركة على فئة المقذوف وحدها؛ يجب أن تستخدم حالة Ballistics الفعلية والوسط وشروط النموذج.
+- لا يؤدي اختلاف المجسم المرئي وحده إلى فرق صوتي إلا إذا كان الاختلاف مربوطاً بمدخل acoustic proxy موثق.
+- تعمل مصادر Recorded وProcedural وHybrid عبر عقد انتشار/مستقبل واحد، مع منع double reverb وdouble-trigger.
+- يمكن لسلاح خيالي استخدام قيماً authored-relative دون الادعاء بأنها قياسات SPL أو خصائص سلاح حقيقي.
+- يرفض Validator المراجع المفقودة أو إصدارات Profiles غير المتوافقة أو الوحدات الملتبسة.
+
+---
+
 ## 9. Creature vocalizations: anatomy-informed source/filter models
 
 نداءات المخلوقات تحتاج إلى نموذج مختلف عن إطلاقات النبضات. يمكن أن يستخدم المصدر:
@@ -533,6 +615,10 @@ world_impacts = "consume_separate_world_events"
 - [Biomechanical Models to Represent Vocal Physiology: A Systematic Review](https://doi.org/10.1016/j.jvoice.2021.02.014) — مراجعة تصنف نماذج المصدر الصوتي، والمرشح/الجهاز الصوتي، والتفاعل بين تدفق الهواء والمصدر والمرشح.
 - [Formant analysis of vertebrate vocalizations: achievements, pitfalls, and promises](https://pmc.ncbi.nlm.nih.gov/articles/PMC11974057/) — يشرح Source–Filter theory للحيوانات ومخاطر تعميم تحليل الفورمانت على كل النداءات.
 - [Procedural Synthesis of Gunshot Sounds Based on Physically Motivated Models](https://doi.org/10.1007/978-3-319-53088-8_4) — يصف نموذج توليد إجرائياً بارامترياً موجهاً فيزيائياً، ويبين جدوى تفكيك حدث الإطلاق وربطه بمعلمات المصدر.
+- [Procedural Synthesis of Gunshot Sounds Based on Physically Motivated Models](https://doi.org/10.1007/978-3-319-53088-8_4) — يعرض نموذج توليد إجرائياً بارامترياً لأصوات الإطلاق لأغراض المحتوى التفاعلي، ويستخدم خصائص عامة للسلاح والمقذوف ضمن تفكيك الحدث إلى مكوناته.
+- [Model calculations and measurements of shooting sound in practical situations](https://doi.org/10.1121/10.0024752) — دراسة منشورة عام 2024 تقارن بين حسابات وقياسات صوت الفوهة وصوت المقذوف وتبين أثر الانتشار والحواجز والأرض.
+- [Variations in recorded acoustic gunshot waveforms generated by small firearms](https://doi.org/10.1121/1.3557045) — دراسة تجريبية عن اختلاف الإشارات باختلاف مصدر الإطلاق والمسافة والزاوية والانعكاسات.
+- [ISO 17201-2:2025 — Acoustics: Noise from shooting ranges, muzzle blast](https://www.iteh.fr/catalog/standards/iso/df1da921-c983-4309-97c8-b4f74eb1d8b3/iso-17201-2-2025) — مرجع معياري يوضح أهمية بيانات الانبعاث المعتمدة على التردد والاتجاه، وأن أجهزة الفوهة قد تغير مجال الانبعاث؛ نستخدمه كمرجع للمفاهيم والوحدات لا كقائمة تصميم للملحقات.
 - [Variations in recorded acoustic gunshot waveforms generated by small firearms](https://pubmed.ncbi.nlm.nih.gov/21476632/) — يبين أن الإشارات المسجلة تتكون من أحداث متعددة وتتغير باختلاف المسافة وزاوية المستقبِل والانعكاسات.
 - [Model calculations and measurements of shooting sound in practical situations](https://pubmed.ncbi.nlm.nih.gov/38341747/) — يدرس مساهمتي صوت الفوهة وصوت المقذوف وتأثير الأرض والحواجز والانتشار في الإشارة المستقبلة.
 - [The reduction of gunshot noise and auditory risk through the use of firearm suppressors and low-velocity ammunition](https://pmc.ncbi.nlm.nih.gov/articles/PMC8588962/) — مرجع للتمييز بين أثر تقليل muzzle blast وبقاء مكونات صوتية أخرى بحسب الحالة.
@@ -544,4 +630,4 @@ world_impacts = "consume_separate_world_events"
 
 ---
 
-**End of CRE-AUDIO-014 — Version 0.2.0**
+**End of CRE-AUDIO-014 — Version 0.3.0**
