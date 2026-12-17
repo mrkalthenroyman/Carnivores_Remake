@@ -1,11 +1,11 @@
 # Multiplayer Receiver Perception and Cascading World Events
 
 **Document ID:** CRE-AUDIO-017  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 02, 07, 08, 09, 10, 12, 13, 15 and 17
+**Related:** Documents 02, 07, 08, 09, 10, 12, 13, 15, 17 and 18
 
 > تحدد هذه الوثيقة العلاقة بين الأحداث الفيزيائية المتسلسلة في العالم، وانتشار الصوت والاهتزاز الناتج عنها، والإدراك المختلف لكل لاعب أو مخلوق أو جهاز استشعار. وهي تصور معماري مقترح؛ لا تعني أن نظام الكوارث أو تعدد اللاعبين أو أجهزة القياس قد نُفذت.
 
@@ -293,6 +293,12 @@ Physical arrival → Sensory detection → Classification/recognition → Attent
 
 تستخدم أجهزة الزلازل والاهتزازات القنوات الأرضية/البنيوية المناسبة، ولا تقرأ PCM الخاص باللاعب. ويجب أن تستهلك الاستعلامات الخرائط المجهزة والحالة الديناميكية المشتركة، ثم تطبق حدود الجهاز ومعايرته وعدم يقينه. تفاصيل هذه الحقول وعقد الاستعلام في الوثيقة 17.
 
+### 7.6 Shared hazard estimates, player alerts and creature perception
+
+يمكن للاعب استخدام معدات الإنذار المبكر التي تستهلك world-state handles وpropagation fields والقياسات الحية نفسها. لا تتحول نتيجة جهاز لاعب إلى حقيقة عالمية، وتبقى التحذيرات المحلية مرتبطة بالجهاز والقياس والنسخة التي استخدمها. إذا أثرت النتيجة في Gameplay مشترك فيجب التحقق منها عبر World/Network Authority.
+
+المخلوقات تستقبل الحقول نفسها وفق ملفاتها الحسية، ويمكن أن تستجيب لإشارة مبكرة أو لحركة لاعب/مخلوق آخر قبل أن يراهما. لكن AI/Gameplay يملك قرار السلوك. تفاصيل ملفات الإنذار والإنذار متعدد المخاطر وسلوك المخلوقات في الوثيقة 18.
+
 ## 8. Runtime cost, event budgets and persistence
 
 الأحداث المتسلسلة قد تنتج عدداً كبيراً من النتائج. يجب أن تكون المحاكاة قابلة للضبط دون إسقاط التحولات الفيزيائية المهمة.
@@ -373,4 +379,4 @@ Physical arrival → Sensory detection → Classification/recognition → Attent
 
 ---
 
-**End of CRE-AUDIO-017 — Version 0.2.0**
+**End of CRE-AUDIO-017 — Version 0.3.0**
