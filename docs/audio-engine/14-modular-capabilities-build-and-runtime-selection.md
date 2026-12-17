@@ -36,7 +36,10 @@
 
 ---
 
-## 2. One source tree, modular implementation\n\nتفاصيل جرد قدرات المحتوى وملفات World/Region/Material وبنية sub-engines موجودة في الوثيقة 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines.\n
+## 2. One source tree, modular implementation
+
+تفاصيل جرد قدرات المحتوى وملفات World/Region/Material وبنية sub-engines موجودة في الوثيقة 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines.
+
 
 "قاعدة مصدرية واحدة" تعني مستودعاً وشجرة مصدر مشتركة، وليست وحدة ترجمة واحدة.
 
@@ -132,7 +135,9 @@
 | conflicts | وحدات أو إعدادات لا تتوافق معها |
 | supported_platforms | المنصات المدعومة |
 | runtime_default | هل تبدأ مفعّلة افتراضياً عند وجودها؟ |
-| runtime_scope | engine / world / region / material / source / receiver |\n| execution_domain | offline_tool / runtime / offline_and_runtime |\n| required_capabilities | world/content capabilities that require this module in the build |
+| runtime_scope | engine / world / region / material / source / receiver |
+| execution_domain | offline_tool / runtime / offline_and_runtime |
+| required_capabilities | world/content capabilities that require this module in the build |
 | resource_budget | تقدير أو حدود الذاكرة والعمل، عند توفرها |
 | fallback | السلوك عند عدم توفرها أو فشل التهيئة |
 
@@ -293,7 +298,9 @@ Build profile وRuntime preset ليسا الشيء نفسه:
 - **Not built:** لا تدخل شيفرة الوحدة في الناتج التنفيذي، وتُستبعد اعتمادياتها الخاصة ما لم تكن مطلوبة من وحدة أخرى.
 - **Built but disabled:** تزيد غالباً حجم الملف التنفيذي، وقد تضيف metadata ثابتة صغيرة/registry entry؛ لكن لا ينبغي أن تنشئ أصواتاً أو تستهلك CPU دورياً أو تحجز working memory كبيرة.
 - **Initialized but inactive:** قد تحتفظ بموارد مسبقة التخصيص إذا كانت سياسة الوحدة تسمح بذلك؛ يجب أن تكون هذه التكلفة معلنة وقابلة للقياس.
-- **Enabled but out of scope:** لا تطبق على العالم/المنطقة/المادة/المصدر الحالي، ولا تنفذ عملاً لمجرد وجودها في registry.\n- **Applicable but not invoked:** capability متاحة في النطاق، لكنها تنتظر حدثاً أو استعلاماً ولا تستهلك عملاً دورياً إلا إذا كان نموذجها continuous.\n- **Active/invoked:** تستهلك موارد بحسب عدد الطلبات/المصادر وجودة النموذج ومعدل التحديث. يجب أن تخضع لميزانية ومقاييس وفallback.
+- **Enabled but out of scope:** لا تطبق على العالم/المنطقة/المادة/المصدر الحالي، ولا تنفذ عملاً لمجرد وجودها في registry.
+- **Applicable but not invoked:** capability متاحة في النطاق، لكنها تنتظر حدثاً أو استعلاماً ولا تستهلك عملاً دورياً إلا إذا كان نموذجها continuous.
+- **Active/invoked:** تستهلك موارد بحسب عدد الطلبات/المصادر وجودة النموذج ومعدل التحديث. يجب أن تخضع لميزانية ومقاييس وفallback.
 
 لا يجوز أن يؤدي مجرد وجود وحدة متقدمة في build إلى:
 - حل مستمر في كل إطار عندما لا يوجد مصدر يحتاجها.
