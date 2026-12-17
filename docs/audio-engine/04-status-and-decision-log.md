@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -76,7 +76,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.7.0 on this documentation branch; heterogeneous propagation fields and sensor queries added |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.8.0 on this documentation branch; shared hazard sensing and biological environmental perception added |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
@@ -106,7 +106,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PHY-001 | Define World Physics / acoustic-vibration coupling boundary | Planned | Audio estimates typed pressure/vibration inputs; World Physics owns fracture, fall, collapse and authoritative object state |
 | MP-001 | Define per-player receiver profiles and perception results | Planned | Separate hearing traits, condition/equipment, attention, habituation and learned regional familiarity |
 | MP-002 | Define multiplayer event authority and replication contract | Planned | Shared event/world state, causal IDs, validated gameplay-relevant perception and client-local output |
-| SENSOR-001 | Define acoustic-map-assisted instrument query contract | Planned | Reuse baked region/material/portal data with live measurements and bounded sensor profiles/uncertainty |\n| PROP-001 | Define heterogeneous propagation field contract | Planned | Medium/modality-specific fields for effective speed, supported wave modes, attenuation, boundaries, environmental state and confidence |\n| PROP-002 | Separate arrival time, attenuation, spectral filtering and receiver audibility | Planned | Do not treat slower propagation as greater loudness/clarity; keep receiver thresholds and masking downstream |\n| PROP-003 | Define dynamic propagation overlays and local invalidation | Planned | Apply environment, fluid, geology and geometry revisions only to dependent regions/paths |\n| BAKE-010 | Define sparse propagation-field bake data | Planned | Reuse shared region/material/boundary/probe summaries; measure memory, streaming and query costs |\n| SENSOR-002 | Define ground-motion/seismic sensor query contract | Planned | Query ground-borne wave/motion estimates from shared propagation state, not player PCM |\n| TEST-005 | Build heterogeneous-medium and spectral-propagation reference scenes | Planned | Validate arrival time, energy loss, band filtering, receiver thresholds and modality separation |
+| SENSOR-001 | Define acoustic-map-assisted instrument query contract | Planned | Reuse baked region/material/portal data with live measurements and bounded sensor profiles/uncertainty |\n| PROP-001 | Define heterogeneous propagation field contract | Planned | Medium/modality-specific fields for effective speed, supported wave modes, attenuation, boundaries, environmental state and confidence |\n| PROP-002 | Separate arrival time, attenuation, spectral filtering and receiver audibility | Planned | Do not treat slower propagation as greater loudness/clarity; keep receiver thresholds and masking downstream |\n| PROP-003 | Define dynamic propagation overlays and local invalidation | Planned | Apply environment, fluid, geology and geometry revisions only to dependent regions/paths |\n| BAKE-010 | Define sparse propagation-field bake data | Planned | Reuse shared region/material/boundary/probe summaries; measure memory, streaming and query costs |\n| SENSOR-002 | Define ground-motion/seismic sensor query contract | Planned | Query ground-borne wave/motion estimates from shared propagation state, not player PCM |\n| TEST-005 | Build heterogeneous-medium and spectral-propagation reference scenes | Planned | Validate arrival time, energy loss, band filtering, receiver thresholds and modality separation |\n| HAZ-001 | Define authoritative hazard-state inputs | Planned | Reuse World/Environment state for volcano, water/flood, snow/avalanche and storm risk; no duplicate physical variables in Audio or equipment |\n| HAZ-002 | Define multi-stage hazard inference and warning policy | Planned | Separate measurements, evidence, estimates, confidence, early warning and confirmed events; handle false/stale/unavailable data |\n| SENSOR-003 | Define player multi-hazard warning equipment profile and UI | Planned | Sensor limits, bearing/uncertainty, practical guidance, accessible novice presentation and local output |\n| SENSOR-004 | Define single-device and multi-station localization | Planned | Separate detection/bearing/range/localization; test synchronization and propagation uncertainty |\n| BIO-001 | Define creature environmental sensing profiles | Planned | Species/individual hearing, vibration, waterborne/structure channels, attention and early responses |\n| BIO-002 | Bind locomotion and contact to acoustic/vibration emission | Planned | Generate player/creature movement stimuli from movement, mass, speed, surface and contact rather than visibility |\n| TEST-006 | Build multi-hazard early-warning reference scenarios | Planned | Volcano, flood/water surge, avalanche and storm with evidence confidence and sensor limitations |\n| TEST-007 | Build biological environmental and footsteps perception scenes | Planned | Creature early-wave response, different profiles, and movement detection across multiple materials |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -188,7 +188,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
 - Added environmental asset and recorded soundscape specification: virtual/distributed region sources, offline metadata and waveform analysis, calibration/provenance, masking contribution, looping, and optional time-aligned AI cue annotations.
 - Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
-- Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.\n- Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.
+- Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.\n- Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.\n- Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -374,6 +374,24 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Represent propagation speed/arrival time, energy attenuation, frequency-dependent transmission, boundary interaction and receiver detection as separate but connected quantities. Use medium- and modality-specific fields. Do not assume that ordinary air propagation speed varies strongly across audible frequencies; only model dispersive speed when the selected medium model supports it.  
 **Reason:** A low-frequency component may survive a path better in a given environment without being faster or automatically clearer. Receiver bandwidth, hearing thresholds and masking determine detection after propagation.
 
+### DEC-032 — Reuse authoritative world state; keep sensor estimates derived
+
+**Status:** Proposed architecture  
+**Decision:** Hazard tools, receivers and creatures reference the same authoritative World/Environment state and shared propagation fields. They may retain observations, baselines, estimates, confidence and warning/perception state, but must not duplicate physical variables such as water level, snowpack state, wind or volcanic pressure inside Audio or each device. Missing world variables must be added to the authoritative owning system if approved.  
+**Reason:** One consistent world truth prevents devices, AI and audio from simulating contradictory environments.
+
+### DEC-033 — Early warnings are multimodal estimates, not omniscient predictions
+
+**Status:** Proposed architecture  
+**Decision:** Separate hazard state, precursor/event generation, propagation, sensor observations, feature extraction, hazard inference, warning policy and response. Combine only evidence actually available to each sensor/system; communicate confidence, uncertainty, limited lead time, false alarms and unavailable data. Distinguish early detection of an event already underway from prediction before an event begins.  
+**Reason:** A sound or vibration alone cannot measure every hazard variable or guarantee an exact future event.
+
+### DEC-034 — Creatures use shared environmental signals and locomotion-derived stimuli
+
+**Status:** Proposed architecture  
+**Decision:** Creatures consume the same world propagation fields as players/devices with species- and individual-specific receiver profiles. Player and creature movement emissions derive from authoritative locomotion/contact/material state, not camera visibility. AI/Gameplay owns behavioral response.  
+**Reason:** This supports natural detection and different creature behavior without duplicating simulation or making world events player-centric.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -526,6 +544,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define sparse heterogeneous propagation fields, medium-specific query contracts, environmental overlays, and receiver/sensor stages. Validate speed and attenuation separately.  
 **Status:** Proposed architecture; documented in document 17 and integrated into documents 15, 16 and the main specification. No propagation field solver or sensor implementation exists.
 
+### OBS-024 — Shared simulation data can support multiple hazard tools and biological receivers
+
+**Observation:** A single authoritative world state and set of propagation fields can support warning devices, player receivers and creature sensing. Sensor observations and hazard estimates are derived states, not duplicate physical variables. Different hazards require different evidence; audio/vibration may corroborate water, snow, wind or volcanic state but cannot substitute for variables that only World/Environment systems know.  
+**Action:** Define shared handles/revisions, hazard evidence fusion, warning confidence, localization limits, receiver profiles and locomotion-derived stimuli.  
+**Status:** Proposed architecture; documented in document 18 and linked to documents 08, 09, 15, 16 and 17. No hazard warning or creature sensing runtime exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -584,7 +608,7 @@ This section preserves important ideas that require investigation.
 - What event/cascade budgets and hysteresis policies preserve important world outcomes under load?
 - Which multiplayer perception outcomes affect authoritative Gameplay and which remain client-local presentation?
 - How should per-player hearing traits, temporary conditions, equipment and learned regional familiarity be persisted and replicated?
-- Which first acoustic instrument should consume baked map data, and what uncertainty/calibration fields must it expose?\n- Which propagation channels and wave modes should the first heterogeneous field model support?\n- Which environmental variables materially affect each selected propagation model, and which should remain out of scope?\n- How should arrival-time error and per-band attenuation error be measured independently?\n- Which representation balances sparse field accuracy, cache size, streaming and query latency?\n- What ground-motion units and calibration reference should a first seismic instrument use?
+- Which first acoustic instrument should consume baked map data, and what uncertainty/calibration fields must it expose?\n- Which propagation channels and wave modes should the first heterogeneous field model support?\n- Which environmental variables materially affect each selected propagation model, and which should remain out of scope?\n- How should arrival-time error and per-band attenuation error be measured independently?\n- Which representation balances sparse field accuracy, cache size, streaming and query latency?\n- What ground-motion units and calibration reference should a first seismic instrument use?\n- Which hazard-relevant world variables are already simulated, and which would require an authoritative World/Environment feature?\n- Which evidence channels are sufficient for each warning type, and how should confidence/false alarms be handled?\n- What localization can one handheld receiver support versus a multi-station network?\n- Which environmental signal modalities can each creature species/individual perceive?\n- Which locomotion/contact parameters should affect movement emissions on each surface?
 
 Every resolved question should become a numbered decision in this document.
 
@@ -623,4 +647,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.3.0**
+**End of CRE-AUDIO-005 — Version 1.4.0**
