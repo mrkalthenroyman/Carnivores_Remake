@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 0.9.0 — Environmental Audio Assets and Recorded Soundscapes  
+**Version:** 1.0.0 — Declarative Source Profiles and Hybrid Emitters  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -46,6 +46,7 @@
 - 09 — Receiver Hearing and Acoustic Sensors: الانبعاث الطيفي، الانتشار المعتمد على التردد والبيئة، اختلاف سمع المستمعين، الإخفاء، وأجهزة الاستشعار الصوتية.
 - 10 — Individual Perception and Cross-Modal Sensing: الاختلافات الفردية، والانتباه والتعوّد والتعلم الصوتي، وتحويل المعلومات بين الحواس، والسونار، والإدراك المكاني.
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
+- 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
 
 ---
 
@@ -344,10 +345,13 @@
 - نوع المشاركة المكانية: نقطة، مساحة/حجم، مجال موزع على منطقة، تسجيل حقل صوتي، أو صوت غير مكاني.
 - حالة الأصل: جاف/معالج/تسجيل ميداني/غير معروف، وحالة المعايرة الرقمية/الفيزيائية.
 - ملف خصائص اختياري مشتق من تحليل موجة الملف على نوافذ زمنية.
-- مدى التشغيل أو سياسات الأولوية عند الحاجة.
+- ملف Acoustic Source Emission Profile يحدد الانبعاث الطيفي والزمني والاتجاهي، ومستوى/حالة المعايرة، وتوزيع المصدر المكاني، وقنوات الاهتزاز المستقلة.
+- Semantic Cue Set اختياري يصف طبيعة الحدث (مألوف، لافت، تنبيه، تحذير، خطر محتمل وغيرها) دون فرض استجابة AI بعينها.
+- مدى تشغيل أو authoring range hint عند الحاجة، مع عدم الخلط بينه وبين المدى الفعلي المحسوب للسمع.
+- نمط الإنشاء: Recorded أو Procedural أو Hybrid.
 - خصائص مصدر مستقلة عن إعدادات المستمع.
 
-لا يتطلب المصدر الصوتي الافتراضي كياناً فيزيائياً أو Creature Entity. يجب ألا يمثل التسجيل البيئي المركب كنقطة واحدة ما لم يكن هذا هو التمثيل المكاني المقصود. التفاصيل في الوثيقة 11.
+لا يتطلب المصدر الصوتي الافتراضي كياناً فيزيائياً أو Creature Entity. يجب ألا يمثل التسجيل البيئي المركب كنقطة واحدة ما لم يكن هذا هو التمثيل المكاني المقصود. ملف المصدر يقلل التخمين والحسابات المتكررة، لكنه لا يتجاوز حساب الانتشار أو إدراك المستمع. التفاصيل في الوثيقتين 11 و12.
 
 ### 6.2 Listener
 
@@ -402,6 +406,9 @@
 - Soundscape definitions.
 - Music state and transition definitions.
 - DSP graph descriptions.
+- Acoustic source emission profiles.
+- Temporal emission and vibration profiles.
+- Semantic cue annotations and construction-mode definitions (Recorded/Procedural/Hybrid).
 
 هذه مجموعات بيانات مفاهيمية، ولا تعني بالضرورة ملفاً منفصلاً لكل مجموعة.
 
@@ -475,6 +482,8 @@
 
 يمكن أن تأتي الطبقات من مصادر حية/افتراضية أو من تسجيلات مركبة. قد تكون طبقة الغابة ملفاً واحداً موزعاً على Region Field، ولا تنشئ طيوراً أو حشرات ككيانات World ECS. يجب تحديد ما إذا كان الأصل Point أو Area أو Region Field أو Recorded Sound Field، وما إذا كان يحتوي بالفعل على انعكاسات/معالجة مكانية. تُحلل الملفات عند الاستيراد/البناء وتُستهلك خصائصها الجاهزة في Runtime؛ لا تحليل داخل Audio Callback.
 
+يمكن للمصمم إرفاق Acoustic Source Profile يحدد خصائص الانبعاث، والاهتزازات المحمولة في الأرض أو الهياكل، والتوقيت والتوزيع المكاني، ووسوم الحدث الدلالية. وتبقى الوسوم معلومات مساعدة للتعرف؛ لا تمثل أمراً مباشراً بالهرب أو الهجوم. يمكن إنشاء المصدر من تسجيل أو نموذج إجرائي أو أسلوب هجين يجمع طبقة مستمرة مع تفاصيل مسجلة وأحداث One-shot. انظر الوثيقة 12.
+
 يمكن للأصل المركب أن يساهم في الخلفية الطيفية والـ Noise Floor وMasking، لكن لا ينبغي أن يولّد أحداث AI دلالية من تلقاء نفسه. يمكن إرفاق Acoustic Cue Track اختياري يحدد الفترات والأحداث التي يسمح لها بإصدار Stimuli، من دون إنشاء كائنات حقيقية. انظر الوثيقة 11.
 
 ### 10.2 Music
@@ -503,6 +512,8 @@
 لا توجد قيمة عامة واحدة مثل `isAudible` تصلح لكل العالم. قد يدرك اللاعب حدثاً ولا يدركه مخلوق، أو يدركه المخلوق ولا يسمعه اللاعب، أو لا يدركه أي منهما. يجب أن تتضمن ملفات الاستقبال الحساسية والعتبات حسب التردد والمدة والاتجاه والإخفاء السمعي بقدر ما تسمح به دقة المحاكاة. كما يجب تمثيل ضوضاء البيئة واستجابة المواد والوسط بطريقة تسمح بتغير الطيف الواصل محلياً.
 
 يمكن للاعب استخدام أجهزة قياس/استشعار صوتية تلتقط نطاقات لا يسمعها طبيعياً أو إشارات بعيدة وضعيفة. هذه الأجهزة مستقبلات محدودة لها نطاق وحساسية وضوضاء ذاتية ومجال ديناميكي واتجاهية. يجوز لها تحويل الإشارة الملتقطة إلى صوت اصطناعي أو عرض مرئي/لمسي، لكن هذا التحويل لا يغير الانبعاث أو انتشار العالم أو سمع المخلوقات. التفاصيل والمعايير في الوثيقة 09. أما الاختلافات الفردية والانتباه والتعوّد والتعلم والتحويل بين الحواس فمفصلة في الوثيقة 10. ولا تنتج التسجيلات البيئية المركبة Stimuli دلالية تلقائياً؛ لا يصدر AI إلا عن أحداث معلّمة/موثقة أو مصادر محاكاة مستقلة. تفاصيل Asset Analysis وCue Tracks في الوثيقة 11.
+
+يمكن للمصدر أن يحمل Semantic Cue Tags مثل warning أو danger أو distress، لكن لا يصبح الوسم معروفاً للمخلوق إلا بعد كشف الإشارة والتعرف عليها وفق قدراته وخبرته وسياقه. ولا يفرض الوسم استجابة موحدة على جميع أفراد النوع. كما يتيح Source Profile وصف الاهتزاز الأرضي والبنيوي والتلامسي بصورة مستقلة عن الصوت الهوائي. انظر الوثيقة 12.
 
 ---
 
@@ -606,6 +617,12 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Acoustic-to-visual overlays with uncertainty under low visibility.
 - Optical-to-audio sonification limited by captured optical data.
 - Sonar failure in the absence of a sound-transmitting medium or useful echoes.
+- Pre-authored source profiles avoid repeated runtime inference without bypassing propagation.
+- Semantic labels do not force identical reactions across species or individuals.
+- Ground/structure/contact vibration is processed separately from airborne sound.
+- Recorded, procedural and hybrid source modes produce consistent receiver/propagation contracts.
+- A large volcanic flow can use distributed procedural ambience with recorded detail events; a small localized feature can use recorded assets alone.
+- Authoring range hints do not become unjustified hard acoustic cutoffs.
 - Ambient recorded soundscape with no creature entities, using a distributed region field.
 - File analysis retains per-window transients and spectral changes.
 - Uncalibrated PCM never becomes absolute SPL by inference.
@@ -659,6 +676,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Supporting receiver model: frequency-dependent listener profiles, environmental masking and bounded player acoustic sensors (document 09).
 - Supporting individual/cross-modal model: attention, vigilance, habituation, acoustic learning, sensory remapping, passive localization and active sonar (document 10).
 - Supporting environmental asset model: recorded/virtual soundscape sources, offline analysis, calibration/provenance, regional fields and optional AI cue tracks (document 11).
+- Supporting declarative source and hybrid-emission model: emission profiles, semantic cues, vibration modalities and recorded/procedural/hybrid construction (document 12).
 - Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
@@ -694,4 +712,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 0.9.0**
+**End of CRE-AUDIO-001 — Version 1.0.0**
