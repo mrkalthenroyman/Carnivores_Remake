@@ -11,6 +11,7 @@
 3. [World Geometry and Acoustic Interface](02-world-geometry-contract.md) — how audio queries the solid 3D world, materials, spaces, portals and dynamic excavation.
 4. [Roadmap and Workflow](03-roadmap-and-workflow.md) — milestones, task lifecycle, Git workflow and verification gates.
 5. [Project Status and Engineering Log](04-status-and-decision-log.md) — current task state, decisions, observations and open questions.
+6. [Extended Phenomena and Sonification](05-extended-phenomena-and-sonification.md) — planetary/media domains, plasma/seismic/astronomical data, dimensional terminology and optional sonification architecture.
 
 ## Document conventions
 
@@ -30,6 +31,7 @@
         02-world-geometry-contract.md
         03-roadmap-and-workflow.md
         04-status-and-decision-log.md
+        05-extended-phenomena-and-sonification.md
 
 ## Next review focus
 
@@ -37,4 +39,5 @@
 - Agree what geometry information the future World Engine can reliably expose.
 - Review how connected free-space regions and portals should be represented.
 - Decide the first research and prototype tasks before production implementation.
+- Keep extended phenomena and scientific sonification deferred until the core acoustic engine is stable.
 
