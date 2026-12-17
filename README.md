@@ -17,6 +17,7 @@
 - [Extended Phenomena and Sonification](docs/audio-engine/05-extended-phenomena-and-sonification.md) — بحث توسعي مؤجل حول صوت الكواكب والموجات البلازمية والبيانات الفلكية والأبعاد الكسرية.
 - [Fractional Material Acoustics](docs/audio-engine/06-fractional-material-acoustics.md) — مقترح محدود لدعم خصائص المواد المسامية والكسرية داخل محاكاة ثلاثية الأبعاد.
 - [Acoustic Preprocessing and Baking](docs/audio-engine/07-acoustic-preprocessing-and-baking.md) — التحضير المسبق للبيانات الصوتية للخريطة والـ probes والتحديث الموضعي أثناء اللعب.
+- [ECS, DOD and World Acoustics](docs/audio-engine/08-ecs-data-oriented-world-acoustics.md) — محاكاة الأحداث الصوتية في العالم وإدراك المخلوقات واستقلال المحاكاة عن اللاعب.
 
 ## Project principles
 
