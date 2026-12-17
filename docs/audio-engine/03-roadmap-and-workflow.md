@@ -207,6 +207,7 @@
 - implement the versioned unified AcousticSourceProfile schema and validator before generator proliferation.
 - keep profile data (cold/reusable) separate from per-instance dynamic state (hot/runtime).
 - begin with one reduced-order transient source model for impulsive events; test against reference recordings.
+- prototype a weapon-bound generator driven by the weapon archetype, an authored acoustic proxy and timestamped discharge events; keep muzzle impulse, mechanical action, projectile-associated wave, contact vibration and world impacts as distinct contributions.
 - prototype anatomy-informed source/filter creature-call synthesis, with explicit uncertainty for extinct/fictional species.
 - prototype a reduced-order liquid sound model using flow-state, bubble oscillation, turbulence and impact cues.
 - distinguish airborne water sound, underwater sound and riverbed/structure vibration.
