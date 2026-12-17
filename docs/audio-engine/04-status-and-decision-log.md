@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.7.0  
+**Version:** 0.8.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -47,7 +47,7 @@
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
-| Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional feature modules, build-time inclusion, runtime activation, per-source selection and safe lifecycle documented; no module manager/build manifest implementation |
+| Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -82,6 +82,9 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
 | MOD-003 | Define runtime activation and lifecycle manager | Planned | Safe initialization/activation/suspension/shutdown outside Audio Callback; distinguish engine/world/region/source scopes |
 | MOD-004 | Verify modular build matrix and inactive-module overhead | Planned | Measure binary size, static data, peak runtime memory and CPU; test unavailable modules, dependencies and fallback behavior |
+| MOD-005 | Define content capability inventory and build requirement resolution | Planned | Aggregate required/optional capabilities from shipped worlds, levels, regions, materials, sources and tools; derive module inclusion with dependency validation |
+| MOD-006 | Define scoped applicability and demand-driven invocation | Planned | Separate engine/world/region/material/source activation from event/query invocation; ensure no unnecessary per-frame work |
+| MOD-007 | Separate offline preprocessing modules from shipping runtime capabilities | Planned | Identify features that bake expensive models into reusable data so production Runtime needs only bounded lookup/adapters |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -275,6 +278,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Maintain one shared source tree divided into Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data. Select compiled modules centrally at build time through a manifest/build configuration, and independently select which compiled modules initialize and run through Runtime configuration. Allow source/region profiles to select only models supported by the build and current runtime configuration. Require declared module IDs, interface versions, dependencies, conflicts, platform support, runtime scope, resource budgets and fallbacks. Keep the dependency graph acyclic, avoid scattered feature macros, and perform module lifecycle changes safely outside Audio Callback. Initially prefer static/internal modules; defer dynamic plugin loading until a concrete need justifies its ABI and lifecycle complexity.  
 **Reason:** This avoids multiple engine forks while allowing advanced features to be developed once and included only in builds that need them. It separates binary footprint from runtime CPU/memory cost and makes unavailable capabilities explicit rather than silently substituting behavior.
 
+### DEC-021 — Separate build inclusion, scoped activation and demand-driven invocation
+
+**Status:** Proposed architecture  
+**Decision:** Treat source-tree availability, build-time module inclusion, runtime registration/activation, scoped applicability and demand-driven invocation as distinct stages. Resolve build inclusion from the capabilities required by the target game's shipped content and its toolchain, while keeping optional capabilities in the shared source tree. Allow runtime enabling at engine/world/region/material/source/receiver scope, but invoke algorithms only for relevant events or queries unless a module explicitly declares bounded continuous work. Classify execution domains as offline_tool, runtime or offline_and_runtime. Permit heavy models to run in an Offline Baker and ship compact baked data/runtime adapters instead of the heavy solver when valid. Do not use map-name branches; consume capability and material metadata.  
+**Reason:** A terrestrial build should not carry ocean/space modules it never needs; a module present in an extended build should not run in unrelated regions; and an enabled capability should not waste CPU in the absence of a relevant event/query. Offline preprocessing can preserve advanced results without taxing the shipping runtime.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -383,6 +392,14 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; documented in document 14 and summarized in the main specification. No module manager, manifest resolver or build profiles have been implemented.
 
+### OBS-017 — Build inclusion, scoped activation and on-demand invocation are separate decisions
+
+**Observation:** A capability can exist in the source tree, be excluded or included in a particular build, be initialized or enabled at runtime, apply only to particular worlds/regions/materials/sources, and still need to be invoked only when an event or query requires it. These stages have distinct resource and content implications. Some expensive capabilities may be needed only by offline preprocessing, with Runtime consuming baked data.
+
+**Action:** Define content capability inventories and required/optional capability metadata; resolve build inclusion from target content; separate runtime lifecycle from scoped applicability; define demand-driven invocation contracts; and classify execution domains as offline_tool, runtime or offline_and_runtime.
+
+**Status:** Proposed architecture; documented in document 14 v0.2.0 and main specification v1.3.0. No capability inventory tool, manifest resolver, scoped registry or dispatcher has been implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -420,6 +437,11 @@ This section preserves important ideas that require investigation.
 - Which capabilities belong in mandatory Core, and which should be optional Feature Modules?
 - Which modules can be enabled/disabled live, and which require source, region or engine reinitialization?
 - What build matrix gives useful coverage without multiplying CI time unnecessarily?
+- How will world/level content declare required versus optional capabilities?
+- Should build inclusion be derived automatically from content inventory, explicitly selected by a product profile, or combine both with validation?
+- Which modules require only engine/world initialization, and which need per-region/material/source activation?
+- Which modules are event-driven, query-driven, continuous/bounded-rate, or bake/lookup-only?
+- Which advanced models should run exclusively in Offline Tools, with baked results consumed by the game?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
@@ -459,4 +481,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.7.0**
+**End of CRE-AUDIO-005 — Version 0.8.0**
