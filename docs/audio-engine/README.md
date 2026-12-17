@@ -1,0 +1,40 @@
+# Audio Engine — Documentation Index
+
+**Project:** Carnivores Remake  
+**Documentation set:** CRE-AUDIO  
+**Last updated:** 2026-12-17
+
+## Start here
+
+1. [Technical Design Specification](../../Audio%20Engine.md) — vision, system boundaries, scope, requirements and acceptance criteria.
+2. [Natural Acoustics and Simulation](01-natural-acoustics.md) — physical concepts and proposed runtime models.
+3. [World Geometry and Acoustic Interface](02-world-geometry-contract.md) — how audio queries the solid 3D world, materials, spaces, portals and dynamic excavation.
+4. [Roadmap and Workflow](03-roadmap-and-workflow.md) — milestones, task lifecycle, Git workflow and verification gates.
+5. [Project Status and Engineering Log](04-status-and-decision-log.md) — current task state, decisions, observations and open questions.
+
+## Document conventions
+
+- Documents with **Draft** status require review; they are not implementation guarantees.
+- A **Planned** feature has not necessarily been coded.
+- **Done / Verified** requires acceptance evidence and tests where applicable.
+- Design choices that remain open must be kept in the decision log rather than treated as settled facts.
+- Update the status log whenever a task, decision, test, or relevant hypothesis changes.
+
+## Working directory layout
+
+    Audio Engine.md
+    docs/
+      audio-engine/
+        README.md
+        01-natural-acoustics.md
+        02-world-geometry-contract.md
+        03-roadmap-and-workflow.md
+        04-status-and-decision-log.md
+
+## Next review focus
+
+- Check whether the proposed acoustic simulation tiers are appropriate.
+- Agree what geometry information the future World Engine can reliably expose.
+- Review how connected free-space regions and portals should be represented.
+- Decide the first research and prototype tasks before production implementation.
+
