@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.8.0  
+**Version:** 0.9.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -45,7 +45,8 @@
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
 | P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |
-| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |\n| P22 | Cooperative Sub-Engine Scheduling & Player-Independent Events | جدولة مهام المحركات الفرعية، رسائل النتائج ذات الإصدارات، تجهيز الخريطة مسبقاً، وفصل الحدث عن إدراك المستمع وخرج اللاعب | Proposed architecture / Planned |
+| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |
+| P22 | Cooperative Sub-Engine Scheduling & Player-Independent Events | جدولة مهام المحركات الفرعية، رسائل النتائج ذات الإصدارات، تجهيز الخريطة مسبقاً، وفصل الحدث عن إدراك المستمع وخرج اللاعب | Proposed architecture / Planned |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -398,4 +399,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.8.0**
+**End of CRE-AUDIO-004 — Version 0.9.0**
