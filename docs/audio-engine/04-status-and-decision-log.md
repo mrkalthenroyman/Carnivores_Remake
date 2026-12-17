@@ -69,7 +69,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | v0.2.0 drafted on documentation branch |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v0.9.0 on this documentation branch |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
@@ -131,7 +131,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Inspected the recursive root tree.
 - Read the existing Audio Engine.md and README.md.
 - Created branch docs/audio-engine-foundation.
-- Updated Audio Engine.md to the v0.2.0 architecture foundation.
+- Updated Audio Engine.md through successive architecture revisions; the current branch specification is v0.9.0.
 - Added the supplementary specification set in this branch.
 
 - Added the acoustic preprocessing/baking specification and linked it to the master design, geometry contract, roadmap and README.
@@ -370,4 +370,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.1.0**
+**End of CRE-AUDIO-005 — Version 0.2.0**
