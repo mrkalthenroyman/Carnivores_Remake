@@ -1,7 +1,7 @@
 # Modular Capabilities, Build Configuration and Runtime Feature Selection
 
 **Document ID:** CRE-AUDIO-015  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Proposed architecture  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -36,7 +36,7 @@
 
 ---
 
-## 2. One source tree, modular implementation
+## 2. One source tree, modular implementation\n\nتفاصيل جرد قدرات المحتوى وملفات World/Region/Material وبنية sub-engines موجودة في الوثيقة 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines.\n
 
 "قاعدة مصدرية واحدة" تعني مستودعاً وشجرة مصدر مشتركة، وليست وحدة ترجمة واحدة.
 
@@ -403,4 +403,4 @@ Build profile وRuntime preset ليسا الشيء نفسه:
 
 ---
 
-**End of CRE-AUDIO-015 — Version 0.3.0**
+**End of CRE-AUDIO-015 — Version 0.4.0**
