@@ -1,11 +1,11 @@
 # Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters
 
 **Document ID:** CRE-AUDIO-013  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture for review  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 08, 09, 10 and 11
+**Related:** Documents 08, 09, 10, 11 and 13
 
 > تصف هذه الوثيقة طريقة تعريف خصائص المصدر الصوتي ووسومه الدلالية مسبقاً، إضافة إلى مزج المصادر المسجلة والإجرائية. وهي مواصفة تصميمية؛ لا تعني وجود نظام ملفات تعريف أو محاكاة حمم منفذ حالياً.
 
@@ -283,7 +283,7 @@ Audio Engine لا يستنتج هذه الحالات من موجة الملف و
 
 ## 8. Candidate data contract
 
-أسماء مفاهيمية وليست C API أو تنسيق إعدادات معتمداً:
+أسماء مفاهيمية وليست C API أو تنسيق إعدادات معتمداً. المخطط الموحد والحقول الإلزامية والاختيارية ووحدات القياس والفصل بين profile وruntime instance موثقة بصورة أكثر تحديداً في الوثيقة 13:
 - AcousticSourceProfile: الجذر الذي يربط الانبعاث، التوزيع المكاني، طريقة البناء والوسوم.
 - EmissionSpectrumProfile: القدرة/المستوى والتوزيع الترددي وحالة المعايرة.
 - TemporalEmissionProfile: الغلاف الزمني والتكرار والنبضات والتغيرات.
@@ -370,4 +370,4 @@ event_cues = ["crust_break", "rock_fall"]
 
 ---
 
-**End of CRE-AUDIO-013 — Version 0.1.0**
+**End of CRE-AUDIO-013 — Version 0.2.0**
