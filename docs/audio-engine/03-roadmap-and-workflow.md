@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.7.0  
+**Version:** 0.8.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -45,7 +45,7 @@
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
 | P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |
-| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |
+| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |\n| P22 | Cooperative Sub-Engine Scheduling & Player-Independent Events | جدولة مهام المحركات الفرعية، رسائل النتائج ذات الإصدارات، تجهيز الخريطة مسبقاً، وفصل الحدث عن إدراك المستمع وخرج اللاعب | Proposed architecture / Planned |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -238,6 +238,23 @@
 - produce valid/invalid example manifests and schema migration tests.
 - verify no file parsing, string lookup, dependency resolution or full-world scan occurs in hot paths.
 
+### P22 — Cooperative sub-engine scheduling and player-independent world events
+
+- define the task graph/dispatcher and scheduling contract for cooperative sub-engines inside one engine process; do not mistake this for a distributed network protocol.
+- define task classes, priorities, deadlines, cancellation and back-pressure between audio-critical, world simulation, interactive query and background/offline work.
+- define immutable task inputs and result envelopes containing request/event IDs, module versions, simulation timestamps and world/region/material revisions.
+- define deterministic commit points, stale-result rejection, idempotency and worker ownership rules.
+- ensure no sub-engine writes directly into another module's private state or World ECS outside its owner contract.
+- define the static acoustic map content-cooking/baking stage and validate its hashes/schema/model versions at runtime load.
+- choose region/portal/material/probe-based sparse or adaptive prepared data instead of assuming a dense record for every world coordinate.
+- define compact storage, streaming, cache budgets, shared profiles and unload/release behavior; measure peak memory rather than claiming zero memory use.
+- define local invalidation after excavation, collapse, door/portal changes, material changes or dynamic medium changes.
+- formalize the lifecycle: world event occurrence → propagation → receiver-specific arrival/detection/recognition/attention → AI reaction and separate player rendering/output.
+- ensure world events propagate and affect creatures without player presence, camera visibility or player PCM rendering.
+- verify faint distant player output can coexist with stronger nearby creature stimuli from the same source event.
+- test parallel and serial task execution for deterministic/equivalent results and stale revision safety.
+- verify no general worker job blocks Audio Callback and no event is lost solely because its region has no active player audio output.
+
 ### P20 — Modular capability and build/runtime selection
 
 - define one shared source tree with clear Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data boundaries.
@@ -381,4 +398,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.7.0**
+**End of CRE-AUDIO-004 — Version 0.8.0**
