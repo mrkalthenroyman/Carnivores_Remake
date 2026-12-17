@@ -1,0 +1,453 @@
+# Unified Acoustic Source Profile Schema and Natural Sound Generation Models
+
+**Document ID:** CRE-AUDIO-014  
+**Version:** 0.1.0  
+**Status:** Proposed schema and research architecture  
+**Last updated:** 2026-12-17  
+**Parent:** Audio Engine — Technical Design Specification  
+**Related:** Documents 01, 02, 08, 09, 10, 11 and 12
+
+> تقدم هذه الوثيقة عقد بيانات موحداً مقترحاً للمصادر الصوتية، ثم توضح كيف يمكن إنشاء أصوات طبيعية بإجراءات/نماذج مختزلة بدلاً من الاعتماد دائماً على ملفات تسجيل. المثال بصيغة TOML توضيحي؛ لم يُحسم تنسيق الإعدادات النهائي ولم يُنفذ parser أو generator.
+
+---
+
+## 1. Goals and non-goals
+
+نريد ملف توصيف موحداً يستطيع وصف مصادر مسجلة أو إجرائية أو هجينة، سواء كانت مصدراً حياً أو ظاهرة طبيعية أو مؤثراً اختيارياً. يجب ألا يحول ذلك العالم إلى مجموعة ملفات صوتية؛ النموذج الإجرائي/المحاكى هو الاختيار الطبيعي للمصادر التي يجب أن تتفاعل مع حالة العالم، أما التسجيل فهو خيار محتوى عندما يبرره الاحتياج.
+
+أهداف المخطط:
+- تعريف واحد قابل للتحقق عبر أنواع مصادر مختلفة.
+- حقول مشتركة مستقرة مع امتدادات خاصة بنموذج التوليد.
+- فصل تحليل الملف الرقمي عن خصائص انبعاث المصدر وعن الوسوم الدلالية.
+- السماح بغياب قسم assets بالكامل عند استخدام مصدر إجرائي صرف.
+- عدم فرض ملف تسجيل لكل مصدر في العالم.
+- عدم فرض محاكاة إجرائية معقدة لمصدر صغير يمكن أن يؤديه تسجيل مناسب.
+- تمكين الهجين دون مضاعفة الطاقة أو الأحداث.
+- منع Audio Runtime من استنتاج معلومات ثابتة متاحة مسبقاً.
+- إبقاء الانتشار وإدراك المستمع وحالة العالم خارج ملف التعريف الثابت.
+
+ليس الهدف:
+- وصف كل مصدر بملف فريد منفصل؛ يمكن إعادة استخدام profiles كقوالب لأنواع/فئات مصادر.
+- تخزين الموقع الحالي أو السرعة أو حالة المصدر المتغيرة في ملف Profile.
+- تحديد سلوك AI النهائي داخل Audio Engine.
+- تشغيل محلل الموجة أو المحاكاة عالية التكلفة داخل Audio Callback.
+- الادعاء بأن approximation تساوي محاكاة علمية كاملة.
+
+---
+
+## 2. Three complementary records — never collapse their meaning
+
+يجب أن تبقى ثلاثة سجلات منطقية منفصلة حتى لو خُزنت في bundle واحدة.
+
+### 2.1 Asset analysis record
+
+نتائج آلية مشتقة من ملف فعلي:
+- codec/container, sample rate, channels, layout, duration and content hash.
+- digital peak/RMS/loudness.
+- time-window spectral bands, transients, envelope and loop suitability.
+- analyzer/schema version.
+
+لا يستطيع هذا السجل أن يخبرنا وحده إن كان الصوت يمثل خطراً أو نداء تزاوج أو مستوى ضغط فيزيائياً حقيقياً ما لم تتوفر metadata/calibration خارجية موثوقة.
+
+### 2.2 Source profile record
+
+بيانات authored أو مستنتجة من نموذج المصدر:
+- نوع التمثيل Recorded / Procedural / Hybrid.
+- طريقة التوزيع المكاني.
+- نموذج الانبعاث الطيفي والزمني والاتجاهي.
+- وحدة مستوى الانبعاث وحالة المعايرة.
+- قنوات الاقتران الصوتي/الميكانيكي.
+- مدخلات ديناميكية اختيارية قادمة من World Simulation.
+- قيود/تلميحات LOD أو authoring.
+- references إلى asset analysis أو model configs.
+
+### 2.3 Semantic cue record
+
+دلالة الحدث أو المصدر:
+- ambient, ordinary, noticeable, alert, warning, distress, hazard, possible-threat, social-call وغيرها.
+- مصدر annotation (مصمم، مستورد من metadata، أداة آلية تمت مراجعتها).
+- confidence أو certainty عند الحاجة.
+- أنواع/سياقات الكائنات التي تعرف هذه العلامة، إذا كان ذلك جزءاً من بيانات AI.
+
+الوسم لا يساوي كشفاً سمعياً ولا أمراً سلوكياً. يجب أن يكتشف المستمع الإشارة أولاً، ثم يتعرف عليها إن كانت لديه خبرة/معرفة مناسبة، ثم يقرر AI ما العمل.
+
+---
+
+## 3. Profile versus runtime instance
+
+الملف وصف ثابت قابل لإعادة الاستخدام. لا يجب إنشاء نسخة كاملة منه لكل إطار أو لكل فرد.
+
+### 3.1 Profile (cold, reusable data)
+
+يحوي:
+- profile ID/revision/schema version.
+- construction mode and source model.
+- emission defaults and physical unit metadata.
+- spectral/temporal model refs.
+- optional asset layers.
+- vibration modalities.
+- semantic cues.
+- dynamic input contract and valid ranges.
+- authoring/LOD hints and fallback policy.
+
+### 3.2 Runtime instance (hot, changing data)
+
+يرسل World/Game systems:
+- Profile handle/ID.
+- position/orientation/velocity.
+- active/disabled state.
+- current physical state inputs (for example flow speed, flow activity, creature vocal effort, impact magnitude).
+- current geometry/region binding and world revision.
+- deterministic seed/variation state.
+- event triggers with timestamps.
+- owner/entity handle only when a real gameplay entity exists.
+
+A recorded ambient region field may have a region handle but no creature entity. A procedural river source may be owned by a water/terrain feature, not by an actor. A creature call may reference the creature entity. Ownership follows world semantics, not whether audio is present.
+
+---
+
+## 4. Unified profile schema v1
+
+الحقول التالية عقد منطقي مقترح. الأسماء والأنواع قابلة للتنقيح قبل اعتماد parser، لكن الدلالات والحدود ينبغي أن تبقى.
+
+### 4.1 Root fields
+
+| Field | Required | Meaning |
+|---|---:|---|
+| schema_id | Yes | معرف مخطط معروف، مثل corp.audio.acoustic-source |
+| schema_version | Yes | إصدار المخطط |
+| profile_id | Yes | معرف ثابت قابل لإعادة الاستخدام |
+| profile_revision | Yes | نسخة المحتوى لهذا الملف |
+| display_name | Recommended | اسم مفهوم للمحرر |
+| description | Optional | شرح |
+| tags | Optional | تصنيفات محتوى غير ملزمة |
+| construction.mode | Yes | procedural / recorded / hybrid |
+| source.spatial_model | Yes | point / moving_point / area / volume / distributed_region / recorded_field / non_spatial |
+| emission | Yes | توصيف قناة/قنوات الانبعاث |
+| semantics | Optional | semantic cues مع provenance |
+| assets | Conditional | مطلوب فقط عندما يحتاج mode إلى تسجيل |
+| procedural | Conditional | مطلوب فقط عندما يحتاج mode إلى مولد |
+| runtime_hints | Optional | تلميحات LOD/التحديث/الميزانية |
+| fallback | Optional | سلوك عند نقص أصل أو بيانات، حسب السياسة |
+
+### 4.2 Required semantics
+
+- **procedural:** يجب أن يحدد generator/model ID معروفاً وإعداداته المسموحة.
+- **recorded:** يجب أن يحتوي layer واحداً أو أكثر مع asset reference صالح.
+- **hybrid:** يجب أن يحتوي مساراً إجرائياً وطبقة مسجلة واحدة على الأقل، مع سياسة واضحة للأدوار والكسب والتزامن ومنع تكرار الأحداث.
+- **spatial_model:** يصف امتداد المصدر وتوزيعه، ولا يحدد موقع instance الحالي.
+- **emission:** يصف المصدر قبل انتقاله عبر العالم. لا يحتوي نتائج الحجب/الانتشار إلى مستمع.
+- **range_hint:** لا يكون hard cutoff تلقائياً.
+- **semantic tags:** لا تجبر AI على الخوف أو الهرب أو الهجوم.
+
+### 4.3 Illustrative TOML template
+
+الصيغة التالية مثال توضيحي لمخطط موحد. TOML لم يُعتمد نهائياً، والأقسام optional/conditional بحسب construction mode.
+
+~~~toml
+schema_id = "corp.audio.acoustic-source"
+schema_version = 1
+profile_id = "environment.river.medium"
+profile_revision = 1
+display_name = "Medium River Flow"
+description = "Distributed flowing-water sound source"
+
+[construction]
+mode = "procedural" # procedural | recorded | hybrid
+
+[source]
+spatial_model = "distributed_region" # point | moving_point | area | volume | distributed_region | recorded_field | non_spatial
+medium_coupling = ["airborne", "waterborne", "ground_borne"]
+
+[emission.airborne]
+model_id = "fluid.bubble_turbulence.v1"
+calibration = "authored_simulation_level"
+spectrum_profile = "spectrum.river.medium"
+temporal_profile = "temporal.flow.continuous"
+directivity_profile = "directivity.distributed"
+level_reference = "relative_model_units"
+
+[emission.waterborne]
+model_id = "fluid.underwater_bubbles.v1"
+spectrum_profile = "spectrum.river.submerged"
+level_reference = "relative_model_units"
+
+[emission.vibration.ground_borne]
+model_id = "fluid.bed_turbulence.v1"
+enabled = true
+spectrum_profile = "spectrum.riverbed.v1"
+
+[procedural]
+generator_id = "fluid.river_soundscape.v1"
+quality_tier = "balanced"
+
+[procedural.inputs.flow_speed]
+binding = "world.flow.mean_speed"
+unit = "m/s"
+minimum = 0.0
+maximum = 20.0
+
+[procedural.inputs.flow_activity]
+binding = "world.flow.turbulence"
+unit = "normalized"
+minimum = 0.0
+maximum = 1.0
+
+[semantics]
+annotation_source = "designer_authored"
+tags = ["environmental.ambient", "perceptual.noticeable"]
+confidence = 1.0
+
+[runtime_hints]
+authoring_range_hint_m = 160.0
+max_update_hz = 20
+detail_lod = "regional"
+
+# No [assets] table is required for a procedural-only source.
+~~~
+
+### 4.4 Optional recorded and hybrid layer example
+
+هذه الطبقات تضاف فقط إذا اختير Recorded أو Hybrid:
+
+~~~toml
+[assets]
+analysis_profile = "asset_profiles/river_detail_a.json"
+
+[[assets.layers]]
+layer_id = "bubble_details"
+asset_id = "audio/river_bubbles_01.wav"
+role = "detail"
+spatial_binding = "distributed_region"
+gain = 0.25
+loop_policy = "randomized_crossfade"
+cue_track = "cues/river_bubbles.json"
+
+[[assets.layers]]
+layer_id = "shore_impact"
+asset_id = "audio/water_on_rocks_02.wav"
+role = "event_detail"
+spatial_binding = "area"
+gain = 0.18
+trigger = "world.flow.rock_impact"
+~~~
+
+يجب أن يكون gain هنا mixing/authoring gain ضمن الوحدة الرقمية/الداخلية المحددة، لا تغييراً سرياً لمستوى المصدر الفيزيائي. كما يجب توثيق ما إذا كان الملف Dry أو Processed أو Field Recording في Asset Analysis/Provenance Profile.
+
+### 4.5 Dynamic instance input example
+
+ملف المصدر لا يخزن سرعة النهر الحالية أو موقعه. يرسلها World Simulation وقت التشغيل بمخطط typed مستقل، مثال مفاهيمي:
+
+~~~c
+typedef struct AcousticSourceInstanceState {
+    AcousticProfileHandle profile;
+    WorldTransform transform;
+    WorldVelocity velocity;
+    float activity;
+    float flow_speed_mps;
+    float turbulence;
+    uint64_t world_revision;
+    uint64_t deterministic_seed;
+} AcousticSourceInstanceState;
+~~~
+
+هذا مثال واجهة توضيحي فقط؛ ليس تعريف C نهائياً. يجب ألا تُضاف حقول خاصة بنهر إلى كل مصدر عام في C API. سيستخدم التنفيذ typed parameter blocks أو model-specific state مع validation.
+
+---
+
+## 5. Units, calibration and spectral resolution
+
+كل رقم في Source Profile يجب أن يحمل وحدة/معنى واضحاً:
+- dB SPL أو acoustic power only when physically calibrated and the model specifies the reference.
+- dBFS/RMS/LUFS for digital asset measurements, not source physical level.
+- normalized 0..1 only for explicitly dimensionless controls.
+- meters, seconds, m/s, Pa or other SI units where applicable.
+- bands must reference a versioned shared band definition or explicit frequency boundaries.
+
+لا نخزن "volume = 0.8" ثم ندعي أنه قوة صوت طبيعية. قد تكون القيمة gain في المازج، أو شدة/قدرة نسبية لمولد، أو قيمة authoring، ويجب ألا تختلط.
+
+تبدأ النواة بمجموعة نطاقات ترددية مشتركة ومحدودة قابلة للضبط. يجب أن تتوافق حدود النطاقات بين المصدر والانتشار وملف المستمع والـ masker. يمكن أن تختلف الدقة داخلياً بين النماذج، لكن تحويلها إلى النطاقات المشتركة يجب أن يكون موثقاً.
+
+---
+
+## 6. Semantic cue design
+
+يجب أن تكون tags:
+- مستقلة عن آلية توليد waveform.
+- قابلة للامتداد/التخصص.
+- مرتبطة بمصدر annotation وconfidence.
+- قابلة للتفسير بحسب النوع والفرد والخبرة.
+- غير ملزمة لاستجابة واحدة.
+
+مثلاً hazard.geological قد يكون مهماً لمخلوق يعيش قرب براكين، بينما لا يحمل المعنى نفسه لمخلوق آخر. وقد يسمع مخلوق خبير صوتاً مألوفاً فيتعرف عليه بلا خوف، بينما لا يستطيع جديد تفسيره.
+
+لا ينبغي تمرير كل taxonomy إلى Audio Rendering أو حساب الانتشار. هذه metadata تذهب إلى مسار AI/Perception بعد تحقق الكشف والتعرف.
+
+---
+
+## 7. Natural sound generation: shared pipeline, different source physics
+
+لا يوجد مولد واحد يحول كل الظواهر إلى أصوات طبيعية. ما يمكن توحيده هو خط المعالجة والواجهات، أما نموذج الانبعاث فيختلف بحسب الآلية الفيزيائية:
+
+1. World Simulation produces physical/game state.
+2. Source model maps that state to excitation and vibration events.
+3. A reduced-order acoustic model generates waveform or spectral control signals.
+4. Source radiation/directivity and medium coupling are applied.
+5. World acoustic propagation applies distance, geometry, material, weather and medium effects.
+6. Receiver profile computes what reaches each listener/sensor.
+7. AI interprets recognized semantic cues and chooses behavior; Player Output renders only the player-facing signal.
+
+لا نحل Navier–Stokes أو المعادلات المرنة أو النماذج البيولوجية المعقدة عند audio sample rate لكل عنصر في العالم. نستخدم reduced-order models، precomputed tables، event-driven updates، modal/bubble oscillators، filters and procedural noise، مع validation بواسطة قياسات/تسجيلات مرجعية.
+
+---
+
+## 8. Weapon-like impulsive sources: event composition, not one generic bang
+
+يجب أن يكون المصدر الحدثي مركباً وفق الآلية التي يمثلها التصميم:
+- Mechanical action/contact layer عندما يكون مسموعاً.
+- Main pressure/impulse event للمصدر نفسه.
+- Optional moving projectile wave event عندما تكون شروطه الفيزيائية ممثلة (على سبيل المثال موجة صدمة مقذوف فوق صوتي).
+- Casing/object impact or nearby surface interactions إذا كانت أحداثاً موجودة في المحاكاة.
+- Room/terrain reflections and occlusion تُحسب في مرحلة الانتشار ولا تُخبز تلقائياً في المصدر الجاف.
+
+لا نستخدم مجرد نسخة WAV واحدة مع تغيير pitch لكل سلاح ثم نعد ذلك محاكاة طبيعية. يمكن استخدام measured/source recordings كمرجع أو layer، لكن مصدر الانبعاث يحتاج إلى بيانات عن شكل النبضة والطيف والاتجاهية وحالة الكاتم أو التعديل. تخفيض الانبعاث ليس مجرد خفض Master Volume: قد يتغير شكل النبضة والطيف والذيل الزمني، وقد تبقى مصادر أخرى مستقلة مثل صوت حركة الآلية أو موجة الصدمة للمقذوف فوق الصوتي. توضح أبحاث القياس أن الإشارة المستقبلة تتغير أيضاً باختلاف المسافة والاتجاه والانعكاسات.
+
+للمحرك، البداية العملية هي نموذج transient/impulse مختزل قابل للمعايرة، مع طبقات حدثية مستقلة. لا نحتاج إلى CFD أو محاكاة احتراق داخل Audio Runtime.
+
+---
+
+## 9. Creature vocalizations: anatomy-informed source/filter models
+
+نداءات المخلوقات تحتاج إلى نموذج مختلف عن إطلاقات النبضات. يمكن أن يستخدم المصدر:
+- Oscillator أو نمط اهتزاز يمثل عضو الصوت.
+- Airflow/pressure control أو طاقة المصدر.
+- Resonant filter يمثل الجهاز الصوتي/الممرات الرنانة.
+- Noise component للتنفس والاضطراب.
+- Nonlinear behavior اختياري: subharmonics, roughness, irregular oscillation or biphonation.
+- Temporal call contour: rise/fall, pulse trains, repeated bouts, breath gaps.
+- Individual variation في الحجم/العضو/التحكم والحالة.
+
+في الحيوانات المعروفة، يمكن استلهام source-filter theory من بيانات التشريح والقياسات الصوتية. لكن لا يجوز افتراض أن الصوت الدقيق لديناصور منقرض معروف؛ في هذه الحالات نبني profile خيالياً/تصميمياً مع وسم واضح بأنه artistic/speculative، ونستخدم الأدلة المقارنة بحذر.
+
+ينبغي أن يتحكم AI/Creature Simulation في نية النداء وحالته (تحذير/تواصل/استغاثة...)، ثم يحول Vocal Source Model تلك المتغيرات إلى انبعاث. المعنى الاجتماعي ليس مجرد pitch؛ إنه نمط صوتي وسياق وهوية وعلاقة بين الأفراد.
+
+---
+
+## 10. Rivers and flowing water: flow fields, bubbles, impacts and spatial distribution
+
+الصوت المسموع لتدفق الماء ليس ناتجاً من سرعة النهر وحدها. يعتمد على:
+- سرعة وعمق ومعدل تدفق الماء.
+- اضطراب الجريان والدوامات.
+- احتجاز/دخول الهواء والفقاعات.
+- اصطدام الماء بالصخور والأسطح.
+- السقوط والشلالات والرش/التناثر.
+- شكل القناة وخشونة القاع والعوائق.
+- انتقال الصوت في الماء والهواء والاهتزاز إلى قاع النهر/الصخور.
+
+قد يُستخدم نموذج procedural يعتمد على أحداث/جسيمات فقاعات رنانة واصطدامات، مع عدة مصادر موزعة على أجزاء التدفق. يمكن تخزين مجموعة oscillator states مختارة أو أخذ عينات منها بدلاً من محاكاة كل فقاعة وجزيء فعلي.
+
+الصوت الهوائي للماء، والصوت المحمول داخل الماء، والاهتزاز الأرضي الناتج عن تفاعل التدفق مع القاع ليست مساراً واحداً. قد ينتج التدفق turbulent bed vibration/seismic noise بصورة مستقلة عن الموجة الصوتية الهوائية.
+
+للنهر الممتد، نستخدم Region/Area source مع local subregions أو representative emitters. لا ننشئ emitter على كل voxel أو particle. يتغير soundscape مع flow state لكن عدد الأصوات المحسوبة يظل ضمن ميزانية.
+
+---
+
+## 11. Lava and volcanic sources: do not assume a generic constant roar
+
+الصوت المرتبط بالحمم البركانية يجب أن ينقسم إلى آليات مختلفة، لا إلى ملف "lava.wav" دائم:
+- Gas release and turbulent jets.
+- Bubble oscillation/bursting on lava lakes.
+- Lava fountain or gas-rich eruptive activity.
+- Rockfall and solid impacts.
+- Crust fracture/thermal cracking if the world simulation models those events.
+- Steam/water interaction if contact with water is explicitly represented.
+- Ground-borne seismic vibration and airborne infrasound/audible signals.
+
+قد تكون بعض الإشارات منخفضة جداً (infrasound) ولا يسمعها الإنسان طبيعياً لكنها قابلة للقياس بمستشعر مناسب. وتظهر القياسات البركانية أن الفقاعات والغاز والتدفقات/النافورات البركانية قد تنتج إشارات مختلفة في الطيف والزمن، وقد تتغير مع تغير ديناميكيات المصدر. لا ينبغي تعميم نتائج بحيرة حمم أو نافورة بركانية على كل تدفق حمم هادئ.
+
+### 11.1 Suggested model composition
+
+- Continuous low/variable source bed فقط عندما تكون هناك آلية مصدر مستمرة في حالة العالم.
+- Procedural gas/turbulence component عندما تكون معدلات الغاز/الاضطراب متاحة.
+- Bubble oscillator/event model للأحداث المتقطعة.
+- Recorded detail layers اختيارية للتفاصيل التي يصعب توليدها جيداً.
+- Rock/crust impact event models مرتبطة بحدث في World Simulation.
+- Separate infrasound/ground-vibration channels عند الحاجة.
+
+تدفق حمم بطيء وهادئ قد لا ينتج الزئير السينمائي المستمر الذي نتوقعه من الأفلام. أي صوت درامي إضافي يجب أن يوسم كاختيار فني لا كحقيقة فيزيائية.
+
+---
+
+## 12. Fidelity and performance tiers
+
+نقسم التوليد والمحاكاة إلى درجات:
+
+- **S0 — Recorded playback:** تشغيل ملف مناسب مع Source Profile وتحكم مكاني؛ يستخدم كخيار محتوى.
+- **S1 — Parameterized procedural:** ضوضاء/مرشحات/مذبذبات بسيطة تتحكم بها متغيرات المصدر.
+- **S2 — Reduced-order physical model:** نموذج مبسط لفقاعات/رنين/impulse/source-filter/impact/turbulence يربط متغيرات العالم بخصائص الإشارة.
+- **S3 — Offline/high-fidelity model:** حسابات أو محاكاة أغنى خارج الزمن الحقيقي، تنتج جداول أو استجابات/ميزات جاهزة تستخدم في Runtime.
+- **S4 — Research-grade coupled simulation:** مجال بحثي اختياري وليس هدف المحرك الأساسي.
+
+هذه مستويات جودة للتنفيذ، لا قيمة جمال أو مقياس نجاح وحيد. يجب اعتماد المستوى لكل مصدر بحسب فائدته واختبارات السمع والأداء.
+
+---
+
+## 13. Profile validation and fallback rules
+
+يرفض validator:
+- schema version غير مدعوم.
+- generator ID غير معروف.
+- وحدات ناقصة أو متعارضة.
+- نطاقات ترددية غير مرتبة أو متداخلة بلا تعريف.
+- Recorded mode بلا asset references صالحة.
+- Procedural mode بلا generator model.
+- Hybrid mode بلا الطرفين أو بلا mix policy.
+- semantic confidence خارج المجال المسموح.
+- vibration profile يستخدم وحدة صوت هوائي دون تعريف coupling.
+- hard range cutoff بلا سياسة/نموذج صريح.
+- references إلى profiles أو assets غير موجودة.
+
+عند نقص profile:
+- يمكن تطبيق default موثق إذا كان آمناً.
+- يمكن التحول إلى fallback profile محدد صراحةً.
+- يمكن تعطيل المصدر مع diagnostic واضح.
+- لا نخترع قيم dB SPL أو semantics أو physics بلا إعلان.
+- لا ننتقل بصمت من Procedural إلى Recording أو العكس.
+
+---
+
+## 14. Verification plan
+
+1. **Schema round-trip:** تحميل/تحقق/تسلسل ملف Profile مع حفظ القيم والوحدات والمراجع.
+2. **Mode validation:** قبول/رفض Recorded/Procedural/Hybrid وفق الأقسام المطلوبة.
+3. **Profile versus instance:** تحريك مصدرين يستخدمان Profile واحداً دون نسخ الملف أو تغيير خصائصه المشتركة.
+4. **No-recording procedural source:** تشغيل مصدر إجرائي من دون قسم assets.
+5. **Recorded exception:** تشغيل ملف واحد اختيارياً دون إدخال محاكاة إجرائية إضافية.
+6. **Hybrid synchronization:** مزامنة bed إجرائي مع event recordings دون double-trigger أو energy duplication.
+7. **Range hint:** تغيير مدى LOD لا يغير نتيجة الانتشار الفيزيائية بشكل غير مبرر.
+8. **Semantic gate:** لا يستجيب AI لوسم لم يكتشفه أو يتعرف عليه.
+9. **Vibration separation:** يختلف مستقبل airborne-only عن مستقبل حساس للـ ground vibration.
+10. **Weapon transient:** يتغير شكل النبضة والطبقات المكونة عند تغيير profile/source state؛ لا يقتصر على Master Gain.
+11. **Creature vocal model:** يمكن تغيير حجم العضو/الرنين/الجهد/الحالة لإنتاج تنوع مترابط لا pitch random فقط.
+12. **River flow:** تغير معدل/اضطراب التدفق/الفقاعات/الاصطدامات يغير التوليد مكانياً وزمنياً.
+13. **Lava source states:** تختلف فقاعات الحمم والنافورة الغازية وسقوط الصخور والاهتزازات كآليات مستقلة.
+14. **Callback safety:** لا file I/O ولا unbounded allocation ولا high-cost physical solve داخل Audio Callback.
+15. **Reference validation:** تقارن الإشارات المولدة بتسجيلات/قياسات مرجعية، مع حفظ حدود النموذج وعدم ادعاء مطابقة غير مقاسة.
+
+---
+
+## 15. Research references
+
+- [Biomechanical Models to Represent Vocal Physiology: A Systematic Review](https://doi.org/10.1016/j.jvoice.2021.02.014) — مراجعة تصنف نماذج المصدر الصوتي، والمرشح/الجهاز الصوتي، والتفاعل بين تدفق الهواء والمصدر والمرشح.
+- [Formant analysis of vertebrate vocalizations: achievements, pitfalls, and promises](https://pmc.ncbi.nlm.nih.gov/articles/PMC11974057/) — يشرح Source–Filter theory للحيوانات ومخاطر تعميم تحليل الفورمانت على كل النداءات.
+- [Variations in recorded acoustic gunshot waveforms generated by small firearms](https://pubmed.ncbi.nlm.nih.gov/21476632/) — يبين أن الإشارات المسجلة تتكون من أحداث متعددة وتتغير باختلاف المسافة وزاوية المستقبِل والانعكاسات.
+- [The reduction of gunshot noise and auditory risk through the use of firearm suppressors and low-velocity ammunition](https://pmc.ncbi.nlm.nih.gov/articles/PMC8588962/) — مرجع للتمييز بين أثر تقليل muzzle blast وبقاء مكونات صوتية أخرى بحسب الحالة.
+- [Harmonic Fluids — SIGGRAPH 2009](https://www.cs.cornell.edu/projects/HarmonicFluids/) — نموذج إجرائي لفقاعات رنانة مرتبط بمحاكاة تدفق المياه، يشمل القطرات والصبّ والجريان والتناثر.
+- [Liquid-solid interaction sound synthesis](https://doi.org/10.1016/j.gmod.2019.101028) — يميز صوت الفقاعات عن صوت الاصطدام بين الماء والسطح الصلب.
+- [A physical model for seismic noise generation by turbulent flow in rivers](https://doi.org/10.1002/2014JF003201) — يدرس الاهتزازات الأرضية الناجمة عن اضطراب التدفق واحتكاكه بقاع النهر، ويميزها عن الموجات الصوتية في الماء والهواء.
+- [USGS — Sounds we can't hear teach us about lava lakes](https://www.usgs.gov/observatories/hvo/news/volcano-watch-sounds-we-cant-hear-teach-us-about-lava-lakes) — يصف أصوات فقاعات بحيرات الحمم وتسجيلات infrasound والتمييز بين مسارات الهواء والأرض.
+- [Lava fountain jet noise during the 2018 eruption of fissure 8 of Kīlauea volcano](https://doi.org/10.3389/feart.2022.1027408) — يربط خصائص نافورة الحمم وغازاتها بإشارات infrasound المقاسة.
+
+---
+
+**End of CRE-AUDIO-014 — Version 0.1.0**
