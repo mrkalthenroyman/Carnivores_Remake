@@ -50,7 +50,9 @@
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
 - 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.
 - 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines: manifests قائمة على البيانات للعوالم والمناطق والمواد، وتحضير البيانات مرة وإعادة استخدامها، وبنية Core ومحركات فرعية متخصصة.
-- 16 — Multiplayer Receiver Perception and Cascading World Events: الأحداث الفيزيائية المتسلسلة، تمييز الصوت عن التأثير الميكانيكي، اختلاف إدراك اللاعبين، سلطة العالم المشتركة، وأجهزة تستخدم الخريطة الصوتية.\n- 17 — Heterogeneous Propagation Fields and Acoustic Sensor Queries: اختلاف الأوساط والمواد، سرعة الوصول والتوهين الطيفي، حقول الانتشار المكانية، والاستعلامات المشتركة لأجهزة الصوت والاهتزاز والزلازل.\n- 18 — Hazard Early Warning and Biological Environmental Sensing: إعادة استخدام حالة العالم وحقول الانتشار للإنذار المبكر، وتفسير المستشعرات، واستجابة المخلوقات للإشارات البيئية وحركة الكائنات.
+- 16 — Multiplayer Receiver Perception and Cascading World Events: الأحداث الفيزيائية المتسلسلة، تمييز الصوت عن التأثير الميكانيكي، اختلاف إدراك اللاعبين، سلطة العالم المشتركة، وأجهزة تستخدم الخريطة الصوتية.
+- 17 — Heterogeneous Propagation Fields and Acoustic Sensor Queries: اختلاف الأوساط والمواد، سرعة الوصول والتوهين الطيفي، حقول الانتشار المكانية، والاستعلامات المشتركة لأجهزة الصوت والاهتزاز والزلازل.
+- 18 — Hazard Early Warning and Biological Environmental Sensing: إعادة استخدام حالة العالم وحقول الانتشار للإنذار المبكر، وتفسير المستشعرات، واستجابة المخلوقات للإشارات البيئية وحركة الكائنات.
 
 ---
 
@@ -394,7 +396,9 @@
 
 لا يلزم أن يكون لكل نقطة في العالم سجل منفصل. يمكن استخدام تمثيل sparse/adaptive يعتمد على المناطق والمواد والبوابات والعينات الصوتية بحسب تعقيد الهندسة. ولا يعني precomputation أن الذاكرة بلا تكلفة؛ نستخدم ضغطاً وregion streaming وbounded caches ومشاركة profiles ونقيس peak memory.
 
-التغييرات الديناميكية مثل الحفر والانهيار وتحرك الحواجز وتغير تدفق الماء وحركة المصادر لا يمكن تجميدها في bake ثابت. ترسل World Simulation revisions/deltas، ويعاد تحديث cache أو bake dependency المتأثر محلياً فقط. التفاصيل في الوثيقة 15.\n\nيمكن أن تتضمن البيانات المجهزة كذلك ملخصات مكانية لخصائص الانتشار بحسب الوسط والقناة: سرعة وصول فعالة أو wave-mode metadata حيث تبررها الفيزياء، والتوهين/الامتصاص المعتمد على التردد، واستجابة حدود المواد والفتحات. لا يعني ذلك تخزين كل نقطة وكل تردد؛ تستخدم مناطق ومواد وprobes وملخصات sparse مشتركة. أما التغيرات الحية في البيئة فتصل كـ overlays ذات revisions. المرجع التفصيلي: الوثيقة 17.
+التغييرات الديناميكية مثل الحفر والانهيار وتحرك الحواجز وتغير تدفق الماء وحركة المصادر لا يمكن تجميدها في bake ثابت. ترسل World Simulation revisions/deltas، ويعاد تحديث cache أو bake dependency المتأثر محلياً فقط. التفاصيل في الوثيقة 15.
+
+يمكن أن تتضمن البيانات المجهزة كذلك ملخصات مكانية لخصائص الانتشار بحسب الوسط والقناة: سرعة وصول فعالة أو wave-mode metadata حيث تبررها الفيزياء، والتوهين/الامتصاص المعتمد على التردد، واستجابة حدود المواد والفتحات. لا يعني ذلك تخزين كل نقطة وكل تردد؛ تستخدم مناطق ومواد وprobes وملخصات sparse مشتركة. أما التغيرات الحية في البيئة فتصل كـ overlays ذات revisions. المرجع التفصيلي: الوثيقة 17.
 
 ## 5.10 Cascading physical disturbances and world-event causality
 
@@ -780,7 +784,11 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Uncalibrated PCM never becomes absolute SPL by inference.
 - Wet/field recordings avoid unintended double reverberation or false point-source localization.
 - Optional cue annotations generate correctly timed stimuli without automatic entity creation.
-- Same multiplayer event ID and shared world outcome, with distinct receiver-specific perception at separate clients.\n- Propagation arrival time is validated separately from energy attenuation, spectral filtering and receiver audibility.\n- Heterogeneous air/water/ground/structure paths produce modality-appropriate speed, loss and arrival summaries.\n- A ground-vibration/seismic instrument consumes the shared field and live state without reading player PCM.\n- Dynamic medium/weather/geometry changes invalidate only affected field summaries and stale sensor queries are rejected.
+- Same multiplayer event ID and shared world outcome, with distinct receiver-specific perception at separate clients.
+- Propagation arrival time is validated separately from energy attenuation, spectral filtering and receiver audibility.
+- Heterogeneous air/water/ground/structure paths produce modality-appropriate speed, loss and arrival summaries.
+- A ground-vibration/seismic instrument consumes the shared field and live state without reading player PCM.
+- Dynamic medium/weather/geometry changes invalidate only affected field summaries and stale sensor queries are rejected.
 - Experienced and new player recognize the same regional sound pattern differently without silently changing physical propagation.
 - A player absent from a region does not suppress a physical event or its causal consequences.
 - Ground/structure disturbance can cause a World Physics state transition without any receiver hearing it.
