@@ -756,6 +756,15 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Uncalibrated PCM never becomes absolute SPL by inference.
 - Wet/field recordings avoid unintended double reverberation or false point-source localization.
 - Optional cue annotations generate correctly timed stimuli without automatic entity creation.
+- Same multiplayer event ID and shared world outcome, with distinct receiver-specific perception at separate clients.
+- Experienced and new player recognize the same regional sound pattern differently without silently changing physical propagation.
+- A player absent from a region does not suppress a physical event or its causal consequences.
+- Ground/structure disturbance can cause a World Physics state transition without any receiver hearing it.
+- A tree/rock/structure secondary event gets a new identity and propagates from its own origin/time.
+- Earthquake/volcano scenarios create multiple typed physical/acoustic channels rather than one universal sound clip.
+- Secondary-event lineage is preserved across region streaming and multiplayer replication.
+- A sensor uses baked acoustic map data plus live state while respecting range, bandwidth, noise and uncertainty.
+- A client cannot authoritatively force a shared-world collapse through local audio state.
 
 ### 16.2 Acoustic reference scenes
 
