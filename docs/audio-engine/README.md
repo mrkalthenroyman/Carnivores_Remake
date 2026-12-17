@@ -16,6 +16,7 @@
 8. [Acoustic Preprocessing and Baking](07-acoustic-preprocessing-and-baking.md) — offline map analysis, probes, static acoustic data, runtime lookup and local updates.
 9. [ECS, DOD and World Acoustics](08-ecs-data-oriented-world-acoustics.md) — persistent world events, creature hearing, regional streaming and player-independent simulation.
 10. [Receiver Hearing and Acoustic Sensors](09-receiver-hearing-and-acoustic-sensors.md) — frequency-dependent hearing, species-specific perception, environmental masking and player sensor devices.
+11. [Individual Perception and Cross-Modal Sensing](10-individual-perception-and-cross-modal-sensing.md) — individual traits, attention, habituation, acoustic learning, sonar, and audio/visual sensory remapping.
 
 ## Document conventions
 
@@ -40,6 +41,7 @@
         07-acoustic-preprocessing-and-baking.md
         08-ecs-data-oriented-world-acoustics.md
         09-receiver-hearing-and-acoustic-sensors.md
+        10-individual-perception-and-cross-modal-sensing.md
 
 ## Next review focus
 
@@ -52,4 +54,6 @@
 - Review the hybrid bake/load/runtime pipeline and its memory, accuracy and dynamic-invalidation trade-offs.
 - Review ECS/DOD ownership, off-screen event propagation and creature-only perception without making the player the center of world simulation.
 - Review receiver-specific spectral sensitivity, masking, and in-game sensor devices without coupling them to world emission or creature hearing.
+- Review stable individual hearing traits separately from attention, habituation, learning, and AI response.
+- Review passive localization versus active sonar, plus sensor-limited audio/visual cross-modal presentation in special regions.
 
