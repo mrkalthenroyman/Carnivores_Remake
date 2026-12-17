@@ -1,7 +1,7 @@
 # Receiver-Dependent Hearing, Spectral Perception and Acoustic Sensor Devices
 
 **Document ID:** CRE-AUDIO-010  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture / Draft  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -359,4 +359,17 @@
 
 ---
 
-**End of CRE-AUDIO-010 — Version 0.1.0**
+## 17. Individual variation and perceptual state
+
+لا يعني أن جميع أفراد النوع الواحد يمتلكون HearingProfile متطابقاً، ولا أن الفروق الفردية كلها يجب أن توضع داخل منحنى الحساسية. يجب فصل:
+- Stable hearing traits: الحساسية والعتبات البيولوجية طويلة الأمد.
+- Current attention/vigilance: هل يركز المستمع على الصوت الآن؟
+- Habituation: هل صار النمط المتكرر مألوفاً وقليل الأهمية؟
+- Learned recognition: هل يعرف المستمع المصدر أو النداء من خبرة سابقة؟
+- AI response: هل يختار التصرف بعد الإدراك؟
+
+يمكن لفردين متساويين تقريباً في السمع أن يختلفا في اكتشاف الحدث بسبب الانتباه، أو في تفسيره بسبب الخبرة. لا ينبغي تغيير النموذج الفيزيائي للانتشار أو المصدر لتفسير هذه الفروق. انظر الوثيقة 10 للنموذج الفردي الكامل.
+
+---
+
+**End of CRE-AUDIO-010 — Version 0.2.0**
