@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -76,7 +76,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.6.0 on this documentation branch; multiplayer perception and cascading event design added |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.7.0 on this documentation branch; heterogeneous propagation fields and sensor queries added |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
@@ -106,7 +106,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PHY-001 | Define World Physics / acoustic-vibration coupling boundary | Planned | Audio estimates typed pressure/vibration inputs; World Physics owns fracture, fall, collapse and authoritative object state |
 | MP-001 | Define per-player receiver profiles and perception results | Planned | Separate hearing traits, condition/equipment, attention, habituation and learned regional familiarity |
 | MP-002 | Define multiplayer event authority and replication contract | Planned | Shared event/world state, causal IDs, validated gameplay-relevant perception and client-local output |
-| SENSOR-001 | Define acoustic-map-assisted instrument query contract | Planned | Reuse baked region/material/portal data with live measurements and bounded sensor profiles/uncertainty |
+| SENSOR-001 | Define acoustic-map-assisted instrument query contract | Planned | Reuse baked region/material/portal data with live measurements and bounded sensor profiles/uncertainty |\n| PROP-001 | Define heterogeneous propagation field contract | Planned | Medium/modality-specific fields for effective speed, supported wave modes, attenuation, boundaries, environmental state and confidence |\n| PROP-002 | Separate arrival time, attenuation, spectral filtering and receiver audibility | Planned | Do not treat slower propagation as greater loudness/clarity; keep receiver thresholds and masking downstream |\n| PROP-003 | Define dynamic propagation overlays and local invalidation | Planned | Apply environment, fluid, geology and geometry revisions only to dependent regions/paths |\n| BAKE-010 | Define sparse propagation-field bake data | Planned | Reuse shared region/material/boundary/probe summaries; measure memory, streaming and query costs |\n| SENSOR-002 | Define ground-motion/seismic sensor query contract | Planned | Query ground-borne wave/motion estimates from shared propagation state, not player PCM |\n| TEST-005 | Build heterogeneous-medium and spectral-propagation reference scenes | Planned | Validate arrival time, energy loss, band filtering, receiver thresholds and modality separation |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -188,7 +188,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
 - Added environmental asset and recorded soundscape specification: virtual/distributed region sources, offline metadata and waveform analysis, calibration/provenance, masking contribution, looping, and optional time-aligned AI cue annotations.
 - Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
-- Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.
+- Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.\n- Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -368,6 +368,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Permit instruments to reuse baked geometry/material/portal/probe data when interpreting live acoustic or vibration measurements. A device remains a bounded receiver or active emitter/receiver with explicit bandwidth, sensitivity, noise, dynamic range, directionality, calibration and uncertainty. Dynamic world revisions must be reflected in sensor queries.  
 **Reason:** Prepared map data can support future player equipment without granting omniscient knowledge or bypassing sensor physics and limitations.
 
+### DEC-031 — Propagation velocity, attenuation, spectrum and audibility are separate
+
+**Status:** Proposed architecture  
+**Decision:** Represent propagation speed/arrival time, energy attenuation, frequency-dependent transmission, boundary interaction and receiver detection as separate but connected quantities. Use medium- and modality-specific fields. Do not assume that ordinary air propagation speed varies strongly across audible frequencies; only model dispersive speed when the selected medium model supports it.  
+**Reason:** A low-frequency component may survive a path better in a given environment without being faster or automatically clearer. Receiver bandwidth, hearing thresholds and masking determine detection after propagation.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -514,6 +520,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define server-authoritative world/event state, per-player Receiver Profiles, shared propagation reuse, validated perception results and client-local rendering.  
 **Status:** Proposed architecture; documented in document 16. No multiplayer or receiver runtime is implemented.
 
+### OBS-023 — The same acoustic map can contain very different propagation environments
+
+**Observation:** Different regions and media can produce different arrival times, energy loss, spectral filtering, boundary interactions and wave modes. A high/low frequency component may be preserved or weakened according to the path, while different players, creatures and instruments detect the result according to their own receiver models. A seismic device must query ground-motion channels rather than player PCM.  
+**Action:** Define sparse heterogeneous propagation fields, medium-specific query contracts, environmental overlays, and receiver/sensor stages. Validate speed and attenuation separately.  
+**Status:** Proposed architecture; documented in document 17 and integrated into documents 15, 16 and the main specification. No propagation field solver or sensor implementation exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -572,7 +584,7 @@ This section preserves important ideas that require investigation.
 - What event/cascade budgets and hysteresis policies preserve important world outcomes under load?
 - Which multiplayer perception outcomes affect authoritative Gameplay and which remain client-local presentation?
 - How should per-player hearing traits, temporary conditions, equipment and learned regional familiarity be persisted and replicated?
-- Which first acoustic instrument should consume baked map data, and what uncertainty/calibration fields must it expose?
+- Which first acoustic instrument should consume baked map data, and what uncertainty/calibration fields must it expose?\n- Which propagation channels and wave modes should the first heterogeneous field model support?\n- Which environmental variables materially affect each selected propagation model, and which should remain out of scope?\n- How should arrival-time error and per-band attenuation error be measured independently?\n- Which representation balances sparse field accuracy, cache size, streaming and query latency?\n- What ground-motion units and calibration reference should a first seismic instrument use?
 
 Every resolved question should become a numbered decision in this document.
 
@@ -611,4 +623,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.2.0**
+**End of CRE-AUDIO-005 — Version 1.3.0**
