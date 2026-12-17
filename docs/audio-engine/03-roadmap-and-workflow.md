@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -41,6 +41,7 @@
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
 | P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والتعلم الصوتي، السونار، والتحويل بين السمع والبصر | Proposed architecture / Research later |
+| P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -48,6 +49,7 @@
 
 ### P0 — Research and specification
 - دراسة الصوت الرقمي وPCM.
+- مراجعة الأصول البيئية المسجلة والمركبة وكيفية استخدامها في Soundscape.
 - دراسة مستويات الصوت والمعايرة والوحدات.
 - دراسة انتشار الصوت والتوهين والامتصاص.
 - دراسة المواد والانتقال والانعكاس والارتداد.
@@ -76,6 +78,9 @@
 - تصميم WAV/PCM parser آمن.
 - اختبار الملفات التالفة والحدود.
 - تصميم decoder interface.
+- تحليل metadata: channels, layout, sample rate, bit depth, frame count and duration.
+- إنشاء offline asset analyzer وAcoustic Asset Profile بنافذة زمنية، مرتبطين بـ content hash وإصدار analyzer.
+- فصل dBFS/LUFS عن dB SPL والتحقق من حالة calibration.
 - تصميم streaming/cache policy.
 - وضع ownership/lifetime rules.
 
@@ -144,6 +149,11 @@
 
 ### P9 — Soundscape and music
 - ambient emitter model.
+- region/area/distributed ambient fields that do not require creature entities.
+- define source spatial model: point, area, region field, recorded spatial field or non-spatial.
+- preserve channel layout and recording provenance; prevent unintended double reverb.
+- use offline spectral/temporal profiles for masking and soundscape scheduling.
+- optional time-aligned Acoustic Cue Track for explicitly enabled AI stimuli.
 - deterministic random seed option for tests.
 - scheduling and density controls.
 - variation and anti-repetition.
@@ -170,6 +180,16 @@
 - distinguish passive acoustic localization from active echolocation/sonar.
 - model sonar medium requirements, echo quality, absorption, noise and emitter exposure.
 - define environmental sensory affordances without hardcoded SnowMode/SilentCaveMode branches.
+
+### P17 — Environmental asset analysis and recorded soundscapes (supporting research/prototype)
+- classify ambient assets as point, area, region field, recorded sound field or non-world audio.
+- implement safe container metadata inspection and decode interfaces.
+- generate windowed offline feature summaries and versioned sidecar profiles.
+- define calibration provenance and prohibit inferred physical SPL for uncalibrated files.
+- distinguish dry, processed and field recordings to avoid double spatialization/reverberation.
+- define region placement, boundary transitions, loop points and deterministic variations.
+- define optional time-aligned cue annotations; do not spawn creature entities from recorded ambience.
+- test masking contribution, duplicate-noise prevention, cue timing, streaming and asset invalidation.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
