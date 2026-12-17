@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 0.6.0 — ECS and World-Centric Acoustic Simulation Proposal  
+**Version:** 0.7.0 — Receiver-Dependent Spectral Hearing and Acoustic Sensors  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -43,6 +43,7 @@
 - 06 — Fractional Material Acoustics: نموذج بحثي اختياري لاستجابة المواد المسامية/الكسرية داخل هندسة ثلاثية الأبعاد.
 - 07 — Acoustic Preprocessing and Baking: تحليل الخريطة مسبقاً، Acoustic Probes، البيانات الثابتة، واستعلامات التشغيل.
 - 08 — ECS and Data-Oriented World Acoustics: الصوت كجزء من محاكاة العالم المستقلة عن اللاعب، والإدراك الحيواني وتدفق البيانات الإقليمي.
+- 09 — Receiver Hearing and Acoustic Sensors: الانبعاث الطيفي، الانتشار المعتمد على التردد والبيئة، اختلاف سمع المستمعين، الإخفاء، وأجهزة الاستشعار الصوتية.
 
 ---
 
@@ -91,7 +92,8 @@
 - واجهة اختيارية لنماذج استجابة المواد المسامية والكسرية، مع إبقاء هندسة العالم ثلاثية الأبعاد.
 - البيئات والأصوات الطبيعية الديناميكية.
 - الموسيقى والأحداث والمؤثرات.
-- واجهة معلومات سمعية لأنظمة الذكاء الاصطناعي.
+- واجهة معلومات سمعية لأنظمة الذكاء الاصطناعي، مع نماذج استقبال طيفية مستقلة لكل مستمع.
+- أجهزة استشعار صوتية داخل اللعبة قادرة على التقاط إشارات ضمن نطاقها وتحويلها إلى خرج مسموع أو مرئي/لمسي.
 - دعم محاكاة أحداث صوتية عالمية مستقلة عن سماع اللاعب أو رؤيته.
 - تكامل اختياري مع ECS/DOD وبيانات العالم المقسمة إلى Regions/Chunks.
 - إعدادات خارجية وأدوات تشخيص واختبار.
@@ -137,7 +139,8 @@
 | Soundscape | الطبقات الطبيعية وموزعات الأصوات |
 | Music | المقاطع والانتقالات والحالات الموسيقية |
 | Event System | استقبال أحداث اللعبة وتوجيهها |
-| AI Perception | معلومات الحدث الصوتي القابلة للاستهلاك من AI |
+| AI Perception | معلومات الحدث الصوتي القابلة للاستهلاك من AI وفق خصائص سمع كل مستمع |
+| Receiver / Sensor Profiles | نماذج الحساسية والعتبات الطيفية، وأجهزة التقاط الإشارات وتحويلها للاعب |
 | World Acoustic Events | أحداث/مثيرات صوتية تنتقل عبر العالم وتؤثر في الكيانات خارج نطاق اللاعب |
 | Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |
 | Diagnostics | القياسات والسجلات والتسجيل وإظهار الحالة |
@@ -338,8 +341,11 @@
 يدعم التصميم مستمعاً واحداً في المرحلة الأولى، مع عدم منع مستمعين متعددين مستقبلاً. يتضمن:
 - الموقع والاتجاه.
 - السرعة.
+- ملف السمع/الإدراك البيولوجي (frequency response and detection thresholds) منفصلاً عن خصائص الإخراج.
 - خصائص إخراج الصوت.
-- ملف إدراك/استماع منفصل عن AI عند الحاجة.
+- مراجع اختيارية إلى أجهزة استشعار يملكها المستمع، ولكل جهاز نطاق استجابة وحدود خاصة.
+
+لا يكفي تصنيف المصدر بأنه مسموع أو غير مسموع بصورة عامة. تُحسب قابلية الكشف لكل مستمع وفق طيف المصدر، والانتشار الذي حدث في البيئة، وحساسية المستمع والضوضاء ومدة الإشارة. التفاصيل في الوثيقة 09.
 
 ### 6.3 Event separation
 
@@ -472,6 +478,10 @@
 
 يجب توحيد نماذج الانتشار الأساسية حتى لا يسمع اللاعب صوتاً ينتقل بطريقة، بينما يتلقى AI معلومة غير متسقة معها. ويجوز أن تكون دقة مسار AI مختلفة لأسباب الأداء، بشرط توثيق التقريب.
 
+لا توجد قيمة عامة واحدة مثل `isAudible` تصلح لكل العالم. قد يدرك اللاعب حدثاً ولا يدركه مخلوق، أو يدركه المخلوق ولا يسمعه اللاعب، أو لا يدركه أي منهما. يجب أن تتضمن ملفات الاستقبال الحساسية والعتبات حسب التردد والمدة والاتجاه والإخفاء السمعي بقدر ما تسمح به دقة المحاكاة. كما يجب تمثيل ضوضاء البيئة واستجابة المواد والوسط بطريقة تسمح بتغير الطيف الواصل محلياً.
+
+يمكن للاعب استخدام أجهزة قياس/استشعار صوتية تلتقط نطاقات لا يسمعها طبيعياً أو إشارات بعيدة وضعيفة. هذه الأجهزة مستقبلات محدودة لها نطاق وحساسية وضوضاء ذاتية ومجال ديناميكي واتجاهية. يجوز لها تحويل الإشارة الملتقطة إلى صوت اصطناعي أو عرض مرئي/لمسي، لكن هذا التحويل لا يغير الانبعاث أو انتشار العالم أو سمع المخلوقات. التفاصيل والمعايير في الوثيقة 09.
+
 ---
 
 ## 12. Concurrency and real-time constraints
@@ -561,6 +571,11 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Configuration schema and error reporting.
 - Device loss and recovery.
 - AI stimulus independence from output volume.
+- Receiver-specific spectral detection thresholds and hearing response curves.
+- Different player/creature detection results for the same source event.
+- Frequency-dependent masking and environmental transmission.
+- Sensor bandwidth/noise-floor limits and inaudible-signal translation.
+- Device independence from world emission and creature hearing.
 
 ### 16.2 Acoustic reference scenes
 
@@ -606,6 +621,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Phase 9: AI perception and full game integration.
 - Phase 10: Diagnostics, performance, Windows validation and Android port.
 - Supporting systems: ECS/DOD region data, world acoustic events, creature hearing and player-independent perception (document 08).
+- Supporting receiver model: frequency-dependent listener profiles, environmental masking and bounded player acoustic sensors (document 09).
 - Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
@@ -641,4 +657,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 0.6.0**
+**End of CRE-AUDIO-001 — Version 0.7.0**
