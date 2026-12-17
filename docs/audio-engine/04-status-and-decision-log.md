@@ -41,6 +41,7 @@
 | Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
 | ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
+| Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -100,6 +101,11 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | ECS-004 | Prototype creature hearing/perception independent of player output | Planned | Hearing profiles and AI reaction stay in AI/gameplay |
 | ECS-005 | Define regional simulation LOD and event wake-up rules | Planned | Detailed, regional, dormant levels without dropping significant events |
 | ECS-006 | Benchmark SoA/AoSoA component storage | Deferred | Measure real component iteration and memory behavior first |
+| HEAR-001 | Define spectral source-emission profiles | Planned | Preserve frequency/time characteristics; model quiet sources and suppressor variants as data |
+| HEAR-002 | Define receiver sensitivity and detection curves | Planned | Player and each creature profile use independent frequency-dependent thresholds |
+| HEAR-003 | Define masking and local noise summaries | Planned | Frequency-dependent environmental noise and temporal masking |
+| HEAR-004 | Define player acoustic sensor profiles | Planned | Sensor bandwidth, sensitivity, noise floor, dynamic range and directionality |
+| HEAR-005 | Prototype inaudible-signal translation modes | Deferred | Translate captured signals to audio/visual/haptic representations without altering world physics |
 
 ## 4. Completed work evidence
 
@@ -114,6 +120,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added the supplementary specification set in this branch.
 
 - Added the acoustic preprocessing/baking specification and linked it to the master design, geometry contract, roadmap and README.
+- Added receiver-dependent hearing and acoustic sensor specification: spectral source signatures, environment-dependent propagation, distinct listener profiles, masking and player-only sensor translation.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -188,6 +195,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Integrate with World ECS/DOD through explicit data contracts. Separate visual visibility, player audibility and world simulation relevance. Acoustic events may affect creatures and world state when the player is absent or cannot hear them. Use compact stimulus records and regional propagation; keep AI decisions outside Audio Engine.  
 **Reason:** The world should remain a coherent ecosystem rather than activate only for the player. Use simulation LOD and region summaries to control cost without discarding significant events.
 
+### DEC-013 — Receiver-dependent spectral perception and acoustic sensors
+
+**Status:** Proposed architecture  
+**Decision:** Represent source emission, environmental propagation, receiver response and perceptual/output mapping as separate stages. Use frequency-dependent source and path descriptions, independent biological hearing profiles for player and creatures, and separate sensor profiles for in-game devices. Detection must be evaluated per receiver and account for masking, sensitivity, duration and direction where supported. Devices may translate captured inaudible signals into audio/visual/haptic output but must not change world emission, propagation or creature hearing.  
+**Reason:** The same physical event may be detected by one listener and missed by another; a player device is a bounded measuring instrument, not a magical change to the world or to biological hearing.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -234,6 +247,12 @@ This section preserves important ideas that require investigation.
 **Action:** Specify world acoustic stimuli, regional propagation, hearing profiles and simulation LOD under ECS/DOD.  
 **Status:** Proposed architecture; see document 08.
 
+### OBS-008 — Receiver-dependent hearing and sensor-mediated perception
+
+**Observation:** A sound event is not universally audible. The player and each creature may have different frequency sensitivities and detection thresholds; some signals may be missed by all biological listeners but measured by a dedicated device. Local materials, media, geometry and noise conditions also alter the spectrum that reaches each receiver.  
+**Action:** Define spectral source profiles, frequency-dependent propagation summaries, listener response curves, masking and bounded sensor profiles with documented translation to player-readable output.  
+**Status:** Proposed architecture; see document 09.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -243,6 +262,9 @@ This section preserves important ideas that require investigation.
 - TOML or JSON, or both with distinct purposes?
 - What PCM internal format and channel strategy?
 - How many frequency bands are sufficient for the first acoustic model?
+- Should source and receiver response profiles use continuous curves, lookup tables or hybrid representations?
+- Which species-specific hearing ranges and threshold curves can be grounded in references, and which are deliberate gameplay choices?
+- Which acoustic sensor devices and inaudible-signal translation modes belong in the initial gameplay scope?
 - How will World Engine expose spaces and portals?
 - Which approximation is suitable for irregular caves and long tunnels?
 - What is the per-frame geometry query budget?
