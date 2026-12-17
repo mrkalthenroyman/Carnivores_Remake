@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.4.0 — Data-Driven Capabilities and Modular Sub-Engines  
+**Version:** 1.5.0 — Cooperative Sub-Engines, Precomputed Maps and Independent World Events  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -379,6 +379,17 @@
 
 التفاصيل في الوثيقة 08.
 
+يجب أن نفرق صراحةً بين وقوع الحدث، وانتشار أثره، ووصوله إلى المستقبل، وكشفه/التعرف عليه، وإنتاج خرج اللاعب. طلقة بعيدة تظل حدثاً في العالم حتى إن لم يسمعها اللاعب؛ قد تستقبلها مخلوقات قريبة من مصدرها وتتصرف بناءً عليها، بينما يصل إلى اللاعب أثر ضعيف جداً أو لا يصل إليه شيء. لا يعني ذلك إنتاج PCM لكل حدث أو منطقة؛ يمكن تمثيل العالم بسجلات Stimulus وPropagation Summaries، ثم حساب الاستجابة لكل Receiver على حدة. Master/Mute/جهاز اللاعب يؤثر في Player Output فقط ولا يغير المحاكاة أو إدراك المخلوقات. راجع الوثيقة 08 والوثيقة 15.
+
+
+## 5.9 Precomputed map acoustics and incremental runtime updates
+
+تجهز البيانات الصوتية الثابتة للخريطة في Content Cooking/Offline Baking قدر الإمكان: الفراغات والبوابات والمواد والفهارس والـ probes أو الاستجابات المخبوزة. عند تحميل المستوى يتحقق Runtime من hashes والإصدارات، ثم يقرأ الفهارس والبيانات اللازمة ويحل المراجع إلى handles/indices. لا يعيد تحليل هندسة الخريطة أو كل نقطة منها في كل إطار.
+
+لا يلزم أن يكون لكل نقطة في العالم سجل منفصل. يمكن استخدام تمثيل sparse/adaptive يعتمد على المناطق والمواد والبوابات والعينات الصوتية بحسب تعقيد الهندسة. ولا يعني precomputation أن الذاكرة بلا تكلفة؛ نستخدم ضغطاً وregion streaming وbounded caches ومشاركة profiles ونقيس peak memory.
+
+التغييرات الديناميكية مثل الحفر والانهيار وتحرك الحواجز وتغير تدفق الماء وحركة المصادر لا يمكن تجميدها في bake ثابت. ترسل World Simulation revisions/deltas، ويعاد تحديث cache أو bake dependency المتأثر محلياً فقط. التفاصيل في الوثيقة 15.
+
 ## 6. Audio sources, listeners and events
 
 ### 6.1 Audio source
@@ -612,6 +623,14 @@
 
 ---
 
+### 12.1 Cooperative sub-engine task execution
+
+يمكن تشغيل مهام المحركات الفرعية بصورة مستقلة أو متوازية عندما لا تعتمد على بعضها، عبر Task Scheduler مشترك. كل مهمة تستقبل مدخلات immutable أو handles ذات عمر مضمون، وتعيد نتيجة tagged بـ task/event ID وmodule version وworld/region revision وsimulation timestamp. ينسق Audio Runtime الرئيسي الاعتماديات والتحقق من صلاحية النتيجة ودمجها وتوجيهها.
+
+هذا تعاون موزع في التنفيذ داخل العملية، وليس شبكة sockets أو peer-to-peer بين الأجهزة. لا تكتب وحدة مباشرة في الحالة الداخلية لوحدة أخرى، ولا تعدل workers بيانات World ECS خارج العقود التي يملكها World Simulation. تكون dependency graph acyclic، ويجب أن تظل النتائج صحيحة/حتمية عند اختلاف ترتيب اكتمال المهام ضمن السياسة المعلنة.
+
+لا ينتظر Audio Callback أعمال worker عامة. مهام الإخراج الحرجة تبقى قصيرة ومحددة؛ الحسابات الهندسية أو النماذج الثقيلة تتم خارج callback ثم تنشر نتائج ذات عمر مضمون. أي نتيجة وصلت من revision قديم تُرفض أو يعاد طلبها بدلاً من تطبيقها على عالم أحدث.
+
 ## 13. Platform and backend strategy
 
 تُعرّف واجهة Backend عمليات فتح/إغلاق الجهاز، تهيئة التدفق، طلب/تسليم المخازن، التعامل مع التوقف وفقد الجهاز، وقراءة خصائص الجهاز. يبقى محرك المزج والمعالجة الداخلية منفصلاً عنها.
@@ -788,4 +807,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.4.0**
+**End of CRE-AUDIO-001 — Version 1.5.0**
