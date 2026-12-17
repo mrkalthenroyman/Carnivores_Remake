@@ -1,7 +1,7 @@
 # Data-Driven World Capabilities and Modular Audio Sub-Engines
 
 **Document ID:** CRE-AUDIO-016  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -517,7 +517,21 @@ tests/
 - مصادر ومخلوقات يمكن أن تتفاعل فيما بينها في مناطق بعيدة.
 - يمكن للمحاكاة الإقليمية أن تلخص propagation/ambient stimulus وتحافظ على الأحداث المهمة دون تشغيل rendering تفصيلي لكل منطقة.
 
-تفاصيل World ECS/event representation وAI perception وsimulation LOD موجودة في الوثيقة 08.
+تفاصيل World ECS/event representation وAI perception وsimulation LOD موجودة في الوثيقة 08. وتمتد هذه العقود إلى الأحداث الثانوية ذات parent/causal-chain identity، وإلى نتائج استقبال مستقلة لكل لاعب في تعدد اللاعبين؛ راجع الوثيقة 16.
+
+### 8.8 Causal event and multi-receiver data flow
+
+تُحفظ هوية World Event مرة واحدة، ويمكن أن ينتج عنها عدة propagation summaries وreceiver results. إذا أدى اضطراب إلى انتقال حالة جسم في World Physics، يصدر النظام المالك حدثاً ثانوياً جديداً مرتبطاً بالحدث السابق، وليس مجرد طبقة صوت إضافية للحدث نفسه.
+
+عند تعدد اللاعبين:
+- تبقى هوية الحدث وحالة العالم والنتائج الفيزيائية مشتركة وتحت سلطة World/Network Authority.
+- يستعلم كل لاعب عن نتيجة الوصول عند موضعه ويطبق Receiver Profile الخاص به.
+- يمكن إعادة استخدام بيانات الخريطة والانتشار المشترك؛ لا تُنشأ محاكاة عالم كاملة لكل لاعب.
+- يظل إخراج PCM والـ mixer وجهاز الصوت محلياً ولا يغير حالة العالم.
+
+تستخدم أجهزة القياس manifests والـ bake والبيانات الديناميكية نفسها، لكنها تعمل كمستقبلات ذات نطاق وحساسية وضوضاء واتجاهية ومعايرة محددة. لا تتحول الخريطة المخبوزة إلى قياس حي، ولا تتجاوز الجهاز حدود التقاطه. وتفصل الوثيقة 16 هذه العقود عن بروتوكول الشبكة وحالة World Physics.
+
+
 
 ---
 
@@ -612,4 +626,4 @@ tests/
 
 ---
 
-**End of CRE-AUDIO-016 — Version 0.3.0**
+**End of CRE-AUDIO-016 — Version 0.4.0**
