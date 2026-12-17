@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 0.4.0 — Fractional Material Acoustics Proposal  
+**Version:** 0.5.0 — Acoustic Preprocessing and Baking Proposal  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -41,6 +41,7 @@
 - 04 — Project Status and Engineering Log: الإنجازات والقرارات والملاحظات والمخاطر.
 - 05 — Extended Phenomena and Sonification: المجالات الموجية خارج الصوت المعتاد وتحويل البيانات العلمية إلى صوت.
 - 06 — Fractional Material Acoustics: نموذج بحثي اختياري لاستجابة المواد المسامية/الكسرية داخل هندسة ثلاثية الأبعاد.
+- 07 — Acoustic Preprocessing and Baking: تحليل الخريطة مسبقاً، Acoustic Probes، البيانات الثابتة، واستعلامات التشغيل.
 
 ---
 
@@ -273,6 +274,21 @@
 ### 5.6 Geometry algorithms are replaceable
 
 يمكن لاحقاً تغيير طريقة استخراج الفراغات أو تتبع الأشعة أو تقدير الانعكاسات دون تغيير API اللعبة. تُبنى هذه الخوارزميات خلف Acoustic World Interface.
+
+### 5.7 Acoustic preprocessing and baking
+
+يجب ألا يعيد المحرك تحليل هندسة الخريطة كاملة مع كل حركة أو حدث صوتي. تقترح البنية خط أنابيب هجيناً موضحاً في الوثيقة 07:
+
+1. **Build-time bake:** تحليل الهندسة الثابتة، المواد، الفراغات والفتحات، وإنشاء acoustic regions/probes واستجابات بيئية مسبقة.
+2. **Map-load validation:** تحميل البيانات الجاهزة والتحقق من map hash وgeometry revision وschema/model version، بدلاً من إجراء حل صوتي ثقيل عند كل تحميل.
+3. **Runtime lookup:** تحديد region/space/probes المناسبة من مواضع اللاعب والمصادر، ثم استخدام الاستيفاء والبيانات الثابتة مع استعلامات محدودة للمسارات التي تتغير.
+4. **Local dynamic update:** إعادة حساب البيانات التي تأثرت بالحفر أو البناء أو الأجسام الديناميكية فقط حيث أمكن، مع إدارة dependencies والانتقال السلس إلى النتائج الجديدة.
+
+يجب حفظ خصائص البيئة الثابتة، لا جميع النتائج المحتملة لكل زوج مصدر/مستمع. لا يمكن خبز مواقع جميع المخلوقات والأحداث المتحركة مسبقاً. كما لا يجوز استيفاء البيانات عبر جدار أو بين فضاءين غير متصلين لمجرد أن النقاط قريبة هندسياً.
+
+يمكن استخدام Acoustic Flags لوصف البيانات المتاحة في كل region، لكنها لا تحل محل الهندسة أو خصائص المادة ولا ينبغي أن تفرض حالات صلبة باسم Cave أو Tunnel.
+
+---
 
 ---
 
@@ -561,6 +577,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Phase 8: DSP graph and advanced effects.
 - Phase 9: AI perception and full game integration.
 - Phase 10: Diagnostics, performance, Windows validation and Android port.
+- Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
 
@@ -595,4 +612,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 0.2.0**
+**End of CRE-AUDIO-001 — Version 0.5.0**
