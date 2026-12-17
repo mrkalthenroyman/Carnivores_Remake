@@ -38,6 +38,7 @@
 | Cave/tunnel integration | Not Started | Depends on World Geometry contract |
 | Tests and benchmarks | Not Started | Test plan documented; no tests implemented |
 | Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
+| Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
 
 ## 2. Milestone status
 
@@ -82,7 +83,8 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | TEST-002 | Create offline render and comparison harness | Planned | No hardware dependency for core tests |
 | RND-004 | Research non-terrestrial media and signal domains | Planned | Separate physical acoustics from sensor/data sonification |
 | RND-005 | Define optional domain-adapter and sonification mapping contract | Deferred | Only after core audio architecture stabilizes |
-| RND-006 | Evaluate fractional/fractal porous-medium acoustics | Deferred | Specialized research; not required for cave/tunnel MVP |
+| RND-006 | Evaluate fractional/fractal porous-medium acoustics | Planned | Select one model and validate its assumptions against material data |
+| PROTO-003 | Build offline fractional material-response reference prototype | Deferred | Only after baseline material and propagation models; no real-time solver initially |
 
 ## 4. Completed work evidence
 
@@ -151,6 +153,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Keep planetary/plasma/seismic/astronomical data sonification in an optional Phenomenon and Signal Sonification extension. Do not represent sensor data as if it were ordinary sound traveling through vacuum.  
 **Reason:** Preserve physical correctness and keep the core engine focused. A reusable mapping/adapter may still be valuable to future non-Carnivores projects.
 
+### DEC-010 — Fractional material response inside 3D acoustics
+
+**Status:** Proposed / Deferred prototype  
+**Decision:** Permit a future optional material-response adapter for porous/fractal media. Keep world geometry and propagation coordinates at 3D. Do not set a universal fractal dimension such as 2.5; use a value only when a selected model defines it and material data supports its calibration. Begin offline and use precomputed response data if a runtime benefit is demonstrated.  
+**Reason:** Fractional models may describe frequency-dependent interactions within some porous materials, but their validity is model- and material-specific. The macro geometry of caves/tunnels remains the primary acoustic input.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -178,6 +186,12 @@ This section preserves important ideas that require investigation.
 **Observation:** Planetary atmospheres, plasma measurements, seismic events, stellar oscillations and astronomical datasets can produce either physical acoustic waves or signals that are converted into audible representations. These categories are not interchangeable. Fractional-dimensional models also appear in research on fractal porous acoustic media.  
 **Action:** Research and document an optional adapter/sonification architecture without expanding the core implementation scope.  
 **Status:** Exploratory; see document 05. Core Carnivores work remains 3D terrestrial and enclosed-space acoustics.
+
+### OBS-005 — Fractional material properties as a bounded 3D extension
+
+**Observation:** Fractional/fractal acoustic models exist for certain porous media, including research using fractional-order wave models and studies comparing fractal-medium predictions with measurements on open-cell polyurethane foams. This does not make a generic 2.5D setting valid for arbitrary rocks or cave walls.  
+**Action:** Define an optional material-response adapter and an offline proof of concept; require an explicit model, parameter meaning, calibration range and reference data.  
+**Status:** Proposed / Deferred; see document 06.
 
 ## 7. Open questions
 
