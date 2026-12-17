@@ -1,11 +1,11 @@
 # Data-Driven World Capabilities and Modular Audio Sub-Engines
 
 **Document ID:** CRE-AUDIO-016  
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 02, 03, 04, 07, 08, 12, 13, 14, 16 and 17
+**Related:** Documents 02, 03, 04, 07, 08, 12, 13, 14, 16, 17 and 18
 
 > تحدد هذه الوثيقة كيف يصف محتوى العالم قدراته واحتياجاته عبر بيانات منظمة، وكيف يحول المحرك تلك البيانات إلى وحدات ومحركات فرعية متاحة ونطاقات عمل وطلبات تنفيذ. كما تحدد بنية مصدرية مقسمة إلى sub-engines متخصصة تتشارك نواة واحدة. المخططات والأمثلة توضيحية وليست قراراً نهائياً بصيغة TOML أو API أو build system. لم يُنفذ أي resolver أو registry أو sub-engine runtime بعد.
 
@@ -549,6 +549,16 @@ tests/
 
 ---
 
+## 8.9 Shared world state for hazard inference and creature sensing
+
+تستخدم قدرات Early Warning وBiological Sensing مراجع وحالات العالم الموجودة بدلاً من إنشاء نسخ فيزيائية داخل كل sensor أو sub-engine. يصف World/Environment/Hazard manifest القيم التي يوفرها العالم، مثل الماء والطقس والثلج والنشاط الجيولوجي والحركة عندما تكون محاكاة فعلاً. وتعلن modules أنواع البيانات والقنوات التي تعتمد عليها.
+
+تظل observation/baseline/confidence/warning state بيانات مشتقة خاصة بالمستقبل أو منظومة الاستدلال، ولا تصبح نسخة ثانية من الحقيقة الفيزيائية. كما تستهلك المخلوقات نفس acoustic/vibration fields، مع Receiver Profiles مختلفة.
+
+يمكن للـ capability manifests توجيه وحدات hazard/sensor/biological perception حسب محتوى المنطقة. لا يعني وجود قدرة في build أنها تعمل في كل منطقة؛ وتظل scoped applicability وdemand-driven invocation منفصلتين. التفاصيل في الوثيقة 18.
+
+---
+
 ## 9. Architecture baseline before implementation
 
 نقترح عدم بدء تنفيذ المحرك الإنتاجي قبل اجتياز بوابة مراجعة معمارية. لا تعني البوابة تجميد كل فكرة مستقبلية؛ بل تثبيت العقود والقرارات التي سيعتمد عليها باقي الكود.
@@ -640,4 +650,4 @@ tests/
 
 ---
 
-**End of CRE-AUDIO-016 — Version 0.5.0**
+**End of CRE-AUDIO-016 — Version 0.6.0**
