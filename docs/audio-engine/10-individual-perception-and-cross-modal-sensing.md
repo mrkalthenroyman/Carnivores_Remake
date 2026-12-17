@@ -1,7 +1,7 @@
 # Individual Perception, Attention, Acoustic Learning and Cross-Modal Sensing
 
 **Document ID:** CRE-AUDIO-011  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Proposed architecture / Draft  
 **Last updated:** 2026-12-18  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -403,10 +403,11 @@
 - AI/Gameplay interprets the results and chooses behavior.
 - Player equipment captures signals and maps them to usable outputs.
 - Rendering/UI presents only the information actually available from sensors.
+- Event/decision investigation consumes structured observation and decision provenance; it does not grant the creature or player knowledge unavailable to that receiver.
 
 لا يقرر Audio Engine أن المخلوق خائف أو جائع أو مشتت. هذه حالات AI/Gameplay قد تؤثر في الانتباه والأولوية، لكن ملكيتها تبقى خارج محرك الصوت.
 
-يجب ألا تحول ذاكرة التعرف أو التعوّد المستمع إلى مستشعر خارق؛ تظل المعلومات محدودة بجودة الإشارة والانتشار وقدرات الاستقبال.
+يجب ألا تحول ذاكرة التعرف أو التعوّد المستمع إلى مستشعر خارق؛ تظل المعلومات محدودة بجودة الإشارة والانتشار وقدرات الاستقبال. ويمكن لأدوات التحقيق تحليل أثر الذاكرة واسترجاعها مع سجل قرار AI دون كشف ذلك للاعب ما لم يكتشف الدليل بنفسه؛ التفاصيل في الوثيقة 21.
 
 ---
 
@@ -515,4 +516,4 @@
 
 ---
 
-**End of CRE-AUDIO-011 — Version 0.2.0**
+**End of CRE-AUDIO-011 — Version 0.3.0**
