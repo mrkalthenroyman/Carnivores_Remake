@@ -344,6 +344,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Represent event occurrence as a world fact independent of player presence, camera visibility or player output. Propagation advances event/signal summaries through the world over time. Each receiver then gets its own arrival result and detection/recognition outcome according to location, modality, hearing/sensor profile, masking and attention; AI/Gameplay owns the reaction decision. Player rendering independently generates/mixes only the signal arriving at the player. Player Master/Mute/output-device state must not alter event occurrence, propagation or creature perception. Do not generate PCM for every world event or every distant receiver when a compact stimulus/propagation representation is sufficient.  
 **Reason:** The player is one receiver among many, not the cause or center of world simulation. Distant low-level sound may reach the player while nearby creatures receive stronger stimuli, and events must still affect creatures when the player cannot hear them.
 
+### DEC-015 — Cross-modal sensing preserves the original physical signal domain
+
+**Status:** Proposed architecture  
+**Decision:** Permit sensor/creature mappings from acoustic information to visual/haptic output and from optical information to audio-like representations. Treat these as sensing, feature extraction and sonification/visualization, not as physical conversion of light into pressure waves or sound into light in the world. Distinguish passive acoustic localization from active echolocation/sonar; model emitted pulses, usable echoes, medium requirements, absorption, noise and the possibility that pulses reveal the emitter.  
+**Reason:** Environment-specific sensory strategies can add meaningful gameplay while preserving physical causality and honest sensor limitations.
+
 ### DEC-028 — Physical world events and acoustic propagation form a causal chain without sharing ownership
 
 **Status:** Proposed architecture  
@@ -361,12 +367,6 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Status:** Proposed architecture  
 **Decision:** Permit instruments to reuse baked geometry/material/portal/probe data when interpreting live acoustic or vibration measurements. A device remains a bounded receiver or active emitter/receiver with explicit bandwidth, sensitivity, noise, dynamic range, directionality, calibration and uncertainty. Dynamic world revisions must be reflected in sensor queries.  
 **Reason:** Prepared map data can support future player equipment without granting omniscient knowledge or bypassing sensor physics and limitations.
-
-### DEC-015 — Cross-modal sensing preserves the original physical signal domain
-
-**Status:** Proposed architecture  
-**Decision:** Permit sensor/creature mappings from acoustic information to visual/haptic output and from optical information to audio-like representations. Treat these as sensing, feature extraction and sonification/visualization, not as physical conversion of light into pressure waves or sound into light in the world. Distinguish passive acoustic localization from active echolocation/sonar; model emitted pulses, usable echoes, medium requirements, absorption, noise and the possibility that pulses reveal the emitter.  
-**Reason:** Environment-specific sensory strategies can add meaningful gameplay while preserving physical causality and honest sensor limitations.
 
 ## 6. Observations and hypotheses
 
