@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -336,6 +336,20 @@
 - define warning policy, stale/missing coverage, false-positive/false-negative handling, multiplayer authority and response ownership.
 - verify long-term probabilities, rolling forecasts, post-onset early warning, late-detected events, and completely unheralded incidents.
 
+### P27 — Emergent World Events and Shared Evidence Reuse
+
+- establish single authoritative ownership for physical/environment state; do not duplicate variables inside Audio, sensors, equipment or AI.
+- distinguish authoritative facts from derived observations, feature summaries, estimates, confidence and warning states; define provenance/revisions/lifetimes.
+- define shared query/reuse across player, creature and sensor consumers while preserving receiver-specific access and perception.
+- formalize emergent event transitions from general rules/material state/load/impact/pressure/vibration rather than pre-scripted event sequences.
+- ensure every consequential emergent event receives identity, origin/time and parent/causal-chain links.
+- define physical coupling APIs for sound pressure, ground/structure vibration and mechanical loads; never trigger collapses from PCM/mixer volume alone.
+- prototype player movement/load causing a snowpack failure only when terrain and layer stability permit it.
+- test creature calls separately from creature locomotion; calls may provoke herd movement and indirect loading, while exceptional fictional mechanical emitters require explicit energy/medium coupling.
+- preserve sudden, unplanned outcomes and incident alerts without inventing prior forecasts.
+- add event-causality diagnostics that explain known evidence and uncertainty after an unexpected result.
+- verify no duplicate world state, stale derived observations, scripted-only dependencies, or false causal attribution.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -457,4 +471,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.4.0**
+**End of CRE-AUDIO-004 — Version 1.5.0**
