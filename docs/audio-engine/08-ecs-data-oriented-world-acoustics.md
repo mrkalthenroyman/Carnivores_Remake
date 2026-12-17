@@ -1,7 +1,7 @@
 # ECS, Data-Oriented Design and Persistent World Acoustics
 
 **Document ID:** CRE-AUDIO-009  
-**Version:** 0.1.0  
+**Version:** 0.3.0  
 **Status:** Proposed architecture / Draft  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification
