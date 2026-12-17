@@ -38,6 +38,7 @@
 | P11 | Diagnostics & Optimization | profiler وcapture وoffline tests | Planned |
 | P12 | Platform Expansion | Android backend والتحقق | Deferred |
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
+| P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -150,6 +151,16 @@
 - prototype one sample dataset only after the core engine is stable.
 - keep plasma/EM/astronomical sonification outside the physical propagation solver.
 - evaluate whether the feature belongs in the reusable engine, a tool, or a separate plugin.
+
+### P14 — Fractional material response (optional)
+- select one published porous/fractal acoustic material model and document its assumptions.
+- define exactly what its fractional-dimension parameter represents; do not assume 2.5 by default.
+- identify required material properties, calibration scale and valid frequency range.
+- implement an offline reference calculation first.
+- compare its frequency-dependent response with a conventional baseline and reference data.
+- if useful, bake response curves/tables and expose an optional material adapter to runtime.
+- preserve ordinary material behavior as fallback; never run a complex fractional solver in the audio callback.
+- prototype only after the baseline material, geometry and propagation interfaces exist.
 
 ## 4. Standard task lifecycle
 
