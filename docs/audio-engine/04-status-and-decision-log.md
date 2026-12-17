@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -46,6 +46,7 @@
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
+| Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -132,6 +133,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PROF-001 | Implement unified AcousticSourceProfile schema and validator | Planned | Versioned fields, typed units, conditional Recorded/Procedural/Hybrid sections and profile/instance separation |
 | PROF-002 | Define dynamic input binding contract | Planned | World state values use typed model-specific inputs; no generic per-frame file parsing |
 | SYN-001 | Prototype reduced-order impulsive/transient source model | Planned | Calibrate temporal/spectral signature and distinct event components against references |
+| SYN-005 | Specify and prototype weapon-bound procedural source model | Planned | Bind weapon archetype to AcousticSourceProfile; use authored acoustic proxy and timestamped discharge events; separate muzzle, mechanism, projectile, vibration and world-impact contributions |
 | SYN-002 | Prototype anatomy-informed creature vocal model | Planned | Source/filter, resonances, nonlinear/aperiodic features and individual variation |
 | SYN-003 | Prototype procedural water/river sound model | Planned | Flow, turbulence, bubbles, impacts and separately modeled ground/underwater paths |
 | SYN-004 | Prototype volcanic source family | Deferred | Gas/jet, bubble, impact/fracture and infrasound/vibration channels kept distinct |
@@ -338,6 +340,14 @@ This section preserves important ideas that require investigation.
 **Action:** Define modality-specific sensor inputs, mapping profiles, uncertainty and environment limits. Distinguish anechoic/high-absorption spaces from vacuum/no-medium conditions.  
 **Status:** Proposed architecture; see document 10.
 
+### OBS-014 — Weapon design as a procedural acoustic source
+
+**Observation:** A weapon's sound can be generated from a source model bound to its design and runtime discharge state, rather than requiring one launch recording per weapon. The visible model can provide anchors and selected geometry, but needs an authored acoustic proxy/descriptor for mechanical behavior, material response, resonance and directivity; visual triangles alone are not a sufficient physical/acoustic description.
+
+**Action:** Specify a weapon-bound AcousticSourceProfile extension and a timestamped discharge event contract. Decompose the event into muzzle impulse, optional mechanical action, conditionally applicable moving projectile wave, optional contact vibration, and separate world impacts. Pass each contribution through the common propagation/receiver system.
+
+**Status:** Proposed architecture; documented in document 13, section 8.1. No parser, weapon acoustic proxy tool or procedural generator has been implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -410,4 +420,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.4.0**
+**End of CRE-AUDIO-005 — Version 0.5.0**
