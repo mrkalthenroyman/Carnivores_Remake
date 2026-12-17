@@ -1,0 +1,218 @@
+# Audio Engine — Project Status and Engineering Log
+
+**Document ID:** CRE-AUDIO-005  
+**Version:** 0.1.0  
+**Status:** Living document  
+**Last updated:** 2026-12-17
+
+> هذا السجل هو مصدر الحقيقة لحالة العمل. لا يعني إدراج بند أنه نُفذ. يتم تحديثه عند كل تغيير فعلي مع رابط commit أو PR أو نتيجة اختبار عندما تتوفر.
+
+---
+
+## 1. Current status summary
+
+### Repository baseline
+
+- Repository: mrkalthenroyman/Carnivores_Remake
+- Default branch: main
+- Documentation work branch: docs/audio-engine-foundation
+- Repository tree was inspected on 2026-12-17.
+- Before this documentation work, the reviewed tree contained Audio Engine.md and README.md.
+- No audio-engine source implementation or test suite was present in the reviewed tree.
+
+### Overall state
+
+| Area | Status | Notes |
+|---|---|---|
+| Repository reconnaissance | Done / Verified | Existing files and branch inspected |
+| Main architecture specification | In Progress | Updated to v0.2.0 in this documentation branch |
+| Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
+| World geometry interface | In Progress | Initial draft added in this documentation branch |
+| Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
+| Status and decision log | In Progress | Initial log added in this documentation branch |
+| C source implementation | Not Started | No implementation claimed |
+| Device backend | Not Started | API choice pending |
+| Audio resource decoder | Not Started | WAV/PCM proposal only |
+| Mixer / rendering | Not Started | Architecture only |
+| Acoustic propagation | Not Started | Models require research and prototypes |
+| Cave/tunnel integration | Not Started | Depends on World Geometry contract |
+| Tests and benchmarks | Not Started | Test plan documented; no tests implemented |
+
+## 2. Milestone status
+
+| Milestone | Status | Exit condition |
+|---|---|---|
+| M0 Repository and documentation foundation | In Progress | Docs reviewed and merged |
+| M1 Audio fundamentals research | Planned | Notes and equations validated |
+| M2 Carnivores asset audit | Planned | Inventory and cross-version comparison |
+| M3 C API and runtime design | Planned | Reviewed headers/API contract |
+| M4 Windows output prototype | Planned | Stable test signal and device recovery |
+| M5 Resource and voice prototype | Planned | Verified PCM playback and resource lifetime |
+| M6 Mixer and spatial prototype | Planned | Deterministic mix and spatial tests |
+| M7 World geometry adapter | Planned | Ray/material/medium/revision contract tested |
+| M8 Cave/tunnel acoustic prototype | Planned | Reference scenes and dynamic excavation test |
+| M9 Integrated audio engine | Planned | Runtime integration and regression suite |
+| M10 Android port | Deferred | Windows core stable and backend boundary proven |
+
+## 3. Initial task backlog
+
+Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
+
+| Task ID | Task | Status | Notes |
+|---|---|---|---|
+| DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
+| DOC-002 | Expand main Audio Engine specification | In Progress | v0.2.0 drafted on documentation branch |
+| DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
+| DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
+| DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
+| DOC-006 | Add status and engineering log | In Progress | Initial log added |
+| RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
+| RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
+| RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
+| ARCH-001 | Agree world units and coordinate conventions | Planned | Requires broader engine/world decision |
+| ARCH-002 | Design public C API and module boundaries | Planned | After research and requirement review |
+| ARCH-003 | Select config format and parser strategy | Planned | TOML/JSON candidates; no final choice |
+| PROTO-001 | Build offline PCM/mixer prototype | Planned | Deterministic output preferred |
+| PROTO-002 | Build Windows device output prototype | Planned | Backend comparison first |
+| GEO-001 | Specify geometry ray/material/medium queries | Planned | Work from document 02 |
+| GEO-002 | Specify acoustic spaces and portals | Planned | Requires world topology design |
+| GEO-003 | Prototype dynamic excavation invalidation | Planned | After geometry adapter |
+| TEST-001 | Create acoustic reference scenes | Planned | Open space, wall, room, cave, tunnel |
+| TEST-002 | Create offline render and comparison harness | Planned | No hardware dependency for core tests |
+
+## 4. Completed work evidence
+
+### 2026-12-17 — Repository reconnaissance
+
+- Confirmed repository exists and is writable by the connected GitHub session.
+- Confirmed default branch is main.
+- Inspected the recursive root tree.
+- Read the existing Audio Engine.md and README.md.
+- Created branch docs/audio-engine-foundation.
+- Updated Audio Engine.md to the v0.2.0 architecture foundation.
+- Added the supplementary specification set in this branch.
+
+**Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
+
+## 5. Engineering decision log
+
+### DEC-001 — Modular subsystem architecture
+
+**Status:** Accepted as design direction  
+**Decision:** Use a runtime coordinator and logically independent subsystems with explicit interfaces. Avoid one monolithic engine and avoid excessive fragmentation into tiny tightly coupled components.  
+**Reason:** Independent development, testing and future replacement of implementation details.
+
+### DEC-002 — Data-driven configuration
+
+**Status:** Accepted as design direction; format unresolved  
+**Decision:** Engine settings and content definitions should live in structured external text data with schema validation and versioning.  
+**Candidates:** TOML and JSON.  
+**Constraint:** Parsing and file I/O must remain outside the audio callback. A new parameter or supported content definition should not require a rebuild; a genuinely new algorithm or DSP node requires code once.
+
+### DEC-003 — Nature-inspired, geometry-aware audio
+
+**Status:** Accepted as design direction  
+**Decision:** Use general propagation and acoustic models driven by source, listener, medium, geometry, material and space connectivity. Do not hard-code per-map cave/tunnel cases.  
+**Constraint:** Approximate real-time models first; full wave simulation is not a baseline requirement.
+
+### DEC-004 — World/audio ownership boundary
+
+**Status:** Accepted as design direction; API unresolved  
+**Decision:** World Engine owns solid geometry, carving and material identities. Audio Engine queries geometry through an adapter and interprets the data acoustically.  
+**Reason:** Audio should remain independent of voxel/SDF/mesh storage decisions.
+
+### DEC-005 — Dynamic geometry invalidation
+
+**Status:** Accepted as requirement; implementation unresolved  
+**Decision:** Excavation/building changes must invalidate only affected acoustic results where practical, using revisions and dirty regions. Never block audio output waiting for geometry recomputation.
+
+### DEC-006 — Separate AI perception from player output
+
+**Status:** Accepted as requirement  
+**Decision:** AI hearing uses acoustic stimulus/propagation data, not master volume, mute, device volume or player-only effects.
+
+### DEC-007 — Windows first, Android later
+
+**Status:** Accepted as initial order; APIs unresolved  
+**Decision:** Validate a portable core on Windows first, then implement an Android backend after core boundaries are stable.
+
+### DEC-008 — Initial asset format
+
+**Status:** Proposed  
+**Decision:** Start experiments with WAV/PCM for transparency and testability. Add compressed formats after resource interfaces are stable and licensing/maintenance are reviewed.
+
+## 6. Observations and hypotheses
+
+This section preserves important ideas that require investigation.
+
+### OBS-001 — Acoustic world should follow excavated geometry
+
+**Observation:** The planned map system may represent the world as a solid 3D volume that can be carved to form trenches, caves, mines and tunnels.  
+**Implication:** Geometry changes should affect acoustic paths, spaces, portals and reverberation automatically.  
+**Status:** Accepted architectural requirement; dependent on World Engine design.
+
+### OBS-002 — Sound propagation and AI hearing should share a model
+
+**Observation:** The same source event may be heard by the player and detected by creatures.  
+**Implication:** Share propagation estimates while keeping listener perception and output rendering separate.  
+**Status:** Accepted requirement.
+
+### OBS-003 — Carnivores ambient audio needs archival analysis
+
+**Observation:** Original games contain ambient sounds and sound resources whose use and differences between versions may reveal intended soundscape behavior.  
+**Action:** Audit Soundfx/Huntdat resources and map/event references across Carnivores 1998, Carnivores 2 and Ice Age.  
+**Status:** Planned research; no conclusions recorded here yet.
+
+## 7. Open questions
+
+- What C standard and compiler matrix will be the baseline?
+- What is the engine's coordinate convention and world-unit scale?
+- Which Windows audio backend best fits the core?
+- Which Android backend should be evaluated later?
+- TOML or JSON, or both with distinct purposes?
+- What PCM internal format and channel strategy?
+- How many frequency bands are sufficient for the first acoustic model?
+- How will World Engine expose spaces and portals?
+- Which approximation is suitable for irregular caves and long tunnels?
+- What is the per-frame geometry query budget?
+- Which audio assets require streaming versus full decode?
+- What are measurable quality and latency targets?
+
+Every resolved question should become a numbered decision in this document.
+
+## 8. New task / change request template
+
+Copy this template when adding work:
+
+### TASK-XXX — Short title
+
+- **Status:** Captured / Planned / In Progress / Review / Done / Blocked / Deferred
+- **Date added:**
+- **Origin:** User observation / research / bug / architecture / test
+- **Goal:**
+- **Context and evidence:**
+- **Affected subsystem(s):**
+- **Dependencies:**
+- **Proposed approach:**
+- **Alternatives considered:**
+- **Acceptance criteria:**
+- **Tests / verification:**
+- **Related files / commits / PRs:**
+- **Outcome and follow-up:**
+
+## 9. Update policy
+
+Update this file whenever:
+- a task changes state;
+- a test is run and its result matters;
+- a design choice is accepted or rejected;
+- a hypothesis gains or loses evidence;
+- an implementation or benchmark is completed;
+- a dependency blocks progress;
+- a new feature or expansion is approved.
+
+Prefer adding a dated entry rather than silently replacing historical context. Correct errors explicitly and retain the reason for important reversals.
+
+---
+
+**End of CRE-AUDIO-005 — Version 0.1.0**
