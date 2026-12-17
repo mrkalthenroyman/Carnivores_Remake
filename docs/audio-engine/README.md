@@ -18,6 +18,7 @@
 10. [Receiver Hearing and Acoustic Sensors](09-receiver-hearing-and-acoustic-sensors.md) — frequency-dependent hearing, species-specific perception, environmental masking and player sensor devices.
 11. [Individual Perception and Cross-Modal Sensing](10-individual-perception-and-cross-modal-sensing.md) — individual traits, attention, habituation, acoustic learning, sonar, and audio/visual sensory remapping.
 12. [Environmental Audio Assets and Recorded Soundscapes](11-environmental-audio-assets-and-recorded-soundscapes.md) — virtual environmental sources, recorded composite ambience, offline waveform analysis, calibration, acoustic provenance, and optional AI cue annotations.
+13. [Declarative Source Profiles, Semantic Cues and Hybrid Emitters](12-declarative-source-profiles-and-hybrid-emitters.md) — pre-authored emission/vibration metadata, semantic labels, range hints, and recorded/procedural/hybrid source construction.
 
 ## Document conventions
 
@@ -44,6 +45,7 @@
         09-receiver-hearing-and-acoustic-sensors.md
         10-individual-perception-and-cross-modal-sensing.md
         11-environmental-audio-assets-and-recorded-soundscapes.md
+        12-declarative-source-profiles-and-hybrid-emitters.md
 
 ## Next review focus
 
@@ -59,4 +61,5 @@
 - Review stable individual hearing traits separately from attention, habituation, learning, and AI response.
 - Review passive localization versus active sonar, plus sensor-limited audio/visual cross-modal presentation in special regions.
 - Review recorded soundscape source types, offline feature extraction, dBFS/LUFS versus calibrated SPL, dry/wet provenance, region fields, and optional AI cue tracks.
+- Review the Acoustic Source Profile contract, semantic cue interpretation, vibration channels, authoring range hints, and recorded/procedural/hybrid emitters.
 
