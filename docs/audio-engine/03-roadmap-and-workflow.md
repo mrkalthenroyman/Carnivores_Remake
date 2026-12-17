@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -294,6 +294,20 @@
 - verify earthquake/volcano multi-channel cascades, a no-listener-at-origin scenario, secondary tree/rock impacts and distinct multiplayer hearing outcomes.
 - verify local audio device volume/mute cannot change shared event identity, physical outcomes or other players' perception.
 
+### P24 — Heterogeneous propagation fields and sensor queries
+
+- define separate models/contracts for propagation velocity, arrival time, attenuation, spectral filtering, boundary response and receiver audibility.
+- define supported media and modalities: airborne, waterborne, ground-borne, structure-borne and contact; do not treat them as interchangeable PCM channels.
+- specify how temperature, humidity, wind, water flow, geological layers and material state affect only the models they physically support.
+- distinguish frequency-dependent attenuation from frequency-dependent propagation velocity; use dispersive velocity only when a selected medium model supports it.
+- define sparse/adaptive propagation fields and bake metadata for regions, materials, boundaries, portals and probes.
+- define dynamic overlays/revisions for weather, fluid state, geometry, fractures and moving boundaries with local invalidation.
+- define a shared query contract for arrival-time estimates, per-band energy/transmission summaries, path confidence and revision validation.
+- define sensor-specific access to the relevant signal domain; seismic devices query ground-motion/wave estimates rather than player PCM.
+- define receiver thresholds and masking as a later perception stage, separate from physical propagation.
+- verify that slower arrival is not interpreted as louder/clearer, and that different receivers can detect different components of the same propagated field.
+- benchmark bake size, peak memory, cache behavior, query latency and query cost using sparse fields rather than dense all-point/all-band storage.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -415,4 +429,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.1.0**
+**End of CRE-AUDIO-004 — Version 1.2.0**
