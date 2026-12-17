@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -134,6 +134,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PROF-002 | Define dynamic input binding contract | Planned | World state values use typed model-specific inputs; no generic per-frame file parsing |
 | SYN-001 | Prototype reduced-order impulsive/transient source model | Planned | Calibrate temporal/spectral signature and distinct event components against references |
 | SYN-005 | Specify and prototype weapon-bound procedural source model | Planned | Bind weapon archetype to AcousticSourceProfile; use authored acoustic proxy and timestamped discharge events; separate muzzle, mechanism, projectile, vibration and world-impact contributions |
+| SYN-006 | Define composed weapon/ammunition/projectile/device profiles and optional recorded/hybrid paths | Planned | Keep reusable typed profiles separate, resolve configurations at runtime, consume authoritative Ballistics state, and support Recorded/Procedural/Hybrid for realistic and fictional weapons |
 | SYN-002 | Prototype anatomy-informed creature vocal model | Planned | Source/filter, resonances, nonlinear/aperiodic features and individual variation |
 | SYN-003 | Prototype procedural water/river sound model | Planned | Flow, turbulence, bubbles, impacts and separately modeled ground/underwater paths |
 | SYN-004 | Prototype volcanic source family | Deferred | Gas/jet, bubble, impact/fracture and infrasound/vibration channels kept distinct |
@@ -256,6 +257,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Permit external audio files and composite recordings to represent ambient beds, distributed region fields, point/area sources or recorded spatial fields without requiring matching World ECS creature/entities. Analyze supported technical metadata and selected waveform features offline, store versioned profiles keyed by asset hash, and consume those profiles in Runtime. Distinguish digital levels (dBFS/LUFS) from calibrated physical SPL; never infer physical source level from uncalibrated PCM. Preserve channel layout and recording provenance, and avoid double spatialization/reverberation for wet/field recordings. An optional time-aligned Acoustic Cue Track may produce explicitly defined AI Stimuli, but ambient files do not automatically spawn entities or semantic events.  
 **Reason:** Recorded ambience can make the world feel alive without filling it with simulated actors, while accurate acoustic use requires known spatial extent, temporal/spectral properties and honest calibration limits.
 
+### DEC-019 — Composed weapon acoustic profiles and optional recorded/hybrid sources
+
+**Status:** Proposed architecture  
+**Decision:** Keep Weapon, Ammunition, Projectile and Muzzle Device acoustic descriptors as separate typed/versioned reusable profiles, then resolve them into a runtime configuration. Take projectile position/velocity/path from the authoritative World/Ballistics state rather than recomputing ballistics in Audio. Do not collapse the source into one ambiguous weapon-power scalar. Represent muzzle devices through role-specific acoustic modifiers rather than a universal gain control. Support Recorded, Procedural and Hybrid construction under the same propagation and receiver contracts, including authored-relative fictional weapon profiles and optional external recordings.  
+**Reason:** This preserves component reuse, makes physical causality explicit, supports varied weapon configurations without profile duplication, and lets fictional designs have intentional sound identities without forcing false real-world measurements.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -348,6 +355,14 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; documented in document 13, section 8.1. No parser, weapon acoustic proxy tool or procedural generator has been implemented.
 
+### OBS-015 — Composed weapon acoustics and optional recorded/hybrid identities
+
+**Observation:** A weapon's acoustic result can depend on the weapon design, ammunition, projectile and muzzle-mounted device, while the projectile's moving acoustic contribution depends on the authoritative runtime ballistic state. These inputs must remain independently reusable rather than be collapsed into one generic weapon-power value. Muzzle devices also have different acoustic roles and cannot be represented as a universal gain adjustment.
+
+**Action:** Define typed Weapon, Ammunition, Projectile and Muzzle Device Acoustic Profiles, then resolve compatible references into a runtime weapon acoustic configuration. Preserve a common propagation/receiver path for Procedural, Recorded and Hybrid source modes. Permit fictional weapons to use authored-relative procedural parameters and/or distinctive external recordings without pretending they have real-world calibration.
+
+**Status:** Proposed architecture; documented in document 13, section 8.1.6–8.1.8. No configuration resolver or generator has been implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -420,4 +435,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.5.0**
+**End of CRE-AUDIO-005 — Version 0.6.0**
