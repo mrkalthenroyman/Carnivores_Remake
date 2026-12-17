@@ -15,6 +15,7 @@
 7. [Fractional Material Acoustics](06-fractional-material-acoustics.md) — limited optional support for porous/fractal material response within a 3D acoustic world.
 8. [Acoustic Preprocessing and Baking](07-acoustic-preprocessing-and-baking.md) — offline map analysis, probes, static acoustic data, runtime lookup and local updates.
 9. [ECS, DOD and World Acoustics](08-ecs-data-oriented-world-acoustics.md) — persistent world events, creature hearing, regional streaming and player-independent simulation.
+10. [Receiver Hearing and Acoustic Sensors](09-receiver-hearing-and-acoustic-sensors.md) — frequency-dependent hearing, species-specific perception, environmental masking and player sensor devices.
 
 ## Document conventions
 
@@ -38,6 +39,7 @@
         06-fractional-material-acoustics.md
         07-acoustic-preprocessing-and-baking.md
         08-ecs-data-oriented-world-acoustics.md
+        09-receiver-hearing-and-acoustic-sensors.md
 
 ## Next review focus
 
@@ -49,4 +51,5 @@
 - Evaluate fractional material response as an optional, bounded prototype after the baseline material and geometry interfaces are validated.
 - Review the hybrid bake/load/runtime pipeline and its memory, accuracy and dynamic-invalidation trade-offs.
 - Review ECS/DOD ownership, off-screen event propagation and creature-only perception without making the player the center of world simulation.
+- Review receiver-specific spectral sensitivity, masking, and in-game sensor devices without coupling them to world emission or creature hearing.
 
