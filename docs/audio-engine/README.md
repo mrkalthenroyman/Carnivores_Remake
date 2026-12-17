@@ -12,6 +12,7 @@
 4. [Roadmap and Workflow](03-roadmap-and-workflow.md) — milestones, task lifecycle, Git workflow and verification gates.
 5. [Project Status and Engineering Log](04-status-and-decision-log.md) — current task state, decisions, observations and open questions.
 6. [Extended Phenomena and Sonification](05-extended-phenomena-and-sonification.md) — planetary/media domains, plasma/seismic/astronomical data, dimensional terminology and optional sonification architecture.
+7. [Fractional Material Acoustics](06-fractional-material-acoustics.md) — limited optional support for porous/fractal material response within a 3D acoustic world.
 
 ## Document conventions
 
@@ -32,6 +33,7 @@
         03-roadmap-and-workflow.md
         04-status-and-decision-log.md
         05-extended-phenomena-and-sonification.md
+        06-fractional-material-acoustics.md
 
 ## Next review focus
 
@@ -40,4 +42,5 @@
 - Review how connected free-space regions and portals should be represented.
 - Decide the first research and prototype tasks before production implementation.
 - Keep extended phenomena and scientific sonification deferred until the core acoustic engine is stable.
+- Evaluate fractional material response as an optional, bounded prototype after the baseline material and geometry interfaces are validated.
 
