@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -278,6 +278,22 @@
 - test parallel and serial task execution for deterministic/equivalent results and stale revision safety.
 - verify no general worker job blocks Audio Callback and no event is lost solely because its region has no active player audio output.
 
+### P23 — Multiplayer receiver perception and cascading world events
+
+- define a shared world-event identity and causal-lineage contract for primary and secondary events.
+- specify the boundary between World Physics state transitions and Audio Engine pressure/vibration propagation estimates.
+- define separate physical channels for airborne, waterborne, ground-borne, structure-borne and contact disturbances where supported.
+- model secondary events as new events with new origin/time/source and parent/causal-chain IDs.
+- define threshold/state-transition inputs for fracture, tree fall, rockfall and slope collapse with World Physics as owner.
+- define bounded event budgets, coalescing rules, hysteresis and persistence for distant/dormant regions without erasing important causal outcomes.
+- define player-specific receiver profiles for stable hearing traits, temporary condition/equipment, attention, habituation and learned regional familiarity.
+- keep exposure/familiarity separate from physical hearing sensitivity and propagation energy.
+- define shared-world authority and the client/server boundary: authoritative event/world state, validated gameplay-relevant perception, client-local PCM/output.
+- define how players reuse shared map/propagation data while evaluating arrival and perception at individual positions.
+- define passive and active sensor contracts that consume baked map information plus live world/field state, with bandwidth, sensitivity, noise, directionality, calibration and uncertainty.
+- verify earthquake/volcano multi-channel cascades, a no-listener-at-origin scenario, secondary tree/rock impacts and distinct multiplayer hearing outcomes.
+- verify local audio device volume/mute cannot change shared event identity, physical outcomes or other players' perception.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -399,4 +415,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.0.0**
+**End of CRE-AUDIO-004 — Version 1.1.0**
