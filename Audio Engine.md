@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 0.5.0 — Acoustic Preprocessing and Baking Proposal  
+**Version:** 0.6.0 — ECS and World-Centric Acoustic Simulation Proposal  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -42,6 +42,7 @@
 - 05 — Extended Phenomena and Sonification: المجالات الموجية خارج الصوت المعتاد وتحويل البيانات العلمية إلى صوت.
 - 06 — Fractional Material Acoustics: نموذج بحثي اختياري لاستجابة المواد المسامية/الكسرية داخل هندسة ثلاثية الأبعاد.
 - 07 — Acoustic Preprocessing and Baking: تحليل الخريطة مسبقاً، Acoustic Probes، البيانات الثابتة، واستعلامات التشغيل.
+- 08 — ECS and Data-Oriented World Acoustics: الصوت كجزء من محاكاة العالم المستقلة عن اللاعب، والإدراك الحيواني وتدفق البيانات الإقليمي.
 
 ---
 
@@ -91,6 +92,8 @@
 - البيئات والأصوات الطبيعية الديناميكية.
 - الموسيقى والأحداث والمؤثرات.
 - واجهة معلومات سمعية لأنظمة الذكاء الاصطناعي.
+- دعم محاكاة أحداث صوتية عالمية مستقلة عن سماع اللاعب أو رؤيته.
+- تكامل اختياري مع ECS/DOD وبيانات العالم المقسمة إلى Regions/Chunks.
 - إعدادات خارجية وأدوات تشخيص واختبار.
 - واجهات Backend قابلة للاستبدال.
 - امتداد اختياري منفصل لتحويل البيانات والإشارات العلمية إلى صوت (Sonification)، دون خلطه بمحاكاة انتشار الصوت الميكانيكي.
@@ -135,6 +138,8 @@
 | Music | المقاطع والانتقالات والحالات الموسيقية |
 | Event System | استقبال أحداث اللعبة وتوجيهها |
 | AI Perception | معلومات الحدث الصوتي القابلة للاستهلاك من AI |
+| World Acoustic Events | أحداث/مثيرات صوتية تنتقل عبر العالم وتؤثر في الكيانات خارج نطاق اللاعب |
+| Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |
 | Diagnostics | القياسات والسجلات والتسجيل وإظهار الحالة |
 | Signal / Data Sonification (Optional) | استقبال بيانات من مجالات أخرى وتحويلها إلى صوت مع حفظ المصدر وطريقة التحويل |
 
@@ -148,6 +153,8 @@
 - يتلقى Acoustic Propagation هندسة العالم عبر عقد محدد ولا يفترض صيغة تخزينها.
 - لا يعرف Soundscape أسماء خرائط معينة؛ بل يستهلك خصائص العالم والبيئة.
 - لا يعتمد AI Perception على مستوى صوت سماعات اللاعب أو كتم الصوت.
+- لا يُسقط حدث صوتي مهم لمجرد أن مصدره أو المنطقة التي وقع فيها خارج كاميرا اللاعب أو خارج مدى إخراج صوته.
+- لا تُعد Audio Rendering وAI Perception وWorld Simulation نظام رؤية واحداً؛ لكل منها معايير نشاط ودقة مستقلة.
 - لا تُمرر بيانات plasma/EM/astronomical sonification إلى Acoustic Propagation على أنها موجات ميكانيكية.
 - يمكن تعطيل امتدادات Sonification دون التأثير في النواة الصوتية الفيزيائية.
 - تمر أوامر التحكم والبيانات بين الخيوط عبر آليات محددة وآمنة.
@@ -291,6 +298,27 @@
 ---
 
 ---
+
+## 5.8 ECS/DOD and player-independent world acoustics
+
+يمكن أن يتكامل المحرك مع بنية ECS/DOD في World Simulation، لكن لا ينبغي أن يملك Audio Engine نظام الكيانات أو سلوك AI. تُعرّف الكيانات بالمكونات، وتعالجها أنظمة متخصصة، مع فصل بيانات المصدر/السمع عن PCM وDSP.
+
+يجب التمييز بين:
+- **Visual visibility:** ما يحتاجه Renderer للرسم.
+- **Player audibility:** ما يصل إلى مستمع اللاعب.
+- **World simulation relevance:** ما قد يؤثر في المخلوقات أو حالة العالم.
+
+لا يعني غياب اللاعب عن المنطقة أن الحدث لم يقع. يمكن أن تنتقل مثيرات صوتية مختصرة بين Acoustic Regions/Spaces عبر graph، وتستقبلها المخلوقات وفق Hearing Profiles، حتى لو لم ينتج المحرك PCM للاعب.
+
+يجب أن يكون لدينا مساران مستقلان:
+1. **World Stimulus Path:** حدث مصدر، تقدير انتشار وتأخير/توهين، إدراك المخلوق، ثم قرار AI/Gameplay.
+2. **Player Rendering Path:** تحديد مصادر تصل إلى مستمع اللاعب، وإنتاج ومزج الصوت الفعلي.
+
+لا يحتاج AI إلى PCM كامل كي يكتشف الحدث؛ يمكن استخدام سجل stimulus يتضمن وقت وموقع المصدر، الشدة المرجعية، ملخص الطاقة حسب نطاقات ترددية، وصف المصدر، المنطقة، وتأخير/ثقة الانتشار. يقرر AI السلوك، لا Audio Engine.
+
+تُحفظ تفاصيل المناطق على شكل بيانات إقليمية، ويمكن أن تبقى Global Region/Portal Index وملخصات صغيرة متاحة عند تفريغ التفاصيل. تستخدم مستويات محاكاة تفصيلية وإقليمية وخاملة، دون إسقاط الأحداث المهمة أو مساواة النشاط بوجود اللاعب.
+
+التفاصيل في الوثيقة 08.
 
 ## 6. Audio sources, listeners and events
 
@@ -577,6 +605,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Phase 8: DSP graph and advanced effects.
 - Phase 9: AI perception and full game integration.
 - Phase 10: Diagnostics, performance, Windows validation and Android port.
+- Supporting systems: ECS/DOD region data, world acoustic events, creature hearing and player-independent perception (document 08).
 - Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
@@ -612,4 +641,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 0.5.0**
+**End of CRE-AUDIO-001 — Version 0.6.0**
