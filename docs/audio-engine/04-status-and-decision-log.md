@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -76,7 +76,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.8.0 on this documentation branch; shared hazard sensing and biological environmental perception added |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.9.0 on this documentation branch; shared hazard evidence, probabilistic forecasts, early warning and sudden-incident paths added |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
@@ -120,7 +120,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | BIO-001 | Define creature environmental sensing profiles | Planned | Species/individual hearing, vibration, waterborne/structure channels, attention and early responses |
 | BIO-002 | Bind locomotion and contact to acoustic/vibration emission | Planned | Generate player/creature movement stimuli from movement, mass, speed, surface and contact rather than visibility |
 | TEST-006 | Build multi-hazard early-warning reference scenarios | Planned | Volcano, flood/water surge, avalanche and storm with evidence confidence and sensor limitations |
-| TEST-007 | Build biological environmental and footsteps perception scenes | Planned | Creature early-wave response, different profiles, and movement detection across multiple materials |
+| TEST-007 | Build biological environmental and footsteps perception scenes | Planned | Creature early-wave response, different profiles, and movement detection across multiple materials |\n| HAZ-003 | Define shared World Hazard Evidence Contract | Planned | Stable IDs, provenance, time windows, modality, units, uncertainty, quality and revisions |\n| HAZ-004 | Define hazard horizons and state transitions | Planned | Long-term assessment, probabilistic forecast, anomaly/unrest, early warning after onset, incident detection |\n| HAZ-005 | Define sudden/unclassified incident response | Planned | Unknown creature, unexpected external impact, explosion and collapse without forecast precursor |\n| HAZ-006 | Define hazard evidence adapters by hazard family | Planned | Seismic, volcanic, flood, avalanche, severe storm and external-object evidence |\n| HAZ-007 | Define evidence fusion, confidence and stale-data policy | Planned | Preserve provenance and separate probability, severity, confidence, lead time and coverage |\n| BIO-003 | Define shared hazard evidence access for biological receivers | Planned | Same world evidence source with species/individual-specific modality, availability and response |\n| TEST-008 | Build forecast/early-warning/sudden-incident lifecycle tests | Planned | Long-horizon risk, rolling forecast, post-onset alert and no-precursor incident |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -204,7 +204,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
 - Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.
 - Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.
-- Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.
+- Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.\n- Added the World Hazard Evidence and Warning Contract: time-horizon separation, earthquake probability versus prediction, rolling volcanic forecasts, shared evidence provenance, and sudden/unclassified incident detection for unknown creatures, impacts and explosions.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -408,6 +408,18 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Creatures consume the same world propagation fields as players/devices with species- and individual-specific receiver profiles. Player and creature movement emissions derive from authoritative locomotion/contact/material state, not camera visibility. AI/Gameplay owns behavioral response.  
 **Reason:** This supports natural detection and different creature behavior without duplicating simulation or making world events player-centric.
 
+### DEC-035 — Separate hazard probability, forecast, early warning and incident detection
+
+**Status:** Proposed architecture  
+**Decision:** Treat long-term hazard assessment, probabilistic forecast within a time window, unrest/anomaly monitoring, early warning after event onset, and immediate incident detection as distinct products. Earthquake plate/fault data may inform long-term probabilities but must not be presented as reliable deterministic prediction of date/time/location/magnitude. Volcanic forecasts may update probabilistically from multi-channel unrest monitoring.  
+**Reason:** Different phenomena have different precursor visibility and forecast horizons; mixing them creates false certainty and misleading warnings.
+
+### DEC-036 — Preserve a sudden-incident path when no forecast evidence exists
+
+**Status:** Proposed architecture  
+**Decision:** Unknown creatures, sudden explosions/collapses and late-detected external impacts may enter through incident detection after the first observable event. The system must not invent a prior warning without evidence; it must distribute the actual event and its propagated consequences as soon as available.  
+**Reason:** Preparedness and monitoring reduce risk but cannot eliminate surprises or guarantee advance notice.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -566,6 +578,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define shared handles/revisions, hazard evidence fusion, warning confidence, localization limits, receiver profiles and locomotion-derived stimuli.  
 **Status:** Proposed architecture; documented in document 18 and linked to documents 08, 09, 15, 16 and 17. No hazard warning or creature sensing runtime exists.
 
+### OBS-025 — Hazard knowledge has multiple time horizons and must retain an unheralded-event path
+
+**Observation:** Geologic/tectonic history and plate/fault motion can inform long-term earthquake probabilities, while current volcanic unrest can support rolling probabilistic forecasts from continuous multi-sensor monitoring. Neither should be confused with post-onset early warning. External impacts, explosions or unknown creatures may provide no detectable precursor and need an immediate incident path. Players and creatures can consume the same underlying evidence while receiving different subsets and forming different estimates.  
+**Action:** Define the World Hazard Evidence Contract, per-family adapters, evidence provenance, confidence, time horizon, receiver access and sudden-incident handling.  
+**Status:** Proposed architecture; documented in document 19 and linked to document 18. No hazard assessment or warning runtime exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -633,7 +651,7 @@ This section preserves important ideas that require investigation.
 - Which hazard-relevant world variables are already simulated, and which would require an authoritative World/Environment feature?
 - Which evidence channels are sufficient for each warning type, and how should confidence/false alarms be handled?
 - What localization can one handheld receiver support versus a multi-station network?
-- Which environmental signal modalities can each creature species/individual perceive?
+- Which environmental signal modalities can each creature species/individual perceive?\n- How should each hazard family distinguish long-term probability, rolling forecast, unrest and post-onset early warning?\n- Which hazards can enter only through incident detection because no reliable precursor exists?\n- What evidence/provenance fields are required to audit a warning decision?
 - Which locomotion/contact parameters should affect movement emissions on each surface?
 
 Every resolved question should become a numbered decision in this document.
@@ -673,4 +691,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.4.0**
+**End of CRE-AUDIO-005 — Version 1.5.0**
