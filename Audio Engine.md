@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 0.8.0 — Individual Perception and Cross-Modal Sensing  
+**Version:** 0.9.0 — Environmental Audio Assets and Recorded Soundscapes  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -45,6 +45,7 @@
 - 08 — ECS and Data-Oriented World Acoustics: الصوت كجزء من محاكاة العالم المستقلة عن اللاعب، والإدراك الحيواني وتدفق البيانات الإقليمي.
 - 09 — Receiver Hearing and Acoustic Sensors: الانبعاث الطيفي، الانتشار المعتمد على التردد والبيئة، اختلاف سمع المستمعين، الإخفاء، وأجهزة الاستشعار الصوتية.
 - 10 — Individual Perception and Cross-Modal Sensing: الاختلافات الفردية، والانتباه والتعوّد والتعلم الصوتي، وتحويل المعلومات بين الحواس، والسونار، والإدراك المكاني.
+- 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 
 ---
 
@@ -92,6 +93,9 @@
 - تمثيل الفراغات المتصلة والفتحات والممرات.
 - واجهة اختيارية لنماذج استجابة المواد المسامية والكسرية، مع إبقاء هندسة العالم ثلاثية الأبعاد.
 - البيئات والأصوات الطبيعية الديناميكية.
+- استخدام ملفات مسجلة/مؤلفة كمصادر افتراضية أو طبقات بيئية موزعة لا تتطلب كيانات مخلوقات فعلية.
+- تحليل خصائص الملفات الفنية والطيفية والزمنية خارج مسار الزمن الحقيقي، وربطها بنماذج المصدر والانتشار والإخفاء السمعي.
+- وسوم زمنية اختيارية داخل التسجيلات المركبة لتوليد Acoustic Stimuli محددة دون إنشاء Entities تلقائياً.
 - الموسيقى والأحداث والمؤثرات.
 - واجهة معلومات سمعية لأنظمة الذكاء الاصطناعي، مع نماذج استقبال طيفية مستقلة لكل مستمع.
 - أجهزة استشعار صوتية وبصرية داخل اللعبة قادرة على التقاط الإشارات ضمن حدودها وتحويل المعلومات بين العرض السمعي والبصري/اللمسي.
@@ -337,8 +341,13 @@
 - نمط الإشعاع/الاتجاهية.
 - مستوى المصدر المرجعي أو القدرة/الطاقة وفق النموذج المختار.
 - بيانات الصوت أو مولد الصوت.
+- نوع المشاركة المكانية: نقطة، مساحة/حجم، مجال موزع على منطقة، تسجيل حقل صوتي، أو صوت غير مكاني.
+- حالة الأصل: جاف/معالج/تسجيل ميداني/غير معروف، وحالة المعايرة الرقمية/الفيزيائية.
+- ملف خصائص اختياري مشتق من تحليل موجة الملف على نوافذ زمنية.
 - مدى التشغيل أو سياسات الأولوية عند الحاجة.
 - خصائص مصدر مستقلة عن إعدادات المستمع.
+
+لا يتطلب المصدر الصوتي الافتراضي كياناً فيزيائياً أو Creature Entity. يجب ألا يمثل التسجيل البيئي المركب كنقطة واحدة ما لم يكن هذا هو التمثيل المكاني المقصود. التفاصيل في الوثيقة 11.
 
 ### 6.2 Listener
 
@@ -450,6 +459,11 @@
 - ميزانية ذاكرة وسياسات cache.
 - مشاركة المورد بين مصادر متعددة عند الإمكان.
 - التعامل مع الملفات المفقودة أو التالفة دون انهيار المحرك.
+- تحليل الحاوية والـ codec والقنوات ومعدل العينات والمدة والبيانات الوصفية المدعومة.
+- إنشاء Acoustic Asset Profile خارج Audio Callback يتضمن خصائص طيفية وزمنية على نوافذ عند الحاجة.
+- ربط profile ببصمة المحتوى وإصدار المحلل والتحقق من توافقه عند التحميل.
+- فصل مستوى الإشارة الرقمية dBFS/LUFS عن dB SPL؛ لا تُستنتج مستويات ضغط صوت فيزيائية من PCM دون سلسلة تسجيل ومعايرة موثقتين.
+- حفظ channel layout وprovenance وحالة dry/wet/field recording لتجنب التوزيع المكاني أو الارتداد المكرر.
 
 ---
 
@@ -458,6 +472,10 @@
 ### 10.1 Soundscape
 
 يبني مشهداً بيئياً من مصادر موزعة وطبقات صوتية تتأثر بالوقت والموقع والطقس وكثافة الحياة والنشاط. تُستخدم قواعد احتمالية وتوقيتات متغيرة وتوزيع مكاني، مع منع التكرار الميكانيكي أو تراكم الأصوات المزعج.
+
+يمكن أن تأتي الطبقات من مصادر حية/افتراضية أو من تسجيلات مركبة. قد تكون طبقة الغابة ملفاً واحداً موزعاً على Region Field، ولا تنشئ طيوراً أو حشرات ككيانات World ECS. يجب تحديد ما إذا كان الأصل Point أو Area أو Region Field أو Recorded Sound Field، وما إذا كان يحتوي بالفعل على انعكاسات/معالجة مكانية. تُحلل الملفات عند الاستيراد/البناء وتُستهلك خصائصها الجاهزة في Runtime؛ لا تحليل داخل Audio Callback.
+
+يمكن للأصل المركب أن يساهم في الخلفية الطيفية والـ Noise Floor وMasking، لكن لا ينبغي أن يولّد أحداث AI دلالية من تلقاء نفسه. يمكن إرفاق Acoustic Cue Track اختياري يحدد الفترات والأحداث التي يسمح لها بإصدار Stimuli، من دون إنشاء كائنات حقيقية. انظر الوثيقة 11.
 
 ### 10.2 Music
 
@@ -484,7 +502,7 @@
 
 لا توجد قيمة عامة واحدة مثل `isAudible` تصلح لكل العالم. قد يدرك اللاعب حدثاً ولا يدركه مخلوق، أو يدركه المخلوق ولا يسمعه اللاعب، أو لا يدركه أي منهما. يجب أن تتضمن ملفات الاستقبال الحساسية والعتبات حسب التردد والمدة والاتجاه والإخفاء السمعي بقدر ما تسمح به دقة المحاكاة. كما يجب تمثيل ضوضاء البيئة واستجابة المواد والوسط بطريقة تسمح بتغير الطيف الواصل محلياً.
 
-يمكن للاعب استخدام أجهزة قياس/استشعار صوتية تلتقط نطاقات لا يسمعها طبيعياً أو إشارات بعيدة وضعيفة. هذه الأجهزة مستقبلات محدودة لها نطاق وحساسية وضوضاء ذاتية ومجال ديناميكي واتجاهية. يجوز لها تحويل الإشارة الملتقطة إلى صوت اصطناعي أو عرض مرئي/لمسي، لكن هذا التحويل لا يغير الانبعاث أو انتشار العالم أو سمع المخلوقات. التفاصيل والمعايير في الوثيقة 09. أما الاختلافات الفردية والانتباه والتعوّد والتعلم والتحويل بين الحواس فمفصلة في الوثيقة 10.
+يمكن للاعب استخدام أجهزة قياس/استشعار صوتية تلتقط نطاقات لا يسمعها طبيعياً أو إشارات بعيدة وضعيفة. هذه الأجهزة مستقبلات محدودة لها نطاق وحساسية وضوضاء ذاتية ومجال ديناميكي واتجاهية. يجوز لها تحويل الإشارة الملتقطة إلى صوت اصطناعي أو عرض مرئي/لمسي، لكن هذا التحويل لا يغير الانبعاث أو انتشار العالم أو سمع المخلوقات. التفاصيل والمعايير في الوثيقة 09. أما الاختلافات الفردية والانتباه والتعوّد والتعلم والتحويل بين الحواس فمفصلة في الوثيقة 10. ولا تنتج التسجيلات البيئية المركبة Stimuli دلالية تلقائياً؛ لا يصدر AI إلا عن أحداث معلّمة/موثقة أو مصادر محاكاة مستقلة. تفاصيل Asset Analysis وCue Tracks في الوثيقة 11.
 
 ---
 
@@ -534,6 +552,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - سجل أخطاء إعدادات الملفات والموارد.
 - تسجيل صوت الخرج وبيانات القياس الموافقة له.
 - Offline deterministic render للاختبارات.
+- Asset analyzer: format/channel metadata, windowed spectral/temporal summaries, calibration/provenance state, and profile version/hash.
 
 ---
 
@@ -587,6 +606,11 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Acoustic-to-visual overlays with uncertainty under low visibility.
 - Optical-to-audio sonification limited by captured optical data.
 - Sonar failure in the absence of a sound-transmitting medium or useful echoes.
+- Ambient recorded soundscape with no creature entities, using a distributed region field.
+- File analysis retains per-window transients and spectral changes.
+- Uncalibrated PCM never becomes absolute SPL by inference.
+- Wet/field recordings avoid unintended double reverberation or false point-source localization.
+- Optional cue annotations generate correctly timed stimuli without automatic entity creation.
 
 ### 16.2 Acoustic reference scenes
 
@@ -634,6 +658,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Supporting systems: ECS/DOD region data, world acoustic events, creature hearing and player-independent perception (document 08).
 - Supporting receiver model: frequency-dependent listener profiles, environmental masking and bounded player acoustic sensors (document 09).
 - Supporting individual/cross-modal model: attention, vigilance, habituation, acoustic learning, sensory remapping, passive localization and active sonar (document 10).
+- Supporting environmental asset model: recorded/virtual soundscape sources, offline analysis, calibration/provenance, regional fields and optional AI cue tracks (document 11).
 - Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
@@ -669,4 +694,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 0.8.0**
+**End of CRE-AUDIO-001 — Version 0.9.0**
