@@ -1,7 +1,7 @@
 # Data-Driven World Capabilities and Modular Audio Sub-Engines
 
 **Document ID:** CRE-AUDIO-016  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -101,7 +101,7 @@ Material Profile لا يستدعي solver بنفسه. يحدد response الذي
 
 ### 3.5 Source / Receiver Profiles
 
-تظل الوثيقتان 12 و13 مرجعاً لخصائص المصادر والطبقات المسجلة والإجرائية والهجينة. كما تصف Receiver Profiles حساسية المستمع وأجهزته. تشير هذه الملفات إلى model/capability IDs وإعداداتها، لكنها لا تستطيع تفعيل كود غير موجود أو غير مسموح به.
+تظل الوثيقتان 12 و13 مرجعاً لخصائص المصادر والطبقات المسجلة والإجرائية والهجينة. أما Receiver Profiles وحساسية المستمعين والأجهزة فتُراجع في الوثيقتين 09 و10. تشير هذه الملفات إلى model/capability IDs وإعداداتها، لكنها لا تستطيع تفعيل كود غير موجود أو غير مسموح به.
 
 ### 3.6 Dynamic World State
 
@@ -453,4 +453,4 @@ tests/
 
 ---
 
-**End of CRE-AUDIO-016 — Version 0.1.0**
+**End of CRE-AUDIO-016 — Version 0.2.0**
