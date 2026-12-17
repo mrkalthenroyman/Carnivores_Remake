@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -44,6 +44,7 @@
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
 | Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation, learning, active/passive acoustic localization and sensory remapping specified; no implementation |
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
+| Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -121,6 +122,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | ASSET-004 | Define recorded-field spatialization and dry/wet handling | Planned | Preserve channel layout and avoid false point localization or double reverberation |
 | ASSET-005 | Define optional time-aligned Acoustic Cue Track | Planned | Explicit events may create AI Stimuli; ambience never creates creature entities automatically |
 | ASSET-006 | Prototype ambient region field playback and transitions | Deferred | Streaming, looping, deterministic variation, region boundaries and masking contribution |
+| SRC-001 | Define AcousticSourceProfile data contract | Planned | Keep source-authored emission metadata separate from analyzer-generated asset statistics |
+| SRC-002 | Define frequency/time emission and calibration fields | Planned | Distinguish physical calibrated levels, authored simulation levels and relative-only data |
+| SRC-003 | Define optional authoring range semantics | Planned | Hints/LOD envelopes must not bypass propagation or become arbitrary hard cutoffs |
+| SRC-004 | Define semantic cue vocabulary and provenance | Planned | Tags aid recognition but do not dictate AI actions |
+| VIB-001 | Define supported vibration emission modalities | Planned | Ground/structure/contact channels distinct from airborne audio |
+| HYB-001 | Prototype Recorded/Procedural/Hybrid source construction | Deferred | Compare localized recorded feature, large distributed procedural source, and layered hybrid source |
 
 ## 4. Completed work evidence
 
@@ -138,6 +145,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added receiver-dependent hearing and acoustic sensor specification: spectral source signatures, environment-dependent propagation, distinct listener profiles, masking and player-only sensor translation.
 - Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
 - Added environmental asset and recorded soundscape specification: virtual/distributed region sources, offline metadata and waveform analysis, calibration/provenance, masking contribution, looping, and optional time-aligned AI cue annotations.
+- Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -224,7 +232,11 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Model stable biological hearing capability, temporary attentional/vigilance state, habituation/novelty response, learned acoustic familiarity, and AI interpretation/action as distinct layers. Individuals of the same species and age may differ in baseline traits and in their current state. Familiarity improves recognition of known sound patterns; it does not automatically increase physical hearing range or sensitivity. A detected event may be ignored or interpreted without triggering a reaction.  
 **Reason:** Natural behavioral diversity requires more than a single hearing statistic. Separating these factors makes behavior explainable, testable and tunable.
 
-### DEC-016 — Recorded environmental assets are virtual soundscape sources, not implied entities
+### DEC-017 — Pre-authored acoustic source profiles and hybrid emitters
+
+**Status:** Proposed architecture  
+**Decision:** Allow designers/tools to provide a declarative AcousticSourceProfile describing source emission spectrum and level, temporal behavior, spatial distribution/directivity, optional vibration modalities, calibration/provenance, authoring range hints, construction mode and semantic cue tags. Keep asset-analysis results, source-emission metadata and semantic annotations logically separate. Semantic tags aid AI recognition but never force a reaction; detection, recognition, interpretation and behavior remain separate. Keep ground-/structure-/contact-borne vibration distinct from airborne sound. Support Recorded, Procedural and Hybrid source construction with shared propagation and receiver contracts. A range hint may guide authoring or LOD but does not replace computed propagation or create an unjustified hard cutoff.  
+**Reason:** Pre-authored knowledge reduces repeated runtime inference and lets small sources use recordings while large dynamic distributed phenomena use models or hybrid layers, without making Audio Runtime responsible for reconstructing all source semantics or physics.
 
 **Status:** Proposed architecture  
 **Decision:** Permit external audio files and composite recordings to represent ambient beds, distributed region fields, point/area sources or recorded spatial fields without requiring matching World ECS creature/entities. Analyze supported technical metadata and selected waveform features offline, store versioned profiles keyed by asset hash, and consume those profiles in Runtime. Distinguish digital levels (dBFS/LUFS) from calibrated physical SPL; never infer physical source level from uncalibrated PCM. Preserve channel layout and recording provenance, and avoid double spatialization/reverberation for wet/field recordings. An optional time-aligned Acoustic Cue Track may produce explicitly defined AI Stimuli, but ambient files do not automatically spawn entities or semantic events.  
@@ -294,7 +306,11 @@ This section preserves important ideas that require investigation.
 **Action:** Separate stable hearing traits from current attention, habituation, learned recognition and AI response policy; test each layer independently.  
 **Status:** Proposed architecture; see document 10.
 
-### OBS-011 — Environmental recordings can provide soundscape without physical entities
+### OBS-012 — Source metadata can describe meaning and emission before runtime
+
+**Observation:** A source can have known emission properties and authored semantic significance before it is played. Large phenomena may be better represented by distributed procedural fields, small localized features by recordings, and complex changing environments by a hybrid of procedural beds and recorded details. One event may also couple to airborne and ground/structure vibration channels.  
+**Action:** Define source-emission profiles separately from measured asset profiles, semantic tags with provenance, receiver-specific interpretation, authoring range hints, and a common Recorded/Procedural/Hybrid source contract.  
+**Status:** Proposed architecture; see document 12. No runtime profile loader, procedural source model or hybrid mixer implementation exists yet.
 
 **Observation:** A region may use one or more recorded/composite assets (for example, forest ambience) to create a living atmosphere without creating corresponding creature entities. A single file may represent a distributed field or recorded acoustic scene rather than a point emitter.  
 **Action:** Define asset inspection and offline feature analysis, calibration/provenance, region-field spatialization, loop/streaming behavior, and optional explicitly reviewed event annotations for AI. Keep PCM playback separate from compact AI Stimuli.  
@@ -331,6 +347,11 @@ This section preserves important ideas that require investigation.
 - How will calibrated physical levels be represented separately from digital loudness and authored simulation levels?
 - How should wet/field recordings avoid double reverberation and incorrect point localization?
 - Should Acoustic Cue Tracks be hand-authored, imported or generated and reviewed?
+- Which semantic cue vocabulary is stable enough for content, and which tags remain game-specific?
+- How should source emission profiles express calibrated physical values versus authored levels?
+- Which vibration modalities can the initial World Engine expose reliably?
+- How should hybrid procedural/recorded layers avoid correlated duplicate energy and event duplication?
+- How should source range hints interact with acoustic LOD without suppressing physically plausible propagation?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
@@ -370,4 +391,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.2.0**
+**End of CRE-AUDIO-005 — Version 0.3.0**
