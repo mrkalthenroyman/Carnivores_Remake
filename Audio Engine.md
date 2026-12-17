@@ -2,9 +2,9 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 2.0.0 — Emergent World Events and Shared Evidence Reuse  
+**Version:** 2.1.0 — Individual Acoustic Memory and Learned Creature Response  
 **Status:** Draft for review  
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-18  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
 **Initial target:** Windows  
 **Planned portability target:** Android and additional platforms  
@@ -44,7 +44,7 @@
 - 07 — Acoustic Preprocessing and Baking: تحليل الخريطة مسبقاً، Acoustic Probes، البيانات الثابتة، واستعلامات التشغيل.
 - 08 — ECS and Data-Oriented World Acoustics: الصوت كجزء من محاكاة العالم المستقلة عن اللاعب، والإدراك الحيواني وتدفق البيانات الإقليمي.
 - 09 — Receiver Hearing and Acoustic Sensors: الانبعاث الطيفي، الانتشار المعتمد على التردد والبيئة، اختلاف سمع المستمعين، الإخفاء، وأجهزة الاستشعار الصوتية.
-- 10 — Individual Perception and Cross-Modal Sensing: الاختلافات الفردية، والانتباه والتعوّد والتعلم الصوتي، وتحويل المعلومات بين الحواس، والسونار، والإدراك المكاني.
+- 10 — Individual Perception and Cross-Modal Sensing: الاختلافات الفردية، والانتباه والتعوّد، والذاكرة الصوتية الحدثية والأنماط المكتسبة والارتباطات والسلوك الاجتماعي، وتحويل المعلومات بين الحواس والسونار والإدراك المكاني.
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 - 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
@@ -464,6 +464,18 @@ Audio Engine لا يقرر أن الجبل انهار لمجرد أن صوتاً
 
 يجب حفظ event lineage والقياسات التي تفسر النتيجة، حتى يستطيع الجهاز أو اللاعب اكتشاف الكارثة أو تحليل سببها بعد وقوعها. تفاصيل مبدأ emergent event وsingle-source evidence في الوثيقة 20.
 
+## 5.15 Individual acoustic memory and experience-dependent creature response
+
+يملك كل مخلوق ذاكرة إدراكية فردية مستقلة عن سجل الأحداث العالمي. لا يعني وقوع Stimulus أن كل مخلوق سمعه، ولا يعني وصوله أو كشفه أنه انتبه إليه أو خزنه، ولا يعني الاحتفاظ بأثر منه أنه عرف مصدره أو سببه. قد يتذكر المخلوق البصمة الصوتية لطلقة بعيدة دون أن يعرف أنها طلقة، وقد يسترجعها لاحقاً عند سماع نمط مشابه مع بقاء التصنيف غير مؤكد.
+
+يجب فصل الأثر الحسي العابر، والذاكرة الحدثية لتجربة محددة، والتمثيل العام لنمط صوتي، والارتباط المتعلم بين إشارة/سياق ونتيجة. لا تحفظ الذاكرة الصوت الخام لكل تجربة؛ تستخدم خصائص مختصرة ووقت/سياق الاستقبال وعدم اليقين ومستوى الترميز/الأهمية. لا تكشف الوسوم الداخلية للمصدر أو سجل العالم للمخلوق إذا لم تكن متاحة عبر إدراكه وقرائنه.
+
+لا يتحدد الاحتفاظ بالذاكرة بعمر الصوت وحده. قد يبقى أثر قديم لحدث لافت، بينما لا يكوّن صوت حديث ذاكرة طويلة الأمد إذا كان المخلوق منشغلاً أو لم يمنحه انتباهاً كافياً. التكرار غير المؤذي قد يؤدي إلى habituation، بينما قد تزيد خبرة سلبية الاستجابة اللاحقة عبر sensitization/association؛ وتظل كل هذه النتائج فردية ومحدودة بالسياق والخصائص الحسية.
+
+الاسترجاع لا يفرض استجابة AI. يستهلك AI الذكريات المسترجعة والسياق والحالة الحالية ليختار تجاهلاً أو يقظة أو حذراً أو تجنباً أو هرباً أو تحقيقاً أو تتبعاً أو استجابة اجتماعية. كما قد تؤثر مشاهدة فرار أفراد آخرين في السلوك دون أن يسمع المخلوق الصوت الأصلي؛ ويجب تمثيل ذلك كملاحظة اجتماعية مستقلة، لا كذكرى صوتية زائفة. لا تنقل الذكريات بين أفراد النوع تلقائياً.
+
+حدود الملكية: Audio/Propagation يوفر الإشارة الواصلة والخصائص القابلة للملاحظة؛ Receiver/Perception يقيّم الكشف والانتباه ويقدم observation؛ Creature/AI state يملك الذاكرة طويلة الأمد والارتباطات وسياسة السلوك؛ World Event History يحتفظ بالحدث والسبب الحقيقيين. لا يملك المخلوق معرفة تلقائية بسجل العالم. التفاصيل والاختبارات في الوثيقة 10، ولا يوجد حالياً تنفيذ لهذه الأنظمة.
+
 ## 6. Audio sources, listeners and events
 
 ### 6.1 Audio source
@@ -662,7 +674,9 @@ Audio Engine لا يقرر أن الجبل انهار لمجرد أن صوتاً
 - اتجاه الوصول وزمن الوصول التقريبي عند توفره.
 - معلومات عن الوسط والفراغات التي مر بها الصوت.
 
-يطبق AI عتبات السمع والتمييز والذاكرة والحالة السلوكية الخاصة بالكائن. لا يتحكم Master Volume أو Mute أو جهاز إخراج اللاعب في إدراك المخلوقات.
+يطبق AI عتبات السمع والتمييز والحالة السلوكية الخاصة بالكائن. تقوم طبقة الإدراك بتوفير observations ونتائج استرجاع الذاكرة الفردية، بينما تحتفظ حالة Creature/AI بالذاكرة الحدثية والأنماط المكتسبة والارتباطات وسياسة السلوك. لا يتحكم Master Volume أو Mute أو جهاز إخراج اللاعب في إدراك المخلوقات.
+
+لا تساوِ memory retrieval بمعرفة المصدر أو السبب أو بقرار سلوكي مباشر. قد يتذكر الفرد نمطاً صوتياً مجهولاً دون تصنيفه، وقد يتجاهل صوتاً حديثاً لم يشفره، وقد يسترجع أثراً قديماً بناءً على تشابه غير كامل. ويمكن لملاحظة اجتماعية مثل فرار القطيع أن تؤثر في السلوك دون أن تعني أن المخلوق سمع الحدث الأصلي. يجب أن تبقى هذه المراحل والبيانات منفصلة ومحدودة بما اختبره الفرد فعلاً.
 
 يجب توحيد نماذج الانتشار الأساسية حتى لا يسمع اللاعب صوتاً ينتقل بطريقة، بينما يتلقى AI معلومة غير متسقة معها. ويجوز أن تكون دقة مسار AI مختلفة لأسباب الأداء، بشرط توثيق التقريب.
 
@@ -867,7 +881,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Phase 10: Diagnostics, performance, Windows validation and Android port.
 - Supporting systems: ECS/DOD region data, world acoustic events, creature hearing and player-independent perception (document 08).
 - Supporting receiver model: frequency-dependent listener profiles, environmental masking and bounded player acoustic sensors (document 09).
-- Supporting individual/cross-modal model: attention, vigilance, habituation, acoustic learning, sensory remapping, passive localization and active sonar (document 10).
+- Supporting individual/cross-modal model: attention, vigilance, habituation, episodic acoustic memory, learned patterns/associations, social cues, experience-dependent AI response, sensory remapping, passive localization and active sonar (document 10).
 - Supporting environmental asset model: recorded/virtual soundscape sources, offline analysis, calibration/provenance, regional fields and optional AI cue tracks (document 11).
 - Supporting declarative source and hybrid-emission model: emission profiles, semantic cues, vibration modalities and recorded/procedural/hybrid construction (document 12).
 - Supporting unified profile schema and natural source synthesis models for transient, vocal, liquid-flow and volcanic sources (document 13).
@@ -907,4 +921,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 2.0.0**
+**End of CRE-AUDIO-001 — Version 2.1.0**
