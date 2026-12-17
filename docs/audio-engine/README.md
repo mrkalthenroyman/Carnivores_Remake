@@ -67,5 +67,5 @@
 - Review recorded soundscape source types, offline feature extraction, dBFS/LUFS versus calibrated SPL, dry/wet provenance, region fields, and optional AI cue tracks.
 - Review the Acoustic Source Profile contract, semantic cue interpretation, vibration channels, authoring range hints, and recorded/procedural/hybrid emitters.
 - Review the unified schema, profile/instance data split, unit validation, and natural source-model strategies for transients, biological calls, flowing liquids and volcanic phenomena.
-- Review the one-source-tree/module architecture, build-time feature manifest, runtime activation lifecycle, dependency validation, and measured cost of inactive/built-out modules.
+- Review the one-source-tree/module architecture, content-driven build inclusion, runtime activation, region/material applicability, demand-driven invocation, offline-only preprocessing and measured costs for inactive capabilities.
 
