@@ -148,12 +148,15 @@
 - variation and anti-repetition.
 - music state and crossfade.
 
-### P10 — AI perception
+### P10 — AI and receiver perception
 - acoustic stimulus contract.
-- propagation estimate for AI listener.
-- creature hearing profile as external data.
+- propagation estimate for each receiver.
+- frequency-dependent hearing profiles and detection thresholds as external data.
+- environmental noise and masking summaries.
+- separate detection, localization, classification and recognition.
 - AI threshold/recognition remains outside playback mixer.
-- verification with player output muted.
+- verification with player output muted and with player-only sensor devices active.
+- define bounded sensor profiles and inaudible-signal translation for player equipment.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
