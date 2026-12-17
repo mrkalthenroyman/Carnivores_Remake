@@ -20,7 +20,8 @@
 12. [Environmental Audio Assets and Recorded Soundscapes](11-environmental-audio-assets-and-recorded-soundscapes.md) — virtual environmental sources, recorded composite ambience, offline waveform analysis, calibration, acoustic provenance, and optional AI cue annotations.
 13. [Declarative Source Profiles, Semantic Cues and Hybrid Emitters](12-declarative-source-profiles-and-hybrid-emitters.md) — pre-authored emission/vibration metadata, semantic labels, range hints, and recorded/procedural/hybrid source construction.
 14. [Unified Source Profile Schema and Natural Sound Generation Models](13-unified-source-profile-and-natural-sound-generation.md) — a versioned data contract plus physical-inspired models for weapon transients, creature vocalizations, rivers, liquids and volcanic sources.
-15. [Modular Capabilities, Build Configuration and Runtime Feature Selection](14-modular-capabilities-build-and-runtime-selection.md) — one source tree, optional modules, build-time inclusion, runtime activation, dependencies, lifecycle safety and feature presets.\n16. [Data-Driven World Capabilities and Modular Audio Sub-Engines](15-data-driven-world-capabilities-and-subengines.md) — versioned world/region/material manifests, content-driven build resolution, load-once preparation, streaming and local invalidation, plus shared Core and specialized sub-engine source structure.
+15. [Modular Capabilities, Build Configuration and Runtime Feature Selection](14-modular-capabilities-build-and-runtime-selection.md) — one source tree, optional modules, build-time inclusion, runtime activation, dependencies, lifecycle safety and feature presets.
+16. [Data-Driven World Capabilities and Modular Audio Sub-Engines](15-data-driven-world-capabilities-and-subengines.md) — versioned world/region/material manifests, content-driven build resolution, load-once preparation, streaming and local invalidation, plus shared Core and specialized sub-engine source structure.
 
 ## Document conventions
 
@@ -49,7 +50,8 @@
         11-environmental-audio-assets-and-recorded-soundscapes.md
         12-declarative-source-profiles-and-hybrid-emitters.md
         13-unified-source-profile-and-natural-sound-generation.md
-        14-modular-capabilities-build-and-runtime-selection.md\n        15-data-driven-world-capabilities-and-subengines.md
+        14-modular-capabilities-build-and-runtime-selection.md
+        15-data-driven-world-capabilities-and-subengines.md
 
 ## Next review focus
 
@@ -67,5 +69,6 @@
 - Review recorded soundscape source types, offline feature extraction, dBFS/LUFS versus calibrated SPL, dry/wet provenance, region fields, and optional AI cue tracks.
 - Review the Acoustic Source Profile contract, semantic cue interpretation, vibration channels, authoring range hints, and recorded/procedural/hybrid emitters.
 - Review the unified schema, profile/instance data split, unit validation, and natural source-model strategies for transients, biological calls, flowing liquids and volcanic phenomena.
-- Review the one-source-tree/module architecture, content-driven build inclusion, runtime activation, region/material applicability, demand-driven invocation, offline-only preprocessing and measured costs for inactive capabilities.\n- Review the World/Region/Material manifest schemas, content inventory resolver, load-once runtime preparation, local invalidation, sub-engine ownership map and architecture baseline gate.
+- Review the one-source-tree/module architecture, content-driven build inclusion, runtime activation, region/material applicability, demand-driven invocation, offline-only preprocessing and measured costs for inactive capabilities.
+- Review the World/Region/Material manifest schemas, content inventory resolver, load-once runtime preparation, local invalidation, sub-engine ownership map and architecture baseline gate.
 
