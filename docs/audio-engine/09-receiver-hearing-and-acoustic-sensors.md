@@ -359,7 +359,9 @@
 
 ---
 
-## 17. Individual variation and perceptual state\n\n## 18. Sensor observations and early-warning interpretation
+## 17. Individual variation and perceptual state
+
+## 18. Sensor observations and early-warning interpretation
 
 يجب فصل قياس المستشعر عن تقدير الخطر وعن واجهة التحذير. الجهاز يلتقط إشارة حية في قناته ونطاقه، ثم يمكن لنظام أعلى دمجها مع world-state variables مثل مستوى الماء أو المطر أو الرياح أو الثلج أو النشاط الجيولوجي إذا كانت متاحة. لا ينشئ Audio Engine نسخة من هذه المتغيرات ولا يدعي قياساً لا يوفره المستشعر.
 
