@@ -99,6 +99,20 @@
 - medium query.
 - geometry revision and dirty bounds.
 - async query result handling.
+- static geometry snapshot/export contract for an audio bake tool.
+- map hash/revision and material-ID compatibility.
+- separate static, dynamic and destructible geometry.
+
+### P6A — Acoustic preprocessing and baking
+- preprocess static map geometry outside gameplay.
+- derive acoustic regions, spaces, portals and material references.
+- generate adaptive acoustic probes in valid free space.
+- bake selected environmental responses and acceleration data.
+- package results with baker/schema/model versions and geometry hashes.
+- validate/load baked data at map load; generate low-quality fallback if missing or stale.
+- use spatial lookup and valid interpolation at runtime.
+- never interpolate blindly across walls or disconnected spaces.
+- invalidate/rebuild local dependent data after excavation or geometry changes.
 
 ### P7 — Acoustic spaces
 - space representation.
