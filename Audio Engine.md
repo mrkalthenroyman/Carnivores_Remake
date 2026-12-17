@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.2.0 — Modular Capabilities and Build/Runtime Feature Selection  
+**Version:** 1.3.0 — Capability Inclusion, Scoped Activation and Demand-driven Invocation  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -177,18 +177,24 @@
 
 ### 3.4 Modular capability and feature selection
 
-يُطوّر المحرك من قاعدة مصدرية واحدة مقسمة إلى وحدات، لا من عدة محركات أو source forks، ولا من ملف C واحد ضخم. لكل وحدة عقد وحدود واعتماديات معلنة.
+يُطوّر المحرك من قاعدة مصدرية واحدة مقسمة إلى ملفات ووحدات ذات مسؤوليات محددة، لا من عدة محركات أو source forks، ولا من ملف C واحد ضخم.
 
-توجد ثلاثة مستويات مستقلة للاختيار:
-1. **Build-time inclusion:** يحدد الوحدات التي تُترجم وتدخل في النسخة التنفيذية.
-2. **Runtime activation:** يحدد أي الوحدات الموجودة في build تُهيّأ وتعمل فعلياً.
-3. **Per-source/per-region selection:** يحدد أي نموذج أو جودة أو نمط Recorded/Procedural/Hybrid يطلبه المحتوى ضمن القدرات المتاحة.
+يجب الفصل بين خمس مراحل:
+1. **Source availability:** وجود كود الميزة في المستودع ليتمكن المطور من تطويره واختباره.
+2. **Build inclusion:** إدخال ملفات الوحدة واعتمادياتها في نسخة معينة فقط عندما يطلبها محتوى اللعبة/أدوات تجهيزها أو يختارها المطور.
+3. **Runtime registration/activation:** تهيئة الوحدة والسماح لها بالعمل في جلسة/عالم/نطاق معين.
+4. **Scoped applicability:** تحقق خصائص المنطقة/الوسط/المادة/المصدر التي تجعل الميزة ذات صلة.
+5. **Demand-driven invocation:** استدعاء العملية الفعلية عند وقوع حدث أو وصول استعلام يحتاج إليها، وليس لمجرد وجود الوحدة أو تفعيلها.
 
-لا يعني تعطيل وحدة built وقت التشغيل أن كودها أُزيل من الملف التنفيذي؛ لكنه يجب ألا ينفذ عملاً دورياً أو يحجز موارد تشغيلية كبيرة دون طلب. أما استبعادها من build فيزيل شيفرتها واعتمادياتها غير المطلوبة من الناتج. يجب قياس حجم البناء والذاكرة وCPU لكل configuration.
+مثلاً، لا تحتاج لعبة أرضية بحتة إلى تضمين نماذج المحيط أو الفضاء الاختيارية في build. وإذا كانت نسخة أخرى تضم خرائط محيطية، تُضمّن القدرات المطلوبة مرة واحدة في تلك النسخة. وحتى عند وجود وحدة المحيط في البرنامج، لا تكون ذات صلة بمنطقة يابسة. ولا يستدعى مولد أو solver إلا عندما توجد حالة/حدث/استعلام يحتاجه.
 
-يجب إعلان dependencies وconflicts وplatform support وruntime scope وfallback لكل وحدة. تكون dependency graph acyclic، ويُرفض أي تكوين يفتقد اعتماداً إلزامياً. تبقى الترجمة والربط ضمن build system مركزي، ولا ننثر feature macros داخل الخوارزميات.
+يجب أن تصف ملفات العالم والمناطق والمواد والمصادر `required_capabilities` و`optional_capabilities` وخصائصها الفعلية. يراجع build pipeline مجموعة محتوى الإصدار ويحل اعتمادياته، دون شروط صلبة بأسماء خرائط أو مناطق.
 
-التفعيل/التعطيل أثناء التشغيل يتم عبر Control Thread ونقاط lifecycle آمنة، لا من Audio Callback. بعض الوحدات live-safe، وأخرى تتطلب إعادة إنشاء مصدر أو تحميل منطقة أو إعادة تهيئة المحرك. تُحدد السياسة لكل وحدة.
+بعض النماذج الثقيلة يمكن أن تنفذ في Offline Tools/Baker فقط ثم تحفظ نتائج مختزلة يستهلكها Runtime. لا نضمّن solver بحثياً في لعبة الإنتاج إذا لم تكن تحتاج إلا إلى baked lookup data.
+
+وجود وحدة built but disabled يزيد غالباً حجم الملف التنفيذي، لكنه لا ينبغي أن ينشئ عملاً دورياً أو حجزاً كبيراً لموارد التشغيل. أما استبعادها من build فيزيل شيفرتها واعتمادياتها غير المطلوبة من الناتج. يجب قياس حجم البناء والبيانات الثابتة والذاكرة وCPU لكل configuration.
+
+تعلن كل وحدة dependencies وconflicts وplatform support وexecution domain وruntime scope وfallback. تكون dependency graph acyclic. وتنفذ تغييرات lifecycle من Control Thread/نقاط آمنة، لا من Audio Callback. بعض الوحدات live-safe، وأخرى تتطلب إعادة إنشاء مصدر أو تحميل منطقة أو إعادة تهيئة المحرك.
 
 التفاصيل في الوثيقة 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection. لم يُعتمد build tool أو manifest النهائي ولم يُنفذ module manager بعد.
 
@@ -447,13 +453,20 @@
 
 ---
 
-### 7.5 Build features and runtime module configuration
+### 7.5 Build, runtime, scope and invocation configuration
 
-يجب الفصل بين Build Manifest الذي يحدد الوحدات المضمنة، وRuntime Configuration الذي يحدد الوحدات المفعلة وسياسات الجودة، وSource Profiles التي تختار نماذج المصادر. هذه ليست ثلاث صيغ متنافسة بل ثلاث طبقات ذات مسؤوليات مختلفة.
+يجب فصل:
+- **Build Manifest:** ما الوحدات التي تدخل النسخة التنفيذية، وفق محتوى اللعبة والمنصة وأدوات الـ Offline.
+- **Runtime Configuration:** أي الوحدات تُهيأ وتُفعّل في جلسة اللعبة أو العالم.
+- **Scope/Content Metadata:** أين تنطبق القدرة، وعلى أي وسط أو مادة أو مصدر أو مستقبِل.
+- **Invocation/Event Contract:** متى تنفذ الوحدة عملية فعلية استجابة لحدث أو استعلام.
+- **Source Profiles:** أي نموذج أو وضع Recorded/Procedural/Hybrid يطلبه المصدر ضمن القدرات المتاحة.
 
-يجب التحقق من توفر كل module/model قبل بدء مستوى أو إنشاء المصدر. إذا طلب المحتوى وحدة غير موجودة أو غير مفعلة، يفشل التحقق برسالة واضحة أو يستخدم fallback معلناً. لا يجوز التحويل الصامت إلى نموذج مختلف.
+إذا طلب المحتوى وحدة غير موجودة أو غير مفعّلة أو غير صالحة للنطاق، يفشل التحقق برسالة واضحة أو يستخدم fallback معلناً. لا يجوز التحويل الصامت إلى نموذج مختلف.
 
-يمكن دعم presets للبناء مثل minimal/standard/extended/research، وpresets للتشغيل مثل performance/balanced/high_fidelity. الأسماء والأداة النهائية غير محسومة. يجب أن تمر أي تغييرات Runtime عبر lifecycle آمن وخارج Audio Callback. راجع الوثيقة 14.
+يمكن دعم build profiles مثل minimal/standard/extended/research وruntime presets مثل performance/balanced/high_fidelity. أما العمليات التي يمكن حسابها مسبقاً فتُنفذ في Offline Tools وتنتج baked assets بإصدارات واعتماديات قابلة للتحقق.
+
+يجب ألا يعني تفعيل الوحدة أنها تُستدعى في كل إطار. يحدد كل نموذج إن كان event-driven أو query-driven أو continuous مع معدل تحديث وميزانية معلنين. تمر الأعمال الثقيلة خارج Audio Callback. راجع الوثيقة 14.
 
 ## 8. Rendering, mixing and DSP
 
@@ -745,4 +758,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.2.0**
+**End of CRE-AUDIO-001 — Version 1.3.0**
