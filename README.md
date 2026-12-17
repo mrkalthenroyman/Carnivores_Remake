@@ -16,6 +16,7 @@
 - [Project Status and Engineering Log](docs/audio-engine/04-status-and-decision-log.md) — المهام والإنجازات والقرارات والملاحظات والأسئلة المفتوحة.
 - [Extended Phenomena and Sonification](docs/audio-engine/05-extended-phenomena-and-sonification.md) — بحث توسعي مؤجل حول صوت الكواكب والموجات البلازمية والبيانات الفلكية والأبعاد الكسرية.
 - [Fractional Material Acoustics](docs/audio-engine/06-fractional-material-acoustics.md) — مقترح محدود لدعم خصائص المواد المسامية والكسرية داخل محاكاة ثلاثية الأبعاد.
+- [Acoustic Preprocessing and Baking](docs/audio-engine/07-acoustic-preprocessing-and-baking.md) — التحضير المسبق للبيانات الصوتية للخريطة والـ probes والتحديث الموضعي أثناء اللعب.
 
 ## Project principles
 
