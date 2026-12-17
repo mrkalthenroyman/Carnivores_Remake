@@ -48,7 +48,8 @@
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 - 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
-- 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.\n- 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines: manifests قائمة على البيانات للعوالم والمناطق والمواد، وتحضير البيانات مرة وإعادة استخدامها، وبنية Core ومحركات فرعية متخصصة.
+- 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.
+- 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines: manifests قائمة على البيانات للعوالم والمناطق والمواد، وتحضير البيانات مرة وإعادة استخدامها، وبنية Core ومحركات فرعية متخصصة.
 
 ---
 
@@ -153,7 +154,9 @@
 | Individual Perception | الانتباه واليقظة والتعوّد والتعلم الصوتي والذاكرة الفردية، بالتكامل مع AI/Gameplay |
 | Cross-Modal Sensing | تحويل معلومات الصوت إلى عرض بصري ومعلومات الضوء إلى تمثيل صوتي/حسي وفق بيانات المستشعرات |
 | World Acoustic Events | أحداث/مثيرات صوتية تنتقل عبر العالم وتؤثر في الكيانات خارج نطاق اللاعب |
-| Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |\n| Content / Capability Resolver | قراءة manifests، حل required/optional capabilities، وبناء region/material indices وhandles |\n| Offline Content Pipeline | جرد المحتوى، تحليل الأصول، baking، والتحقق من توافق البيانات قبل الشحن |
+| Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |
+| Content / Capability Resolver | قراءة manifests، حل required/optional capabilities، وبناء region/material indices وhandles |
+| Offline Content Pipeline | جرد المحتوى، تحليل الأصول، baking، والتحقق من توافق البيانات قبل الشحن |
 | Diagnostics | القياسات والسجلات والتسجيل وإظهار الحالة |
 | Signal / Data Sonification (Optional) | استقبال بيانات من مجالات أخرى وتحويلها إلى صوت مع حفظ المصدر وطريقة التحويل |
 
