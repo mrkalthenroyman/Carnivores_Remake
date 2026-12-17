@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -48,7 +48,8 @@
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
 | Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |
-| Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |\n| Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed acoustic map preparation, and separation of world events, propagation, receiver detection and player output documented; no scheduler implementation |
+| Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |
+| Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed acoustic map preparation, and separation of world events, propagation, receiver detection and player output documented; no scheduler implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -92,7 +93,14 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DATA-004 | Define data-driven event/query dispatch and hot-path constraints | Planned | Capability registry and typed request contracts; no repeated parsing, string lookup or full-world scans per frame |
 | SUB-001 | Define Audio Core responsibilities and sub-engine ownership map | Planned | Shared lifecycle/resources/mixer/output with specialized source, propagation, material, spaces, receiver, DSP and offline modules |
 | SUB-002 | Define sub-engine source tree, dependency DAG and public/internal interfaces | Planned | Clear file ownership, mockable interfaces, standalone tests and no dependency cycles |
-| ARCH-004 | Establish architecture baseline review gate before production implementation | Planned | Review stable contracts, schemas, ownership, dependencies, lifecycle, failure paths, tests and budgets while keeping research models extensible |\n| SUB-003 | Define cooperative sub-engine task scheduling and result protocol | Planned | Typed work items, priorities/deadlines, immutable inputs, task IDs, revision-tagged results, cancellation, back-pressure and deterministic commit points |\n| SUB-004 | Define worker ownership and cross-sub-engine synchronization rules | Planned | No direct writes to another module's private state; Runtime integrates results through shared contracts outside Audio Callback |\n| BAKE-007 | Define static acoustic map cooking/bake package | Planned | Precompute geometry/material/space/probe summaries offline, attach hashes/revisions and validate at load |\n| BAKE-008 | Define runtime prepared-map loading, sparse representation and memory budgets | Planned | Load compact global indices, stream region data, share immutable profiles, and measure peak memory |\n| BAKE-009 | Define local invalidation for dynamic world changes | Planned | Revision/delta updates only affected region/material/portal/source caches and bake dependencies |\n| EVT-001 | Formalize event occurrence, propagation and receiver-specific arrival/detection | Planned | Preserve one world event independently of player presence; evaluate distinct arrivals and detection results per receiver |\n| EVT-002 | Separate world stimulus/perception from player PCM rendering/output | Planned | AI/creature stimuli never depend on player mute, camera or PCM generation; render only the player's received result |
+| ARCH-004 | Establish architecture baseline review gate before production implementation | Planned | Review stable contracts, schemas, ownership, dependencies, lifecycle, failure paths, tests and budgets while keeping research models extensible |
+| SUB-003 | Define cooperative sub-engine task scheduling and result protocol | Planned | Typed work items, priorities/deadlines, immutable inputs, task IDs, revision-tagged results, cancellation, back-pressure and deterministic commit points |
+| SUB-004 | Define worker ownership and cross-sub-engine synchronization rules | Planned | No direct writes to another module's private state; Runtime integrates results through shared contracts outside Audio Callback |
+| BAKE-007 | Define static acoustic map cooking/bake package | Planned | Precompute geometry/material/space/probe summaries offline, attach hashes/revisions and validate at load |
+| BAKE-008 | Define runtime prepared-map loading, sparse representation and memory budgets | Planned | Load compact global indices, stream region data, share immutable profiles, and measure peak memory |
+| BAKE-009 | Define local invalidation for dynamic world changes | Planned | Revision/delta updates only affected region/material/portal/source caches and bake dependencies |
+| EVT-001 | Formalize event occurrence, propagation and receiver-specific arrival/detection | Planned | Preserve one world event independently of player presence; evaluate distinct arrivals and detection results per receiver |
+| EVT-002 | Separate world stimulus/perception from player PCM rendering/output | Planned | AI/creature stimuli never depend on player mute, camera or PCM generation; render only the player's received result |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -516,6 +524,12 @@ This section preserves important ideas that require investigation.
 - How should manifests be versioned and migrated without forcing a full-world recook for every compatible extension?
 - What are measurable quality and latency targets?
 
+- What queue capacities and overflow policies preserve important world events under load?
+- Which results can be merged/coalesced, and which event identities must remain distinct?
+- What receiver spatial-index strategy finds relevant creatures without testing every event against every entity?
+- Which player-hearing presentation threshold belongs to game audio design, separate from device Master/Mute controls?
+- What compact propagation summary is sufficient for dormant regions without retaining PCM waveforms?
+
 Every resolved question should become a numbered decision in this document.
 
 ## 8. New task / change request template
@@ -553,4 +567,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.0.0**
+**End of CRE-AUDIO-005 — Version 1.1.0**
