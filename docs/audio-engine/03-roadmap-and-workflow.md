@@ -40,6 +40,7 @@
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
+| P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والتعلم الصوتي، السونار، والتحويل بين السمع والبصر | Proposed architecture / Research later |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -158,6 +159,18 @@
 - verification with player output muted and with player-only sensor devices active.
 - define bounded sensor profiles and inaudible-signal translation for player equipment.
 
+### P16 — Individual perception and cross-modal sensing (supporting research/prototype)
+- separate species baseline and stable individual hearing traits.
+- define a bounded current attention/vigilance/task-load state.
+- define habituation and novelty response for predictable soundscape patterns.
+- define learned acoustic familiarity, recognition templates and memory decay.
+- keep detection, attended perception, recognition and AI action as separate states.
+- define acoustic-to-visual presentation with directional/localization uncertainty.
+- define optical-to-audio sonification from actual captured sensor features.
+- distinguish passive acoustic localization from active echolocation/sonar.
+- model sonar medium requirements, echo quality, absorption, noise and emitter exposure.
+- define environmental sensory affordances without hardcoded SnowMode/SilentCaveMode branches.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -273,6 +286,9 @@
 | تضخم إعدادات البيانات | schemas، defaults، validation وإصدارات |
 | نتائج صوتية تبدو جيدة لكنها غير صحيحة | reference scenes واختبارات رقمية واستماع |
 | تضارب سمع اللاعب مع إدراك AI | مسار stimulus منفصل عن output volume |
+| خلط الحساسية بالانتباه أو الخبرة | طبقات مستقلة واختبارات منفصلة للإدراك والذاكرة وقرار AI |
+| قدرات حسية سحرية أو غير محدودة | مستشعرات ذات نطاق وضوضاء ذاتية وعدم يقين وقيود بيئية |
+| استخدام sonar في وسط لا ينقل الصوت | اشتراط وسط ناقل وصدى قابل للقياس، مع فشل موثق عند غياب الشروط |
 
 ---
 
