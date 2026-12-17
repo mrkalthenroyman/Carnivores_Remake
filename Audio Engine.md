@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.6.0 — Multiplayer Perception and Cascading World Events  
+**Version:** 1.7.0 — Heterogeneous Propagation Fields and Sensor Queries  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -50,7 +50,7 @@
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
 - 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.
 - 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines: manifests قائمة على البيانات للعوالم والمناطق والمواد، وتحضير البيانات مرة وإعادة استخدامها، وبنية Core ومحركات فرعية متخصصة.
-- 16 — Multiplayer Receiver Perception and Cascading World Events: الأحداث الفيزيائية المتسلسلة، تمييز الصوت عن التأثير الميكانيكي، اختلاف إدراك اللاعبين، سلطة العالم المشتركة، وأجهزة تستخدم الخريطة الصوتية.
+- 16 — Multiplayer Receiver Perception and Cascading World Events: الأحداث الفيزيائية المتسلسلة، تمييز الصوت عن التأثير الميكانيكي، اختلاف إدراك اللاعبين، سلطة العالم المشتركة، وأجهزة تستخدم الخريطة الصوتية.\n- 17 — Heterogeneous Propagation Fields and Acoustic Sensor Queries: اختلاف الأوساط والمواد، سرعة الوصول والتوهين الطيفي، حقول الانتشار المكانية، والاستعلامات المشتركة لأجهزة الصوت والاهتزاز والزلازل.
 
 ---
 
@@ -394,7 +394,7 @@
 
 لا يلزم أن يكون لكل نقطة في العالم سجل منفصل. يمكن استخدام تمثيل sparse/adaptive يعتمد على المناطق والمواد والبوابات والعينات الصوتية بحسب تعقيد الهندسة. ولا يعني precomputation أن الذاكرة بلا تكلفة؛ نستخدم ضغطاً وregion streaming وbounded caches ومشاركة profiles ونقيس peak memory.
 
-التغييرات الديناميكية مثل الحفر والانهيار وتحرك الحواجز وتغير تدفق الماء وحركة المصادر لا يمكن تجميدها في bake ثابت. ترسل World Simulation revisions/deltas، ويعاد تحديث cache أو bake dependency المتأثر محلياً فقط. التفاصيل في الوثيقة 15.
+التغييرات الديناميكية مثل الحفر والانهيار وتحرك الحواجز وتغير تدفق الماء وحركة المصادر لا يمكن تجميدها في bake ثابت. ترسل World Simulation revisions/deltas، ويعاد تحديث cache أو bake dependency المتأثر محلياً فقط. التفاصيل في الوثيقة 15.\n\nيمكن أن تتضمن البيانات المجهزة كذلك ملخصات مكانية لخصائص الانتشار بحسب الوسط والقناة: سرعة وصول فعالة أو wave-mode metadata حيث تبررها الفيزياء، والتوهين/الامتصاص المعتمد على التردد، واستجابة حدود المواد والفتحات. لا يعني ذلك تخزين كل نقطة وكل تردد؛ تستخدم مناطق ومواد وprobes وملخصات sparse مشتركة. أما التغيرات الحية في البيئة فتصل كـ overlays ذات revisions. المرجع التفصيلي: الوثيقة 17.
 
 ## 5.10 Cascading physical disturbances and world-event causality
 
@@ -411,6 +411,18 @@ Audio Engine لا يقرر أن الجبل انهار لمجرد أن صوتاً
 كل نتيجة ثانوية مهمة تصبح World Event جديداً له event ID ووقت وموقع ومصدر/جسم جديد وparent/causal-chain reference. مثال: اضطراب أرضي يكسر شجرة، ثم سقوط الشجرة واصطدامها بالأرض يصنعان موجة صوتية واهتزازاً جديدين يمكن أن يسمعهما لاعب أو مخلوق لم يكن موجوداً عند الحدث الأول.
 
 الكوارث مثل الزلازل والبراكين ليست ملفاً واحداً؛ إنها مجموعات من مصادر واضطرابات متعددة الوسائط والمراحل الزمنية، وقد تنتج انهيارات واصطدامات وتدفقات وأحداثاً ثانوية. يجب أن تظل المحاكاة قابلة للقياس ومحدودة الموارد، وأن تحافظ على هويات الأحداث والنتائج المهمة حتى في المناطق البعيدة أو النائمة. المرجع التفصيلي: الوثيقتان 08 و16.
+
+## 5.11 Heterogeneous propagation fields, frequency and arrival
+
+يجب تقييم انتقال الإشارة عبر البيئة بوصفه مساراً يتغير مكانياً بحسب الوسط والمواد والظروف. سرعة الانتشار، وفقد الطاقة، والترشيح الطيفي، وتفاعل الحدود، وضوضاء البيئة، واستجابة المستقبل عوامل منفصلة.
+
+سرعة الموجة تحدد زمن الوصول؛ أما مستوى الطاقة المتبقي فيتأثر بالتوهين والانتشار الهندسي والحواجز والانعكاسات والتشتت. لذلك لا يعني بطء الوصول أن الإشارة أصبحت أعلى أو أوضح. كما لا نفترض أن سرعة الصوت في الهواء العادي تختلف كثيراً بين جميع الترددات؛ قد يكون الامتصاص الطيفي مختلفاً بوضوح، وتُضاف السرعة المعتمدة على التردد فقط عندما يبررها نموذج وسط مشتت محدد.
+
+في المسارات متعددة الأوساط، يمكن أن تتغير سرعة الوصول والطاقة والطيف عبر الهواء والماء والتربة والصخور والثلج والفراغات والبنى. وقد تختلف القنوات الأرضية والهوائية والبنيوية في نمط الموجة وزمن الوصول وقابلية الكشف. لا تختزل هذه القنوات في PCM أو volume واحد.
+
+يستخدم المحرك حقول انتشار مكانية sparse/adaptive معدة مسبقاً للخصائص الثابتة، ويضيف Runtime تغييرات البيئة والهندسة ذات الصلة كـ overlays محلية. تستفيد منها استعلامات وصول الإشارة، وسمع اللاعبين والمخلوقات، وأجهزة القياس. لا تنشئ الأجهزة محاكاة مستقلة؛ تستخدم المجال المشترك ثم تطبق نطاقها وحساسيتها وضوضاءها ومعايرتها وعدم يقينها.
+
+التفاصيل وعقد البيانات والاستعلامات واختبارات التحقق في الوثيقة 17.
 
 ## 6. Audio sources, listeners and events
 
@@ -632,7 +644,7 @@ Audio Engine لا يقرر أن الجبل انهار لمجرد أن صوتاً
 
 ### 11.2 Acoustic-map-assisted instruments
 
-تستطيع أجهزة اللاعب استخدام Acoustic Bake كمرجع هندسي/مادي يسرّع تفسير الإشارات، لكن الخريطة ليست قياساً حياً ولا تمنح الجهاز معرفة بمصدر مخفي. كل جهاز Receiver/Sensor له نطاق وحساسية وضوضاء ودقة واتجاهية ومعايرة وكمون، وقد يكون سلبياً أو يصدر نبضات ويستقبل أصداءها. تظل نتائجه محدودة بما التقطه فعلاً وبحالة العالم الديناميكية. التفاصيل في الوثيقتين 09 و16.
+تستطيع أجهزة اللاعب استخدام Acoustic Bake وحقول الانتشار المكانية كمرجع للوسط والمواد والطبقات والبوابات، لكنها لا تعتبر قياساً حياً ولا تمنح الجهاز معرفة بمصدر مخفي. يستعلم الجهاز عن القناة التي صمم لقياسها؛ فمقياس الزلازل يقرأ تقديرات الموجات/الحركة الأرضية لا PCM الهوائي الخارج من السماعات. لكل جهاز نطاق وحساسية وضوضاء ودقة واتجاهية ومعايرة وكمون، وقد يكون سلبياً أو يصدر نبضات ويستقبل استجابة. تظل نتائجه محدودة بما التقطه فعلاً وبحالة العالم الديناميكية وعدم اليقين. التفاصيل في الوثائق 09 و16 و17.
 
 ## 12. Concurrency and real-time constraints
 
@@ -756,7 +768,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Uncalibrated PCM never becomes absolute SPL by inference.
 - Wet/field recordings avoid unintended double reverberation or false point-source localization.
 - Optional cue annotations generate correctly timed stimuli without automatic entity creation.
-- Same multiplayer event ID and shared world outcome, with distinct receiver-specific perception at separate clients.
+- Same multiplayer event ID and shared world outcome, with distinct receiver-specific perception at separate clients.\n- Propagation arrival time is validated separately from energy attenuation, spectral filtering and receiver audibility.\n- Heterogeneous air/water/ground/structure paths produce modality-appropriate speed, loss and arrival summaries.\n- A ground-vibration/seismic instrument consumes the shared field and live state without reading player PCM.\n- Dynamic medium/weather/geometry changes invalidate only affected field summaries and stale sensor queries are rejected.
 - Experienced and new player recognize the same regional sound pattern differently without silently changing physical propagation.
 - A player absent from a region does not suppress a physical event or its causal consequences.
 - Ground/structure disturbance can cause a World Physics state transition without any receiver hearing it.
@@ -823,7 +835,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ## 18. Current project truth
 
-تم توسيع مجموعة الوثائق المعمارية حتى وثيقة 16، بما يشمل بنية الوحدات والبيانات المجهزة والأحداث العالمية المستقلة عن اللاعب والإدراك متعدد اللاعبين وسلاسل الأحداث الفيزيائية. هذه كلها مواصفات وخطط مقترحة وليست دليلاً على وجود تنفيذ.
+تم توسيع مجموعة الوثائق المعمارية حتى وثيقة 17، بما يشمل بنية الوحدات والبيانات المجهزة والأحداث العالمية المستقلة عن اللاعب والإدراك متعدد اللاعبين وسلاسل الأحداث الفيزيائية. هذه كلها مواصفات وخطط مقترحة وليست دليلاً على وجود تنفيذ.
 
 لذلك:
 - **Completed:** تأسيس مجموعة وثائق التخطيط الحالية، وتسجيل حدود الملكية والعقود والمخاطر والأسئلة المفتوحة.
@@ -851,4 +863,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.6.0**
+**End of CRE-AUDIO-001 — Version 1.7.0**
