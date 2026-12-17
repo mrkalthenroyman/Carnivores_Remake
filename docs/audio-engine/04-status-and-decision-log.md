@@ -40,6 +40,7 @@
 | Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
 | Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
+| ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -93,6 +94,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | BAKE-004 | Define acoustic bake package and validation metadata | Planned | Map hash, schema/baker/model versions and dependencies |
 | BAKE-005 | Prototype runtime loader, region lookup and probe interpolation | Planned | Validate no interpolation across walls/disconnected spaces |
 | BAKE-006 | Prototype local invalidation after excavation | Deferred | Must update dependent portals/routes, not only the modified cell |
+| ECS-001 | Define audio/world ECS component ownership | Planned | Separate World ECS and Audio subsystem responsibilities |
+| ECS-002 | Define compact acoustic stimulus/event schema | Planned | Not a PCM waveform; include origin, time, levels/bands and propagation metadata |
+| ECS-003 | Prototype event propagation over region/portal graph | Planned | Support remote events and travel-time estimates |
+| ECS-004 | Prototype creature hearing/perception independent of player output | Planned | Hearing profiles and AI reaction stay in AI/gameplay |
+| ECS-005 | Define regional simulation LOD and event wake-up rules | Planned | Detailed, regional, dormant levels without dropping significant events |
+| ECS-006 | Benchmark SoA/AoSoA component storage | Deferred | Measure real component iteration and memory behavior first |
 
 ## 4. Completed work evidence
 
@@ -175,6 +182,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Precompute static geometry-derived acoustic data during map authoring/build where possible; validate and load it at map load; use probes/regions/portals for runtime lookup; update only affected dependencies after dynamic geometry changes. Do not precompute every possible moving source/listener pair.  
 **Reason:** Move expensive static work out of gameplay while avoiding excessive all-pairs bake size and preserving support for moving actors and excavatable terrain. No bake or solve may block Audio Callback.
 
+### DEC-012 — ECS/DOD with player-independent acoustic world events
+
+**Status:** Proposed architecture  
+**Decision:** Integrate with World ECS/DOD through explicit data contracts. Separate visual visibility, player audibility and world simulation relevance. Acoustic events may affect creatures and world state when the player is absent or cannot hear them. Use compact stimulus records and regional propagation; keep AI decisions outside Audio Engine.  
+**Reason:** The world should remain a coherent ecosystem rather than activate only for the player. Use simulation LOD and region summaries to control cost without discarding significant events.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -214,6 +227,12 @@ This section preserves important ideas that require investigation.
 **Observation:** Static geometry-derived reflections/reverb and spatial acoustic information may be expensive to calculate repeatedly during gameplay. Probe-based baking provides a practical precedent, while dynamic sources and excavatable geometry still require runtime updates.  
 **Action:** Design a bake pipeline that creates static acoustic regions/spaces/portals/probes and validated response data, followed by runtime lookup and local invalidation.  
 **Status:** Proposed architecture; see document 07. No implementation or performance gain is claimed yet.
+
+### OBS-007 — Player-independent acoustic ecology
+
+**Observation:** Events outside the player's view or hearing range may still be detected by creatures and alter world state. Rendering culling must not be confused with simulation culling.  
+**Action:** Specify world acoustic stimuli, regional propagation, hearing profiles and simulation LOD under ECS/DOD.  
+**Status:** Proposed architecture; see document 08.
 
 ## 7. Open questions
 
