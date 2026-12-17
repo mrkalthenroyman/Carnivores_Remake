@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -43,6 +43,7 @@
 | P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والتعلم الصوتي، السونار، والتحويل بين السمع والبصر | Proposed architecture / Research later |
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
+| P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -202,6 +203,17 @@
 - prototype a localized recorded-only environmental source, a large distributed procedural source, and a hybrid source with continuous bed plus event recordings.
 - verify no duplicate energy/events, no false point-source localization, and no semantic reaction without detection/recognition.
 
+### P19 — Natural source modeling and procedural synthesis (research/prototype)
+- implement the versioned unified AcousticSourceProfile schema and validator before generator proliferation.
+- keep profile data (cold/reusable) separate from per-instance dynamic state (hot/runtime).
+- begin with one reduced-order transient source model for impulsive events; test against reference recordings.
+- prototype anatomy-informed source/filter creature-call synthesis, with explicit uncertainty for extinct/fictional species.
+- prototype a reduced-order liquid sound model using flow-state, bubble oscillation, turbulence and impact cues.
+- distinguish airborne water sound, underwater sound and riverbed/structure vibration.
+- prototype a volcanic source family with separate gas/jet, bubble, rockfall/fracture and vibration event paths; do not assume a constant lava roar.
+- compare procedural-only, recorded-only and hybrid modes for quality, CPU, memory and determinism.
+- calibrate/tune using measured or licensed reference recordings; record limitations and do not claim research-grade fidelity without validation.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -323,4 +335,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.2.0**
+**End of CRE-AUDIO-004 — Version 0.3.0**
