@@ -1,7 +1,7 @@
 # Data-Driven World Capabilities and Modular Audio Sub-Engines
 
 **Document ID:** CRE-AUDIO-016  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -368,6 +368,159 @@ tests/
 
 ---
 
+### 8.5 Cooperative sub-engine scheduling — decentralized work, shared coordination
+
+عبارة "شبكة لا مركزية" هنا تعني **شبكة تعاون منطقية داخل عملية المحرك**، وليست شبكة حواسيب أو sockets أو نظام peer-to-peer موزعاً عبر أجهزة متعددة.
+
+- كل sub-engine يملك المجال الذي يختص به، وبياناته الداخلية وخوارزمياته.
+- لا يوجد sub-engine واحد يجب أن ينفذ جميع الحسابات بالتتابع بنفسه.
+- يوزع Audio Runtime/Task Scheduler المهام بحسب نوعها واعتمادياتها وأولويتها وموعد حاجتها.
+- يمكن تنفيذ المهام المستقلة بالتوازي على workers مختلفة عندما تسمح الاعتماديات والميزانية.
+- لا تكتب الوحدات مباشرة في الحالة الداخلية لوحدات أخرى؛ تنشر طلبات/نتائج/أحداثاً typed عبر العقود المشتركة.
+- ينسق Runtime الرئيسي ترتيب الاعتماديات، ودمج النتائج، والتحقق من revisions، وتوجيه المخرجات إلى المستهلك المناسب.
+
+إذن التنفيذ الفرعي مستقل في ملكيته وعمله، لكنه ليس منفصلاً عن بقية النظام ولا يقرر منفرداً تغيير حالة العالم. لدينا تنسيق مركزي خفيف وعقود مشتركة، مع توزيع حسابي للمهام.
+
+#### 8.5.1 Task classes and scheduling
+
+كل مهمة تعلن:
+- module/capability ID.
+- input handles/snapshot revisions.
+- request/event ID.
+- dependencies and required predecessor results.
+- priority/deadline class.
+- work mode: event-driven, query-driven, bounded continuous, or offline bake.
+- memory/CPU budget or maximum work estimate.
+- cancellation/obsolescence policy.
+- output/result contract.
+
+يمكن فصل الأولويات إلى:
+1. **Audio deadline-critical:** عمل قصير ومحدود مرتبط بإخراج عينات الصوت؛ لا ينتظر worker بطيئاً ولا ينفذ parsing أو تخصيصاً غير محدوداً.
+2. **World simulation/perception:** حسابات أحداث العالم ووصول المثيرات إلى المستقبلات وفق tick/deadline المحاكاة.
+3. **Interactive control/query:** استعلامات تحتاج نتيجة ضمن إطار زمني معروف.
+4. **Background/streaming/baking:** تحميل وتحضير أو حسابات لا تتطلب نتيجة فورية.
+
+لا يجوز أن يحتكر background bake العمال على حساب أعمال real-time أو gameplay. يحدد scheduler حدوداً للتوازي والذاكرة والطوابير، وسياسة back-pressure، وإسقاط/دمج الأعمال القديمة فقط عندما يكون ذلك آمناً.
+
+#### 8.5.2 Input snapshots and result messages
+
+تستلم المهمة inputs immutable أو handles ذات عمر مضمون؛ وتعيد نتيجة لا تعدل المصدر مباشرة. تحتوي نتيجة الوحدة عند الحاجة على:
+- task/request ID وevent sequence.
+- module ID/version.
+- world/region/material/source revision الذي حُسبت منه.
+- simulation timestamp أو valid-time range.
+- output handle أو compact result payload.
+- status: success, partial, stale, cancelled, failed.
+- quality/confidence/LOD metadata.
+- diagnostics أو fallback reason.
+
+يتحقق Runtime من صلاحية النتيجة قبل اعتمادها. إذا تغيرت هندسة المنطقة أو المادة بعد بدء المهمة، لا تُطبّق نتيجة محسوبة على revision قديم؛ تُهمل أو تستخدم فقط إذا أثبت contract أنها ما زالت صالحة.
+
+لا تنقل كتل PCM أو نسخاً كبيرة من بيانات العالم بين الوحدات بلا داعٍ؛ استخدم handles وshared immutable data وresult buffers محدودة الملكية والعمر. ولا تسمح بمؤشرات raw غير مضمونة العمر بين workers.
+
+#### 8.5.3 Determinism and dependency graph
+
+- dependency graph للمهام والوحدات acyclic.
+- ترتيب اعتماد النتائج معلن، ولا يعتمد على أي worker ينتهي أولاً بصورة عشوائية إذا كان الترتيب يؤثر على النتيجة.
+- تستخدم الأحداث timestamps/sequence IDs وساعة محاكاة موحدة.
+- تستخدم seeds ثابتة للاختبارات وإعادة التشغيل عند الحاجة.
+- يمكن تنفيذ المهام المستقلة بالتوازي ثم جمع نتائجها في commit points محددة.
+- يجب أن تنتج جدولة مختلفة للمهام نتيجة مكافئة ضمن سماحية الاختبار، أو نتيجة حتمية عندما يطلب النظام deterministic mode.
+- تدار الإلغاء والنتائج القديمة وازدواج الطلبات بأسلوب idempotent.
+
+---
+
+### 8.6 Map acoustic preparation and precomputed spatial data
+
+يجب التمييز بين **بناء محتوى الخريطة** و**تحميلها في جلسة اللعب**:
+
+**A. Content cooking / offline map build**
+- يقرأ Offline Baker هندسة الخريطة والمواد والفراغات والبوابات وخصائص الوسط.
+- يحلل الهندسة الثابتة ويحسب النتائج المناسبة مسبقاً: connected acoustic spaces، portal summaries، material response references، probes/adaptive samples، path/transfer summaries أو غيرها مما تثبته النماذج.
+- يصدر حزمة acoustic bake مرتبطة بـ world/map ID وgeometry hash/revision وmaterial database version وbaker/model/schema versions.
+- يتحقق من صلاحية العينات والفهارس وعدم عبورها جدراناً أو فضاءات غير متصلة.
+
+**B. Runtime map loading**
+- يتحقق loader من hashes والإصدارات والتبعيات.
+- يحمّل global manifests والفهارس الصغيرة.
+- يحل region/material/source references إلى handles/indices.
+- يجهز فقط بيانات المنطقة التي تدخل streaming scope.
+- لا يعيد حل كل خصائص الخريطة من الصفر إذا كانت bake صالحة؛ يستهلك البيانات المحسوبة سابقاً.
+- إن كانت الخريطة مولدة أو معدلة وقت التشغيل ولا توجد bake صالحة، ينفذ preparation موضعياً أو تدريجياً خارج Audio Callback.
+
+**C. Runtime queries**
+- تستخدم الاستعلامات الفهارس والـ region handles والـ probe/portal/material data المجهزة.
+- لا تبحث عن اسم خريطة أو تعيد تحليل الملفات أو تمسح كل نقاط العالم في كل frame.
+- يمكن استدعاء خوارزمية أدق عند الحاجة، لكن فقط في النطاق المطلوب ووفق budget، مع fallback أو نتيجة تقريبية عند تعذر الانتظار.
+
+#### 8.6.1 Do not assume one dense data record for every world point
+
+لا نفترض أن كل نقطة ثلاثية الأبعاد يجب أن تملك كائناً أو سجل بيانات كاملاً؛ ذلك قد يهدر الذاكرة. نختار representation وفق بنية العالم:
+- data لكل region/acoustic space عندما تكون الخصائص متجانسة نسبياً.
+- material IDs وboundary metadata على الأسطح.
+- sparse/adaptive acoustic probes حيث تتغير الهندسة أو الاستجابة.
+- portal/connection graph للممرات والفتحات.
+- multi-resolution summaries للمناطق البعيدة.
+- local cache للبيانات الديناميكية أو الاستعلامات المتكررة.
+
+قد نستخدم grid أو voxels أو probes أو خليطاً منها، لكن لا نعتمد layout نهائياً قبل benchmark لمحتوى حقيقي. الهدف هو تمثيل الأماكن التي تتغير فيها الاستجابة بدقة مناسبة، لا حشو كل الفراغات ببيانات متكررة.
+
+#### 8.6.2 Memory is bounded, not zero
+
+القراءة المسبقة تقلل الحسابات المتكررة، لكنها لا تجعل استهلاك الذاكرة صفراً. يجب أن نقيس:
+- حجم ملف الـ bake على القرص.
+- الذاكرة الثابتة للـ manifests والـ indices.
+- حجم region chunks المحمّلة.
+- peak memory أثناء الانتقال/streaming.
+- حجم caches والـ working sets.
+- تكلفة ضغط/فك ضغط البيانات.
+
+تستخدم الاستراتيجية المناسبة مزيجاً من compact packed data، ومشاركة profiles، وregion streaming، وbounded caches، وتحرير بيانات المناطق الخارجة من النطاق. يمكن أن تبقى ملخصات خفيفة للمناطق النائمة، بينما تفرغ التفاصيل الكبيرة.
+
+#### 8.6.3 Static bake versus dynamic world changes
+
+ما يمكن حسابه مسبقاً:
+- هندسة الخريطة الثابتة.
+- المواد وخصائص الأسطح الثابتة.
+- الفراغات والبوابات الثابتة.
+- جداول استجابة المواد/الانتقال التي لا تعتمد على حالة متغيرة.
+
+ما لا يجوز اعتباره ثابتاً إذا كان العالم يغيره:
+- حفر الأنفاق وانهيار الجدران.
+- تحرك الأبواب أو الحواجز.
+- تدفق الماء والرياح والحمم وحالتها الزمنية.
+- حركة الأسلحة والمقذوفات والمخلوقات.
+- الأحداث الصوتية الجديدة وحالة المصدر.
+
+عند تغير عنصر، يرسل World Engine delta/revision، ويُحدّث النظام cache/bake dependencies المتأثرة محلياً فقط. لا نعيد حساب كل الخريطة لمجرد تغير خلية أو سطح واحد.
+
+---
+
+### 8.7 World event, propagation, receiver detection and player output are separate
+
+هذه أربع مراحل/نتائج مختلفة يجب ألا ندمجها في متغير واحد مثل `is_audible`:
+
+1. **World Event Occurrence:** حدث فعلي وقع في العالم، مثل طلقة أو انهيار أو نداء. يحدث بغض النظر عن وجود اللاعب أو قرب الكاميرا.
+2. **Acoustic/Vibration Propagation:** الإشارة أو المثير ينتقل عبر الوسط والمواد والفراغات بمرور الزمن، وقد يصل إلى عدة مناطق. هذا لا يتطلب إنشاء PCM للاعب.
+3. **Receiver-specific Arrival and Detection:** عند وصول الإشارة إلى player/creature/sensor، تحسب خصائصها عند ذلك المستقبل ثم تقارن بسمع/حساسية/ضوضاء/اتجاه/مدة كل مستقبل. الوصول الفيزيائي لا يساوي بالضرورة الكشف أو التعرف.
+4. **Player Rendering and Output:** إذا كان الحدث ضمن الإشارة الواصلة إلى اللاعب، ينتج مسار العرض الصوتي PCM المناسب بمستواه وطيفه واتجاهه. ثم تؤثر إعدادات إخراج اللاعب وMaster/Mute في ما يخرج إلى الجهاز، لا في وقوع الحدث أو إدراك المخلوقات.
+
+قد يقع حدث بعيد، ويتلقى مخلوق قريب من مصدره stimulus قوياً، بينما يصل إلى اللاعب جزء ضعيف جداً من طاقته على هيئة صوت بعيد خافت. وقد لا يسمعه اللاعب إطلاقاً بينما تستجيب له مخلوقات أخرى. وقد يسمعه اللاعب ولا يكتشفه مخلوق بسبب الحجب أو الحساسية أو الانتباه.
+
+لا تنشئ waveform مفصلة لكل حدث في كل أنحاء العالم. يكفي world-event/stimulus record وpropagation representation مناسبة للمحاكاة والإدراك. لا تُولّد PCM أو طبقات DSP التفصيلية إلا للمستمع/المخرج الذي يحتاجها.
+
+#### 8.7.1 Player presence is not an event gate
+
+- عدم وجود اللاعب في region لا يوقف المصادر أو الأحداث أو انتقال الإشارات.
+- culling الرسومي والكاميرا لا يلغيان الحدث.
+- player mute أو output device state لا يؤثر في العالم أو AI.
+- مصادر ومخلوقات يمكن أن تتفاعل فيما بينها في مناطق بعيدة.
+- يمكن للمحاكاة الإقليمية أن تلخص propagation/ambient stimulus وتحافظ على الأحداث المهمة دون تشغيل rendering تفصيلي لكل منطقة.
+
+تفاصيل World ECS/event representation وAI perception وsimulation LOD موجودة في الوثيقة 08.
+
+---
+
 ## 9. Architecture baseline before implementation
 
 نقترح عدم بدء تنفيذ المحرك الإنتاجي قبل اجتياز بوابة مراجعة معمارية. لا تعني البوابة تجميد كل فكرة مستقبلية؛ بل تثبيت العقود والقرارات التي سيعتمد عليها باقي الكود.
@@ -433,6 +586,12 @@ tests/
 16. اختبارات build matrix تغطي minimal/standard/extended/research target configurations.
 17. content schema migration تختبر profile قديم وجديد وحالات المراجع المفقودة.
 18. تظل النتيجة الصوتية/AI مستقلة عن player mute وrender visibility كما تتطلب معمارية العالم.
+19. يمكن تشغيل sub-engine tasks بالتوازي عندما تكون مستقلة، وتُراجع النتائج عبر IDs/revisions قبل اعتمادها.
+20. لا تستطيع نتيجة worker متأخرة من geometry revision قديم تغيير الحالة الحالية للعالم.
+21. لا تفقد الأحداث التي تقع في منطقة لا يوجد فيها اللاعب أو لا تنتج PCM للمشغل.
+22. يمكن للاعب استقبال صوت بعيد ضعيف بينما تتلقى مخلوقات أخرى Stimuli أقوى بحسب موقعها وسمعها.
+23. يقارن static map bake with runtime-loaded prepared data against direct reference queries for correctness.
+24. يثبت profiler أن العمل لا يمسح كل نقطة في العالم أو ينفذ solver متقدماً بلا طلب.
 
 ---
 
@@ -453,4 +612,4 @@ tests/
 
 ---
 
-**End of CRE-AUDIO-016 — Version 0.2.0**
+**End of CRE-AUDIO-016 — Version 0.3.0**
