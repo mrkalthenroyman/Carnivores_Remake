@@ -1,7 +1,7 @@
 # Environmental Audio Assets, Recorded Soundscapes, and Acoustic Metadata
 
 **Document ID:** CRE-AUDIO-012  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture for review  
 **Last updated:** 2026-12-17
 
