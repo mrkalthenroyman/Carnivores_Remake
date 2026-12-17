@@ -269,7 +269,13 @@
 
 ---
 
-## 12. References
+## 12. Relationship to declarative source profiles
+
+هذه الوثيقة تصف تحليل الأصل الرقمي، والبيانات التي يمكن استخراجها من عيناته. أما القيم التي يحددها المصمم عن المصدر الفيزيائي/الافتراضي، مثل مستوى الانبعاث المقصود والاتجاهية وقنوات الاهتزاز والوسوم الدلالية وطريقة البناء Recorded/Procedural/Hybrid، فتُحفظ منطقياً في Acoustic Source Emission Profile كما في الوثيقة 12.
+
+قد تجتمع نتائج التحليل وملف المصدر ووسوم الحدث في حزمة محتوى واحدة، لكن يجب أن تبقى ملكيتها ومعانيها منفصلة. محلل الملف لا يستنتج من تلقاء نفسه أن الصوت مخيف أو تحذيري، ولا يستنتج dB SPL من PCM غير معاير. كما أن ملف المصدر لا يلغي حساب الانتشار أو استجابة كل مستمع.
+
+## 13. References
 
 - [EBU R 128 — Loudness normalisation and permitted maximum level of audio signals](https://tech.ebu.ch/publications/r128/) — مرجع لقياسات جهارة البرامج الرقمية وLoudness Range وTrue Peak؛ لا يعرّف مستوى ضغط المصدر الفيزيائي.
 - [McGill University — WAVE File Specifications](https://www-mmsp.ece.mcgill.ca/MMSP/Documents/AudioFormats/WAVE/WAVE.html) — مرجع بنيوي لصيغة WAVE، حقول التنسيق والقنوات ومعدل العينات والبيانات.
@@ -277,4 +283,4 @@
 
 ---
 
-**End of CRE-AUDIO-012 — Version 0.1.0**
+**End of CRE-AUDIO-012 — Version 0.2.0**
