@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v1.6.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v2.1.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -42,7 +42,7 @@
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
 | ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
-| Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation, learning, active/passive acoustic localization and sensory remapping specified; no implementation |
+| Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation/sensitization, episodic acoustic memory, learned associations, social cues, active/passive acoustic localization and sensory remapping specified; no implementation |
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
