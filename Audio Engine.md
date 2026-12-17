@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.0.0 — Declarative Source Profiles and Hybrid Emitters  
+**Version:** 1.1.0 — Unified Source Profile Schema and Natural Generation Models  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -47,6 +47,7 @@
 - 10 — Individual Perception and Cross-Modal Sensing: الاختلافات الفردية، والانتباه والتعوّد والتعلم الصوتي، وتحويل المعلومات بين الحواس، والسونار، والإدراك المكاني.
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 - 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
+- 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
 
 ---
 
@@ -351,7 +352,7 @@
 - نمط الإنشاء: Recorded أو Procedural أو Hybrid.
 - خصائص مصدر مستقلة عن إعدادات المستمع.
 
-لا يتطلب المصدر الصوتي الافتراضي كياناً فيزيائياً أو Creature Entity. يجب ألا يمثل التسجيل البيئي المركب كنقطة واحدة ما لم يكن هذا هو التمثيل المكاني المقصود. ملف المصدر يقلل التخمين والحسابات المتكررة، لكنه لا يتجاوز حساب الانتشار أو إدراك المستمع. التفاصيل في الوثيقتين 11 و12.
+لا يتطلب المصدر الصوتي الافتراضي كياناً فيزيائياً أو Creature Entity. يجب ألا يمثل التسجيل البيئي المركب كنقطة واحدة ما لم يكن هذا هو التمثيل المكاني المقصود. ملف المصدر يقلل التخمين والحسابات المتكررة، لكنه لا يتجاوز حساب الانتشار أو إدراك المستمع. يبقى النموذج الإجرائي/المحاكى هو المسار الافتراضي للمصادر العالمية التي تتفاعل مع الحالة الفيزيائية، أما التسجيل فهو اختيار محتوى اختياري صريح. عقد الحقول والتحقق وأمثلة التوليد في الوثيقتين 12 و13.
 
 ### 6.2 Listener
 
@@ -398,7 +399,9 @@
 - Device and output settings.
 - Mixer buses and routing.
 - Audio asset metadata.
-- Source profiles.
+- Source profiles and unified AcousticSourceProfile schema.
+- Procedural source generator model definitions and dynamic input bindings.
+- Optional recorded/hybrid source layers.
 - Acoustic material definitions.
 - Environment and medium definitions.
 - Propagation quality profiles.
@@ -623,6 +626,9 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Recorded, procedural and hybrid source modes produce consistent receiver/propagation contracts.
 - A large volcanic flow can use distributed procedural ambience with recorded detail events; a small localized feature can use recorded assets alone.
 - Authoring range hints do not become unjustified hard acoustic cutoffs.
+- A procedural river/flow sound changes with flow and bubble/impact state rather than using one universal water loop.
+- Creature calls use anatomy-informed source/filter or other suitable vocal models, not random pitch changes alone.
+- Volcanic/lava sound is decomposed into gas/jet, bubble, impact, fracture and vibration mechanisms only when those states are modeled.
 - Ambient recorded soundscape with no creature entities, using a distributed region field.
 - File analysis retains per-window transients and spectral changes.
 - Uncalibrated PCM never becomes absolute SPL by inference.
@@ -677,6 +683,7 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 - Supporting individual/cross-modal model: attention, vigilance, habituation, acoustic learning, sensory remapping, passive localization and active sonar (document 10).
 - Supporting environmental asset model: recorded/virtual soundscape sources, offline analysis, calibration/provenance, regional fields and optional AI cue tracks (document 11).
 - Supporting declarative source and hybrid-emission model: emission profiles, semantic cues, vibration modalities and recorded/procedural/hybrid construction (document 12).
+- Supporting unified profile schema and natural source synthesis models for transient, vocal, liquid-flow and volcanic sources (document 13).
 - Supporting bake pipeline: offline map analysis, probe generation, package validation, runtime lookup and local invalidation (details in document 07).
 
 المراحل قابلة للتعديل بناءً على نتائج البحث والنماذج الأولية، لكن أي تغيير في الترتيب يجب أن يسجل مع السبب.
@@ -712,4 +719,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.0.0**
+**End of CRE-AUDIO-001 — Version 1.1.0**
