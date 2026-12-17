@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -45,6 +45,7 @@
 | Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation, learning, active/passive acoustic localization and sensory remapping specified; no implementation |
 | Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
+| Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -70,7 +71,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v0.9.0 on this documentation branch |
+| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v1.1.0 on this documentation branch |
 | DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
 | DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
 | DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
@@ -128,6 +129,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | SRC-004 | Define semantic cue vocabulary and provenance | Planned | Tags aid recognition but do not dictate AI actions |
 | VIB-001 | Define supported vibration emission modalities | Planned | Ground/structure/contact channels distinct from airborne audio |
 | HYB-001 | Prototype Recorded/Procedural/Hybrid source construction | Deferred | Compare localized recorded feature, large distributed procedural source, and layered hybrid source |
+| PROF-001 | Implement unified AcousticSourceProfile schema and validator | Planned | Versioned fields, typed units, conditional Recorded/Procedural/Hybrid sections and profile/instance separation |
+| PROF-002 | Define dynamic input binding contract | Planned | World state values use typed model-specific inputs; no generic per-frame file parsing |
+| SYN-001 | Prototype reduced-order impulsive/transient source model | Planned | Calibrate temporal/spectral signature and distinct event components against references |
+| SYN-002 | Prototype anatomy-informed creature vocal model | Planned | Source/filter, resonances, nonlinear/aperiodic features and individual variation |
+| SYN-003 | Prototype procedural water/river sound model | Planned | Flow, turbulence, bubbles, impacts and separately modeled ground/underwater paths |
+| SYN-004 | Prototype volcanic source family | Deferred | Gas/jet, bubble, impact/fracture and infrasound/vibration channels kept distinct |
 
 ## 4. Completed work evidence
 
@@ -146,6 +153,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
 - Added environmental asset and recorded soundscape specification: virtual/distributed region sources, offline metadata and waveform analysis, calibration/provenance, masking contribution, looping, and optional time-aligned AI cue annotations.
 - Added declarative source profile specification: pre-authored emission data, separate vibration channels, semantic cue labels, authoring range semantics, and Recorded/Procedural/Hybrid construction with a volcanic-flow example.
+- Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -232,7 +240,11 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Model stable biological hearing capability, temporary attentional/vigilance state, habituation/novelty response, learned acoustic familiarity, and AI interpretation/action as distinct layers. Individuals of the same species and age may differ in baseline traits and in their current state. Familiarity improves recognition of known sound patterns; it does not automatically increase physical hearing range or sensitivity. A detected event may be ignored or interpreted without triggering a reaction.  
 **Reason:** Natural behavioral diversity requires more than a single hearing statistic. Separating these factors makes behavior explainable, testable and tunable.
 
-### DEC-017 — Pre-authored acoustic source profiles and hybrid emitters
+### DEC-018 — Unified versioned source profile and model-specific procedural generation
+
+**Status:** Proposed architecture  
+**Decision:** Use one versioned, validated AcousticSourceProfile contract for Recorded, Procedural and Hybrid sources. Keep analyzer-derived asset metadata, authored source-emission data and semantic cues logically distinct. Keep reusable profile data separate from hot per-instance state. Allow source-specific generator extensions through registered model IDs and typed dynamic inputs from World Simulation. Model source physics with appropriate reduced-order families rather than one universal synthesizer. The procedural/physical model is the default for dynamic world phenomena; recorded assets remain an explicit optional content path, while hybrid is selected where it provides measurable value. Do not solve full fluid/biomechanical/combustion physics at audio sample rate.  
+**Reason:** A common contract makes authoring and runtime consistent while preserving the different physical mechanisms of impulsive, vocal, liquid and volcanic sounds and avoiding a recording-centric world.
 
 **Status:** Proposed architecture  
 **Decision:** Allow designers/tools to provide a declarative AcousticSourceProfile describing source emission spectrum and level, temporal behavior, spatial distribution/directivity, optional vibration modalities, calibration/provenance, authoring range hints, construction mode and semantic cue tags. Keep asset-analysis results, source-emission metadata and semantic annotations logically separate. Semantic tags aid AI recognition but never force a reaction; detection, recognition, interpretation and behavior remain separate. Keep ground-/structure-/contact-borne vibration distinct from airborne sound. Support Recorded, Procedural and Hybrid source construction with shared propagation and receiver contracts. A range hint may guide authoring or LOD but does not replace computed propagation or create an unjustified hard cutoff.  
@@ -306,7 +318,11 @@ This section preserves important ideas that require investigation.
 **Action:** Separate stable hearing traits from current attention, habituation, learned recognition and AI response policy; test each layer independently.  
 **Status:** Proposed architecture; see document 10.
 
-### OBS-012 — Source metadata can describe meaning and emission before runtime
+### OBS-013 — Natural source sounds require different mechanism-specific models
+
+**Observation:** Realistic-sounding world audio cannot be generated by one universal algorithm. Impulsive sources, biological calls, flowing water and volcanic processes arise from different source mechanisms and may excite different physical media. Research literature provides reduced-order approaches such as source-filter vocal models, bubble oscillator fluid synthesis, transient source signatures and volcanic infrasound characterization.  
+**Action:** Define a shared source-profile contract, then prototype and validate distinct generator families against reference recordings/measurements. Start with bounded models and measure perceptual/physical errors before increasing complexity.  
+**Status:** Proposed research/prototype; see document 13. No generators have been implemented or calibrated yet.
 
 **Observation:** A source can have known emission properties and authored semantic significance before it is played. Large phenomena may be better represented by distributed procedural fields, small localized features by recordings, and complex changing environments by a hybrid of procedural beds and recorded details. One event may also couple to airborne and ground/structure vibration channels.  
 **Action:** Define source-emission profiles separately from measured asset profiles, semantic tags with provenance, receiver-specific interpretation, authoring range hints, and a common Recorded/Procedural/Hybrid source contract.  
@@ -352,6 +368,9 @@ This section preserves important ideas that require investigation.
 - Which vibration modalities can the initial World Engine expose reliably?
 - How should hybrid procedural/recorded layers avoid correlated duplicate energy and event duplication?
 - How should source range hints interact with acoustic LOD without suppressing physically plausible propagation?
+- Which source generator should be prototyped first, and what reference assets/measurements are available?
+- Which source mechanisms can World Simulation expose as stable typed inputs (flow, impacts, creature vocal effort, volcanic activity)?
+- What acceptable error/perceptual targets distinguish a game-quality reduced-order model from a research-grade coupled simulation?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
@@ -391,4 +410,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.3.0**
+**End of CRE-AUDIO-005 — Version 0.4.0**
