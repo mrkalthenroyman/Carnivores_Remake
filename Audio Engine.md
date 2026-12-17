@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.1.0 — Unified Source Profile Schema and Natural Generation Models  
+**Version:** 1.2.0 — Modular Capabilities and Build/Runtime Feature Selection  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -48,6 +48,7 @@
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 - 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
+- 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.
 
 ---
 
@@ -173,6 +174,23 @@
 - تمر أوامر التحكم والبيانات بين الخيوط عبر آليات محددة وآمنة.
 
 ---
+
+### 3.4 Modular capability and feature selection
+
+يُطوّر المحرك من قاعدة مصدرية واحدة مقسمة إلى وحدات، لا من عدة محركات أو source forks، ولا من ملف C واحد ضخم. لكل وحدة عقد وحدود واعتماديات معلنة.
+
+توجد ثلاثة مستويات مستقلة للاختيار:
+1. **Build-time inclusion:** يحدد الوحدات التي تُترجم وتدخل في النسخة التنفيذية.
+2. **Runtime activation:** يحدد أي الوحدات الموجودة في build تُهيّأ وتعمل فعلياً.
+3. **Per-source/per-region selection:** يحدد أي نموذج أو جودة أو نمط Recorded/Procedural/Hybrid يطلبه المحتوى ضمن القدرات المتاحة.
+
+لا يعني تعطيل وحدة built وقت التشغيل أن كودها أُزيل من الملف التنفيذي؛ لكنه يجب ألا ينفذ عملاً دورياً أو يحجز موارد تشغيلية كبيرة دون طلب. أما استبعادها من build فيزيل شيفرتها واعتمادياتها غير المطلوبة من الناتج. يجب قياس حجم البناء والذاكرة وCPU لكل configuration.
+
+يجب إعلان dependencies وconflicts وplatform support وruntime scope وfallback لكل وحدة. تكون dependency graph acyclic، ويُرفض أي تكوين يفتقد اعتماداً إلزامياً. تبقى الترجمة والربط ضمن build system مركزي، ولا ننثر feature macros داخل الخوارزميات.
+
+التفعيل/التعطيل أثناء التشغيل يتم عبر Control Thread ونقاط lifecycle آمنة، لا من Audio Callback. بعض الوحدات live-safe، وأخرى تتطلب إعادة إنشاء مصدر أو تحميل منطقة أو إعادة تهيئة المحرك. تُحدد السياسة لكل وحدة.
+
+التفاصيل في الوثيقة 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection. لم يُعتمد build tool أو manifest النهائي ولم يُنفذ module manager بعد.
 
 ## 4. Natural acoustic simulation
 
@@ -428,6 +446,14 @@
 إضافة قيمة أو مادة أو بيئة جديدة لا تتطلب إعادة بناء المحرك إذا كانت مدعومة مسبقاً. أما إضافة خوارزمية أو نوع DSP جديد فتتطلب تنفيذ الكود مرة واحدة ثم يمكن وصف إعداداته بالبيانات.
 
 ---
+
+### 7.5 Build features and runtime module configuration
+
+يجب الفصل بين Build Manifest الذي يحدد الوحدات المضمنة، وRuntime Configuration الذي يحدد الوحدات المفعلة وسياسات الجودة، وSource Profiles التي تختار نماذج المصادر. هذه ليست ثلاث صيغ متنافسة بل ثلاث طبقات ذات مسؤوليات مختلفة.
+
+يجب التحقق من توفر كل module/model قبل بدء مستوى أو إنشاء المصدر. إذا طلب المحتوى وحدة غير موجودة أو غير مفعلة، يفشل التحقق برسالة واضحة أو يستخدم fallback معلناً. لا يجوز التحويل الصامت إلى نموذج مختلف.
+
+يمكن دعم presets للبناء مثل minimal/standard/extended/research، وpresets للتشغيل مثل performance/balanced/high_fidelity. الأسماء والأداة النهائية غير محسومة. يجب أن تمر أي تغييرات Runtime عبر lifecycle آمن وخارج Audio Callback. راجع الوثيقة 14.
 
 ## 8. Rendering, mixing and DSP
 
@@ -719,4 +745,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.1.0**
+**End of CRE-AUDIO-001 — Version 1.2.0**
