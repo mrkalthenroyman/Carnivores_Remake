@@ -44,7 +44,8 @@
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
-| P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |\n| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |
+| P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |
+| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -256,7 +257,8 @@
 - validate dependencies, conflicts, unavailable source generators and declared fallback behavior.
 - test that terrestrial-only content excludes ocean/space-specific modules, while mixed content includes only the capabilities actually required by its worlds.
 - test that region/material applicability prevents unrelated modules from doing work and that actual invocation occurs only when a relevant event/query arrives.
-- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.\n- derive an explicit source-level module/folder map from the approved sub-engine boundary document.
+- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.
+- derive an explicit source-level module/folder map from the approved sub-engine boundary document.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
