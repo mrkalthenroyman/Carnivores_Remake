@@ -1,0 +1,229 @@
+# Audio Engine Roadmap and Workflow
+
+**Document ID:** CRE-AUDIO-004  
+**Version:** 0.1.0  
+**Status:** Active planning document  
+**Last updated:** 2026-12-17
+
+---
+
+## 1. Development philosophy
+
+نطوّر المحرك على شكل مراحل صغيرة يمكن بناؤها واختبارها ومراجعتها بصورة مستقلة. لا نبدأ نظاماً فرعياً قبل وضوح متطلباته وواجهته واختبار قبوله، إلا إذا كان نموذجاً استكشافياً قصير العمر موثقاً.
+
+يجب أن تكون الوثائق جزءاً من العمل وليست عملاً جانبياً:
+- كل نظام له هدف وحدود ومسؤوليات.
+- كل واجهة لها مالك ومستهلكون واضحون.
+- كل ميزة لها معيار قبول.
+- كل قرار معماري مهم له سجل.
+- كل اختبار له مدخلات ونتيجة قابلة لإعادة الإنتاج.
+
+## 2. Roadmap
+
+الحالات الابتدائية تعكس حالة المستودع عند 2026-12-17، لا التوقعات المستقبلية.
+
+| ID | Phase | Deliverable | Initial status |
+|---|---|---|---|
+| P0 | Research & Specification | وثائق المتطلبات والصوتيات والهندسة | In Progress |
+| P1 | API & Runtime Foundation | Audio API وRuntime وهيكل البناء | Planned |
+| P2 | Backend Proof of Concept | إخراج صوتي أولي على Windows | Planned |
+| P3 | Resource System | تحميل WAV/PCM وفك الترميز والذاكرة | Planned |
+| P4 | Voices & Mixer | الأصوات النشطة والمزج والقنوات | Planned |
+| P5 | Spatial Audio | المصدر والمستمع والاتجاه والمسافة | Planned |
+| P6 | Geometry Adapter | ray queries والمواد وmedium/revision | Planned |
+| P7 | Acoustic Spaces | portals والفراغات والكهوف والأنفاق | Planned |
+| P8 | DSP & Effects | Audio Graph والمرشحات والارتداد | Planned |
+| P9 | Soundscape & Music | البيئة الديناميكية والموسيقى | Planned |
+| P10 | AI Perception | Stimulus صوتي مستقل عن خرج اللاعب | Planned |
+| P11 | Diagnostics & Optimization | profiler وcapture وoffline tests | Planned |
+| P12 | Platform Expansion | Android backend والتحقق | Deferred |
+
+يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
+
+## 3. Work breakdown
+
+### P0 — Research and specification
+- دراسة الصوت الرقمي وPCM.
+- دراسة مستويات الصوت والمعايرة والوحدات.
+- دراسة انتشار الصوت والتوهين والامتصاص.
+- دراسة المواد والانتقال والانعكاس والارتداد.
+- دراسة الفراغات والفتحات والهندسة الصوتية.
+- جرد ملفات الصوت الأصلية من Carnivores 1998 وCarnivores 2 وIce Age.
+- مقارنة الاستخدام الفعلي للموارد بين الإصدارات.
+- توثيق متطلبات C والمنصات والمترجمات.
+
+### P1 — API and runtime
+- تحديد وحدات C العامة والداخلية.
+- تحديد أنواع الأخطاء والقيم المرجعة.
+- تحديد دورة الحياة والتبعيات.
+- تحديد allocator strategy وresource ownership.
+- تحديد وحدات القياس والتحويلات.
+- تصميم command queues.
+- تصميم mock backend واختبارات دون جهاز.
+
+### P2 — Backend proof of concept
+- اختيار أول Windows API بعد مقارنة موثقة.
+- فتح جهاز وإعداد تدفق.
+- إنتاج tone/PCM test signal.
+- اختبار pause/resume/device loss.
+- قياس callback stability وunderruns.
+
+### P3 — Resource system
+- تصميم WAV/PCM parser آمن.
+- اختبار الملفات التالفة والحدود.
+- تصميم decoder interface.
+- تصميم streaming/cache policy.
+- وضع ownership/lifetime rules.
+
+### P4 — Voices and mixer
+- source/voice handles.
+- play/stop/pause/seek.
+- gain/pan/bus.
+- channel mixing.
+- clipping policy.
+- voice limits and prioritization.
+
+### P5 — Spatial audio
+- listener transforms.
+- source transforms and velocity.
+- distance model.
+- direction and channel layout.
+- deterministic spatial test scenes.
+
+### P6 — Geometry adapter
+- units and coordinate agreement.
+- line/ray query.
+- surface material IDs.
+- medium query.
+- geometry revision and dirty bounds.
+- async query result handling.
+
+### P7 — Acoustic spaces
+- space representation.
+- portal representation.
+- portal graph updates.
+- cave/tunnel reference scenes.
+- local invalidation after excavation.
+- smooth transition between old/new results.
+
+### P8 — DSP and effects
+- processing node contract.
+- filter and gain nodes.
+- reverb prototype.
+- graph validation.
+- graph swap without audio interruption.
+
+### P9 — Soundscape and music
+- ambient emitter model.
+- deterministic random seed option for tests.
+- scheduling and density controls.
+- variation and anti-repetition.
+- music state and crossfade.
+
+### P10 — AI perception
+- acoustic stimulus contract.
+- propagation estimate for AI listener.
+- creature hearing profile as external data.
+- AI threshold/recognition remains outside playback mixer.
+- verification with player output muted.
+
+### P11 — Diagnostics and optimization
+- counters and telemetry.
+- audio capture.
+- offline deterministic render.
+- profiling.
+- stress tests.
+- performance budgets.
+
+### P12 — Platform expansion
+- Android backend research.
+- native device/output adapter.
+- mobile memory and power budgets.
+- parity and fallback tests.
+
+## 4. Standard task lifecycle
+
+كل مهمة تمر بالمراحل التالية:
+1. **Captured:** سجلت الحاجة أو الملاحظة.
+2. **Triaged:** حُددت أهميتها ونطاقها واعتمادياتها.
+3. **Specified:** عُرفت المدخلات والمخرجات والقيود ومعيار القبول.
+4. **Ready:** لا توجد أسئلة مانعة للبدء.
+5. **In Progress:** تنفيذ أو بحث نشط.
+6. **Review:** مراجعة التصميم أو التنفيذ والاختبارات.
+7. **Verified:** تحقق معيار القبول وسجلت الأدلة.
+8. **Closed:** أغلقت المهمة وربطت بالوثائق/الالتزام المناسب.
+
+يمكن إرجاع المهمة إلى In Progress إذا فشل التحقق أو ظهرت مشكلة جديدة.
+
+## 5. Git workflow
+
+- لا نكتب مباشرة على main أثناء تطوير ميزات أو إعادة تنظيم كبيرة.
+- نستخدم branch قصير وواضح لكل مجموعة متماسكة.
+- أمثلة: docs/audio-..., feature/audio-..., fix/audio-..., research/audio-...
+- كل commit له رسالة تصف التغيير.
+- عند اكتمال مجموعة، نفتح Pull Request إلى main.
+- نراجع التغييرات والاختبارات والوثائق قبل الدمج.
+- لا ندمج تغييرات غير متحققة على أنها مكتملة.
+- التوثيق يمكن أن يسبق التنفيذ، لكن يوسم بوضوح بأنه Proposed/Planned.
+
+## 6. Coding standards to decide before implementation
+
+- اختيار معيار C بعد فحص المترجمات المستهدفة.
+- strict warnings وsanitizers أثناء التطوير.
+- عدم استخدام global mutable state غير مبرر.
+- تحديد ownership لكل pointer/resource.
+- واجهات C واضحة مع opaque handles حيث تفيد.
+- توثيق thread-safety لكل API.
+- فصل public headers عن implementation headers.
+- تجنب allocations في callback.
+- عدم إخفاء أخطاء الموارد أو تحويلها إلى نجاح صامت.
+- لا تدخل مكتبة خارجية قبل مراجعة الترخيص والحجم والصيانة والملاءمة.
+
+## 7. Verification gates
+
+### Design gate
+الهدف والنطاق والاعتماديات ومخطط البيانات والاختبارات معروفة.
+
+### Build gate
+الكود يبنى على المترجم والإعداد المستهدف دون تحذيرات غير مقبولة.
+
+### Functional gate
+اختبارات الوحدة والتكامل تحقق النتائج المتوقعة.
+
+### Real-time gate
+لا عمليات حظر أو I/O أو allocations غير محدودة في callback، والأداء ضمن الميزانية.
+
+### Regression gate
+الاختبارات السابقة لا تتراجع، وأي تغيير متعمد موثق.
+
+### Documentation gate
+الوثائق وسجل المهام يعكسان الحالة الحقيقية.
+
+## 8. Definition of done
+
+- التنفيذ موجود في المستودع.
+- البناء موثق.
+- الاختبارات المطلوبة ناجحة.
+- حالات الفشل الأساسية مغطاة.
+- لا توجد ملكية موارد غامضة.
+- أداء النظام مقاس.
+- تغيرات البيانات متوافقة أو لها migration واضح.
+- الوثائق وسجل التقدم محدثان.
+- التغيير مراجع وقابل للتتبع عبر commit/PR.
+
+## 9. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| مبالغة في دقة المحاكاة منذ البداية | بناء مستويات جودة ونماذج تقريبية |
+| ترابط Audio مع تمثيل خريطة محدد | Geometry Adapter محايد |
+| كلفة إعادة حساب العالم بعد الحفر | dirty regions وlocal invalidation |
+| مشاكل real-time في callback | فصل control/render والعمل غير المتزامن |
+| زيادة عدد الوحدات بلا داعٍ | حدود modules منطقية لا تجزئة مفرطة |
+| تضخم إعدادات البيانات | schemas، defaults، validation وإصدارات |
+| نتائج صوتية تبدو جيدة لكنها غير صحيحة | reference scenes واختبارات رقمية واستماع |
+| تضارب سمع اللاعب مع إدراك AI | مسار stimulus منفصل عن output volume |
+
+---
+
+**End of CRE-AUDIO-004 — Version 0.1.0**
