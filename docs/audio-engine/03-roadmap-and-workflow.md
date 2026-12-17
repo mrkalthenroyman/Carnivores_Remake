@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.9.0  
+**Version:** 1.0.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -223,6 +223,28 @@
 - compare procedural-only, recorded-only and hybrid modes for quality, CPU, memory and determinism.
 - calibrate/tune using measured or licensed reference recordings; record limitations and do not claim research-grade fidelity without validation.
 
+### P20 — Modular capability and build/runtime selection
+
+- define one shared source tree with clear Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data boundaries.
+- define module IDs, interface versions, dependencies, conflicts, platform support, runtime scope, budgets and fallback contracts.
+- prototype a centralized build manifest that selects compiled modules without scattering feature macros through algorithms.
+- define build profiles separately from runtime activation presets, scoped applicability and per-event/query invocation.
+- implement or prototype a capability registry that reports NotBuilt, BuiltDisabled, Initialized, Active, Suspended, Failed and Shutdown states.
+- define lifecycle requirements for live-safe, source-recreate, region-reload and engine-restart transitions.
+- define world/level/region/material/source capability metadata with required, optional and present capability sets.
+- build a content-capability inventory so each target game build includes only modules required by its shipped worlds, plus required dependencies.
+- separate module activation at engine/world/region/material/source scope from invocation of its algorithm on a real event or query.
+- classify module work as event-driven, query-driven, continuous/bounded-rate or baked lookup; require CPU/memory budgets for continuous work.
+- define execution domains (offline_tool, runtime, offline_and_runtime) and keep heavy preprocessing/baking solvers out of shipping runtime builds when baked data is sufficient.
+- ensure module initialization and release occur outside Audio Callback through safe control-thread commands/snapshots.
+- verify that BuiltDisabled modules create no voices, periodic jobs or large working-memory allocations.
+- compare minimal, standard, extended and research build configurations for binary size, static data, runtime memory, CPU and platform compatibility.
+- validate dependencies, conflicts, unavailable source generators and declared fallback behavior.
+- test that terrestrial-only content excludes ocean/space-specific modules, while mixed content includes only the capabilities actually required by its worlds.
+- test that region/material applicability prevents unrelated modules from doing work and that actual invocation occurs only when a relevant event/query arrives.
+- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.
+- derive an explicit source-level module/folder map from the approved sub-engine boundary document.
+
 ### P21 — Data-driven world manifests and modular sub-engines
 
 - define versioned schemas for Build Target/Content Set, World, Region/Acoustic Space, Material and capability metadata.
@@ -255,28 +277,6 @@
 - verify faint distant player output can coexist with stronger nearby creature stimuli from the same source event.
 - test parallel and serial task execution for deterministic/equivalent results and stale revision safety.
 - verify no general worker job blocks Audio Callback and no event is lost solely because its region has no active player audio output.
-
-### P20 — Modular capability and build/runtime selection
-
-- define one shared source tree with clear Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data boundaries.
-- define module IDs, interface versions, dependencies, conflicts, platform support, runtime scope, budgets and fallback contracts.
-- prototype a centralized build manifest that selects compiled modules without scattering feature macros through algorithms.
-- define build profiles separately from runtime activation presets, scoped applicability and per-event/query invocation.
-- implement or prototype a capability registry that reports NotBuilt, BuiltDisabled, Initialized, Active, Suspended, Failed and Shutdown states.
-- define lifecycle requirements for live-safe, source-recreate, region-reload and engine-restart transitions.
-- define world/level/region/material/source capability metadata with required, optional and present capability sets.
-- build a content-capability inventory so each target game build includes only modules required by its shipped worlds, plus required dependencies.
-- separate module activation at engine/world/region/material/source scope from invocation of its algorithm on a real event or query.
-- classify module work as event-driven, query-driven, continuous/bounded-rate or baked lookup; require CPU/memory budgets for continuous work.
-- define execution domains (offline_tool, runtime, offline_and_runtime) and keep heavy preprocessing/baking solvers out of shipping runtime builds when baked data is sufficient.
-- ensure module initialization and release occur outside Audio Callback through safe control-thread commands/snapshots.
-- verify that BuiltDisabled modules create no voices, periodic jobs or large working-memory allocations.
-- compare minimal, standard, extended and research build configurations for binary size, static data, runtime memory, CPU and platform compatibility.
-- validate dependencies, conflicts, unavailable source generators and declared fallback behavior.
-- test that terrestrial-only content excludes ocean/space-specific modules, while mixed content includes only the capabilities actually required by its worlds.
-- test that region/material applicability prevents unrelated modules from doing work and that actual invocation occurs only when a relevant event/query arrives.
-- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.
-- derive an explicit source-level module/folder map from the approved sub-engine boundary document.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
@@ -399,4 +399,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.9.0**
+**End of CRE-AUDIO-004 — Version 1.0.0**
