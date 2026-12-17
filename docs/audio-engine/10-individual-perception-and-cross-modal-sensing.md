@@ -5,7 +5,7 @@
 **Status:** Proposed architecture / Draft  
 **Last updated:** 2026-12-18  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 08, 09, 16 and 20
+**Related:** Documents 08, 09, 16, 20 and 21
 
 > تصف هذه الوثيقة الاختلافات الفردية في الإدراك والانتباه والتعوّد والتعلم، إضافة إلى تحويل المعلومات بين الحواس والوسائط. وهي تصور تصميمي مقترح؛ لا تعني أن هذه الأنظمة قد نُفذت.
 
