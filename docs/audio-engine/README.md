@@ -14,6 +14,7 @@
 6. [Extended Phenomena and Sonification](05-extended-phenomena-and-sonification.md) — planetary/media domains, plasma/seismic/astronomical data, dimensional terminology and optional sonification architecture.
 7. [Fractional Material Acoustics](06-fractional-material-acoustics.md) — limited optional support for porous/fractal material response within a 3D acoustic world.
 8. [Acoustic Preprocessing and Baking](07-acoustic-preprocessing-and-baking.md) — offline map analysis, probes, static acoustic data, runtime lookup and local updates.
+9. [ECS, DOD and World Acoustics](08-ecs-data-oriented-world-acoustics.md) — persistent world events, creature hearing, regional streaming and player-independent simulation.
 
 ## Document conventions
 
@@ -36,6 +37,7 @@
         05-extended-phenomena-and-sonification.md
         06-fractional-material-acoustics.md
         07-acoustic-preprocessing-and-baking.md
+        08-ecs-data-oriented-world-acoustics.md
 
 ## Next review focus
 
@@ -46,4 +48,5 @@
 - Keep extended phenomena and scientific sonification deferred until the core acoustic engine is stable.
 - Evaluate fractional material response as an optional, bounded prototype after the baseline material and geometry interfaces are validated.
 - Review the hybrid bake/load/runtime pipeline and its memory, accuracy and dynamic-invalidation trade-offs.
+- Review ECS/DOD ownership, off-screen event propagation and creature-only perception without making the player the center of world simulation.
 
