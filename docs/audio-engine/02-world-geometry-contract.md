@@ -211,6 +211,42 @@ World Engine يوفر Material ID هندسي فقط. Audio Engine يحل هذا 
 7. اختبار حفر فتحة وربط حجرتين.
 8. اختبار كهف/نفق متعدد الأجزاء مع انتقال الصوت.
 
+## 13. Acoustic preprocessing and bake integration
+
+يجب أن يوفّر World Engine أو Map Builder snapshot ثابتاً للهندسة والمواد مع revision/hash معروف كي يستطيع Audio Bake Tool تحليله قبل التشغيل.
+
+الحد الأدنى المطلوب:
+- static geometry snapshot أو export محايد عن تنسيق الخريطة الداخلي.
+- world units وcoordinate convention.
+- material IDs.
+- medium regions عند توفرها.
+- geometry revision/hash.
+- dynamic/destructible geometry مفصولة أو موسومة.
+
+لا يملك Audio Engine الخريطة ولا يغيرها. أداة التحضير الصوتي تستهلك snapshot وتنتج ملفاً مشتقاً يحتوي acoustic regions/spaces/portals/probes والاستجابات المسبقة وmetadata. عند تحميل الخريطة، يتحقق المحرك من تطابق hash/revision والإصدارات.
+
+### 13.1 Runtime contract
+
+يجب أن يوفر World Geometry Adapter:
+- region/space lookup لموضع.
+- ray/segment queries محدودة للمسارات الحالية.
+- تحديثات dirty bounds وrevision بعد تغييرات الهندسة.
+- material/medium queries.
+- إشعارات فتح/إغلاق أو تغير portal عند توفر هذا المفهوم.
+
+يستخدم Audio Engine البيانات المخبوزة والـ probes للاستعلام السريع، لكنه يحدّث النتائج التي تتأثر بالمصادر والمستمعين المتحركين أو العناصر الديناميكية.
+
+### 13.2 Dynamic changes
+
+بعد excavation/building:
+- يرسل العالم dirty region وrevision جديداً.
+- يبطل Audio Engine النتائج التي تعتمد على الجزء المتغير، بما فيها روابط portals التي ربما تغيرت.
+- يعيد تحليل الجزء المتأثر في worker/background task.
+- ينشر نسخة صالحة جديدة مع انتقال صوتي سلس.
+- لا ينتظر Audio Callback اكتمال العملية.
+
+راجع الوثيقة 07 لمعمارية baking الكاملة، وتخطيط probes، وحزم البيانات، واختبارات القبول.
+
 ## 12. Acceptance scenarios
 
 تُعد الواجهة الأولية صالحة عندما نستطيع:
@@ -225,4 +261,4 @@ World Engine يوفر Material ID هندسي فقط. Audio Engine يحل هذا 
 
 ---
 
-**End of CRE-AUDIO-003 — Version 0.1.0**
+**End of CRE-AUDIO-003 — Version 0.2.0**
