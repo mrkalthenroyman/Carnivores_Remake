@@ -39,6 +39,7 @@
 | P12 | Platform Expansion | Android backend والتحقق | Deferred |
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
+| P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -113,6 +114,17 @@
 - use spatial lookup and valid interpolation at runtime.
 - never interpolate blindly across walls or disconnected spaces.
 - invalidate/rebuild local dependent data after excavation or geometry changes.
+
+### P15 — ECS/DOD and world acoustic ecology
+- define the boundary between Audio Engine, World ECS and AI/gameplay systems.
+- define AcousticEmitter, HearingProfile, AcousticMemory and RegionMembership data.
+- prototype SoA/AoSoA layouts only after measuring real access patterns.
+- define compact AcousticStimulus records separate from PCM waveforms.
+- propagate events through region/space/portal summaries with travel-time and attenuation estimates.
+- implement player output and creature/world perception as independent consumers.
+- define simulation LOD for detailed, regional and dormant areas.
+- preserve event routing when detailed region data is streamed out.
+- test events outside camera/player hearing range, including creature-only perception.
 
 ### P7 — Acoustic spaces
 - space representation.
