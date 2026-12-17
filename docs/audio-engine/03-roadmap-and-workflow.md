@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -308,6 +308,20 @@
 - verify that slower arrival is not interpreted as louder/clearer, and that different receivers can detect different components of the same propagated field.
 - benchmark bake size, peak memory, cache behavior, query latency and query cost using sparse fields rather than dense all-point/all-band storage.
 
+### P25 — Shared hazard early warning and biological environmental sensing
+
+- define authoritative ownership for the hazard-relevant World/Environment state; do not create duplicate physical variables in Audio or equipment modules.
+- define derived sensor observations, baselines, confidence, warning state and their world revision/provenance.
+- define a multi-stage pipeline: hazard state → precursor/event → propagation → receiver observation → feature extraction → hazard inference → warning/AI response.
+- define multimodal evidence contracts for volcanic activity, flood/water surge, avalanche/snow movement and severe wind/water storms.
+- distinguish signal detection from hazard prediction and confirmed-event reporting; define confidence, false-alarm, stale-data and unavailable-sensor behavior.
+- define equipment profiles, simplified player-facing interpretation, warning display and accessibility without changing physical propagation or device capability.
+- define bearing/range/localization contracts; distinguish a single-device bearing from multi-station triangulation and account for clock/propagation uncertainty.
+- define creature environmental receiver profiles, early-wave/vibration reactions and species/individual differences.
+- bind footsteps and locomotion-derived airborne/ground/structure/water emissions to authoritative movement, contact and material state rather than camera visibility.
+- keep behavioral action in AI/Gameplay and local player presentation in the client; preserve shared-world authority in multiplayer.
+- verify sensor false positives/negatives, warning confidence, limited lead time, player skill/accessibility, creature responses and locomotion signals across materials.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -429,4 +443,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.2.0**
+**End of CRE-AUDIO-004 — Version 1.3.0**
