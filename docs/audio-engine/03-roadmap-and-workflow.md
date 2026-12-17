@@ -42,6 +42,7 @@
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
 | P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والتعلم الصوتي، السونار، والتحويل بين السمع والبصر | Proposed architecture / Research later |
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
+| P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -190,6 +191,16 @@
 - define region placement, boundary transitions, loop points and deterministic variations.
 - define optional time-aligned cue annotations; do not spawn creature entities from recorded ambience.
 - test masking contribution, duplicate-noise prevention, cue timing, streaming and asset invalidation.
+
+### P18 — Declarative source profiles and hybrid emitters (supporting research/prototype)
+- define AcousticSourceProfile separately from the analyzer-generated AcousticAssetProfile.
+- define source emission levels, spectral/time profiles, directivity and calibration semantics.
+- define authoring range hints and keep them distinct from computed propagation/detection range.
+- define independent airborne, waterborne, ground-borne, structure-borne and contact-vibration emission channels as supported by the world model.
+- define semantic cue tags with provenance/confidence; keep recognition and reaction policies in AI/gameplay.
+- define Recorded, Procedural and Hybrid construction modes under one propagation/receiver contract.
+- prototype a localized recorded-only environmental source, a large distributed procedural source, and a hybrid source with continuous bed plus event recordings.
+- verify no duplicate energy/events, no false point-source localization, and no semantic reaction without detection/recognition.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
