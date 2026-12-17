@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -44,6 +44,7 @@
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
+| P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -62,6 +63,8 @@
 
 ### P1 — API and runtime
 - تحديد وحدات C العامة والداخلية.
+- تحديد Core boundary وFeature Module contract وmodule registry.
+- تعريف build manifest/dependency validation وruntime activation lifecycle قبل تكاثر الوحدات الاختيارية.
 - تحديد أنواع الأخطاء والقيم المرجعة.
 - تحديد دورة الحياة والتبعيات.
 - تحديد allocator strategy وresource ownership.
@@ -218,6 +221,20 @@
 - compare procedural-only, recorded-only and hybrid modes for quality, CPU, memory and determinism.
 - calibrate/tune using measured or licensed reference recordings; record limitations and do not claim research-grade fidelity without validation.
 
+### P20 — Modular capability and build/runtime selection
+
+- define one shared source tree with clear Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data boundaries.
+- define module IDs, interface versions, dependencies, conflicts, platform support, runtime scope, budgets and fallback contracts.
+- prototype a centralized build manifest that selects compiled modules without scattering feature macros through algorithms.
+- define build profiles separately from runtime quality/activation presets.
+- implement or prototype a capability registry that reports NotBuilt, BuiltDisabled, Initialized, Active, Suspended, Failed and Shutdown states.
+- define lifecycle requirements for live-safe, source-recreate, region-reload and engine-restart transitions.
+- ensure module initialization and release occur outside Audio Callback through safe control-thread commands/snapshots.
+- verify that BuiltDisabled modules create no voices, periodic jobs or large working-memory allocations.
+- compare minimal, standard, extended and research build configurations for binary size, static data, runtime memory, CPU and platform compatibility.
+- validate dependencies, conflicts, unavailable source generators and declared fallback behavior.
+- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -339,4 +356,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.4.0**
+**End of CRE-AUDIO-004 — Version 0.5.0**
