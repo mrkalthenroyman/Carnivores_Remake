@@ -39,6 +39,7 @@
 | Tests and benchmarks | Not Started | Test plan documented; no tests implemented |
 | Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
 | Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
+| Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
 
 ## 2. Milestone status
 
@@ -85,6 +86,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | RND-005 | Define optional domain-adapter and sonification mapping contract | Deferred | Only after core audio architecture stabilizes |
 | RND-006 | Evaluate fractional/fractal porous-medium acoustics | Planned | Select one model and validate its assumptions against material data |
 | PROTO-003 | Build offline fractional material-response reference prototype | Deferred | Only after baseline material and propagation models; no real-time solver initially |
+| BAKE-001 | Define neutral static-world export for audio bake | Planned | Requires world units, material IDs and geometry revision/hash |
+| BAKE-002 | Prototype acoustic region/space/portal preprocessing | Planned | Offline tool; static geometry first |
+| BAKE-003 | Generate adaptive acoustic probes | Planned | Ensure probes lie in valid free space; density follows geometry complexity |
+| BAKE-004 | Define acoustic bake package and validation metadata | Planned | Map hash, schema/baker/model versions and dependencies |
+| BAKE-005 | Prototype runtime loader, region lookup and probe interpolation | Planned | Validate no interpolation across walls/disconnected spaces |
+| BAKE-006 | Prototype local invalidation after excavation | Deferred | Must update dependent portals/routes, not only the modified cell |
 
 ## 4. Completed work evidence
 
@@ -159,6 +166,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Permit a future optional material-response adapter for porous/fractal media. Keep world geometry and propagation coordinates at 3D. Do not set a universal fractal dimension such as 2.5; use a value only when a selected model defines it and material data supports its calibration. Begin offline and use precomputed response data if a runtime benefit is demonstrated.  
 **Reason:** Fractional models may describe frequency-dependent interactions within some porous materials, but their validity is model- and material-specific. The macro geometry of caves/tunnels remains the primary acoustic input.
 
+### DEC-011 — Hybrid acoustic bake and runtime update pipeline
+
+**Status:** Proposed architecture  
+**Decision:** Precompute static geometry-derived acoustic data during map authoring/build where possible; validate and load it at map load; use probes/regions/portals for runtime lookup; update only affected dependencies after dynamic geometry changes. Do not precompute every possible moving source/listener pair.  
+**Reason:** Move expensive static work out of gameplay while avoiding excessive all-pairs bake size and preserving support for moving actors and excavatable terrain. No bake or solve may block Audio Callback.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -192,6 +205,12 @@ This section preserves important ideas that require investigation.
 **Observation:** Fractional/fractal acoustic models exist for certain porous media, including research using fractional-order wave models and studies comparing fractal-medium predictions with measurements on open-cell polyurethane foams. This does not make a generic 2.5D setting valid for arbitrary rocks or cave walls.  
 **Action:** Define an optional material-response adapter and an offline proof of concept; require an explicit model, parameter meaning, calibration range and reference data.  
 **Status:** Proposed / Deferred; see document 06.
+
+### OBS-006 — Precomputed acoustic map data
+
+**Observation:** Static geometry-derived reflections/reverb and spatial acoustic information may be expensive to calculate repeatedly during gameplay. Probe-based baking provides a practical precedent, while dynamic sources and excavatable geometry still require runtime updates.  
+**Action:** Design a bake pipeline that creates static acoustic regions/spaces/portals/probes and validated response data, followed by runtime lookup and local invalidation.  
+**Status:** Proposed architecture; see document 07. No implementation or performance gain is claimed yet.
 
 ## 7. Open questions
 
