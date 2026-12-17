@@ -28,6 +28,7 @@
 20. [World Hazard Evidence and Warning Contract](19-world-hazard-evidence-and-warning-contract.md) — common evidence/provenance records, long-term probabilities, rolling forecasts, early warnings, sudden-incident detection and receiver-specific data access.
 21. [Emergent World Events and Shared Evidence Reuse](20-emergent-world-events-and-shared-evidence.md) — one authoritative world state, bounded derived observations, unplanned causal events, physical pressure/vibration/load boundaries and event investigation.
 22. [World Event Investigation and AI Decision Provenance](21-world-event-investigation-and-ai-decision-provenance.md) — causal evidence graphs, per-creature perception/memory/decision traces, uncertainty, and separate player/developer investigation views.
+23. [Acoustic World Information and Multi-Consumer Data Architecture](22-acoustic-world-information-and-multi-consumer-data.md) — consolidated information lifecycle and consumer-specific reuse for maps, simulation, developers, players and creatures.
 
 ## Document conventions
 
@@ -64,10 +65,7 @@
         19-world-hazard-evidence-and-warning-contract.md
         20-emergent-world-events-and-shared-evidence.md
         21-world-event-investigation-and-ai-decision-provenance.md
-        18-hazard-early-warning-and-biological-sensing.md
-        19-world-hazard-evidence-and-warning-contract.md
-        20-emergent-world-events-and-shared-evidence.md
-        21-world-event-investigation-and-ai-decision-provenance.md
+        22-acoustic-world-information-and-multi-consumer-data.md
 
 ## Next review focus
 
@@ -95,4 +93,5 @@
 - Review acoustic-map-assisted instruments, live measurement inputs, sensor limitations and uncertainty.
 - Review receiver-local acoustic memory: unknown-source traces, salience-weighted retention, individual divergence, uncertain retrieval, and social cues that do not imply hearing the original event.
 - Review event/decision provenance, causal versus coincident evidence, individual AI traces, player/developer investigation tiers, and bounded event-history storage.
+- Review the unified acoustic-world information lifecycle, map/content-tool integration, multi-consumer access boundaries, inactive-region persistence and bounded data reuse.
 
