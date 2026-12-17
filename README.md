@@ -14,6 +14,7 @@
 - [World Geometry and Acoustic Interface](docs/audio-engine/02-world-geometry-contract.md) — عقد الاتصال مع العالم ثلاثي الأبعاد والحفر والكهوف والأنفاق.
 - [Roadmap and Workflow](docs/audio-engine/03-roadmap-and-workflow.md) — المراحل، سير العمل، وبوابات التحقق.
 - [Project Status and Engineering Log](docs/audio-engine/04-status-and-decision-log.md) — المهام والإنجازات والقرارات والملاحظات والأسئلة المفتوحة.
+- [Extended Phenomena and Sonification](docs/audio-engine/05-extended-phenomena-and-sonification.md) — بحث توسعي مؤجل حول صوت الكواكب والموجات البلازمية والبيانات الفلكية والأبعاد الكسرية.
 
 ## Project principles
 
