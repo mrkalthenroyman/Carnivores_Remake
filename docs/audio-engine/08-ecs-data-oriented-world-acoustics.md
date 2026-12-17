@@ -1,0 +1,429 @@
+# ECS, Data-Oriented Design and Persistent World Acoustics
+
+**Document ID:** CRE-AUDIO-009  
+**Version:** 0.1.0  
+**Status:** Proposed architecture / Draft  
+**Last updated:** 2026-12-17  
+**Parent:** Audio Engine — Technical Design Specification
+
+> هذه الوثيقة تصف كيف يتكامل الصوت مع عالم مستمر يعمل بصورة مستقلة عن اللاعب. وهي مواصفة معمارية مقترحة؛ لا تعني أن ECS أو محاكاة الحياة البرية أو نظام إدراك المخلوقات قد نُفذ.
+
+---
+
+## 1. Design vision: the world is not player-centric
+
+يجب أن يستمر العالم في إنتاج الأحداث والتغيرات حتى عندما لا تكون المنطقة ضمن مجال رؤية اللاعب، وحتى عندما لا يسمع اللاعب الحدث.
+
+المخلوقات ليست مؤثرات تظهر عند اقتراب الكاميرا؛ إنها كيانات تعيش في العالم، ويمكنها:
+- إصدار الأصوات.
+- سماع أصوات مخلوقات أخرى.
+- سماع اللاعب أو الآلات أو الحفر أو الانفجارات.
+- التفاعل مع الاهتزازات والاضطرابات التي تصل إليها.
+- تغيير سلوكها حتى عندما لا يسمع اللاعب الحدث.
+- إنشاء أحداث جديدة تنتقل إلى مناطق أخرى.
+
+**The world simulation and the player's audio rendering are separate consumers of world events.**
+
+لا يعني ذلك ضرورة تشغيل كل تفاصيل كل منطقة بأعلى دقة طوال الوقت. نريد محاكاة مستمرة ذات مستويات دقة، مع إبقاء الأحداث المهمة قادرة على التأثير في الكيانات البعيدة.
+
+---
+
+## 2. ECS and DOD roles
+
+### 2.1 ECS
+
+تُمثل الكيانات بهويات مستقرة ومكونات قابلة للتركيب. الأنظمة تنفذ عمليات جماعية على المكونات التي تحتاجها.
+
+أمثلة Components:
+- Transform.
+- Velocity.
+- AcousticEmitter.
+- HearingProfile.
+- AcousticMemory.
+- CreatureState.
+- EnvironmentMembership.
+- DiggingTool / VibrationEmitter.
+- WorldActivityState.
+
+أمثلة Systems:
+- AcousticEventEmissionSystem.
+- AcousticPropagationSystem.
+- AcousticPerceptionSystem.
+- CreatureResponseSystem (owned by AI/gameplay, not the audio engine).
+- PlayerAudioRenderingSystem.
+- RegionStreamingSystem.
+- AcousticCacheInvalidationSystem.
+
+يجب ألا يحتوي Entity على محرك فرعي أو شجرة مؤشرات ضخمة. المكونات هي بيانات، والأنظمة هي العمليات.
+
+### 2.2 DOD
+
+يجب تنظيم البيانات حسب نمط الوصول والمعالجة، لا حسب الشكل الكائني فقط.
+
+توصيات:
+- استخدام SoA أو AoSoA للمكونات التي تُقرأ جماعياً، بحسب القياس.
+- تجميع الكيانات المتشابهة في archetype/chunk أو مجموعات إقليمية.
+- فصل hot data التي تقرأ كل frame عن cold data قليلة الاستخدام.
+- تجنب pointer chasing حيث يمكن استخدام arrays/handles مستقرة.
+- تخزين البيانات المتجاورة للمكونات التي يعالجها system معاً.
+- استخدام IDs/handles بدلاً من مؤشرات عابرة بين chunks قابلة للبث/الإزالة.
+- قياس cache misses وmemory bandwidth قبل اختيار layout نهائي.
+
+ECS وDOD ليسا مترادفين ولا يضمن أي منهما الأداء تلقائياً. يجب اختيار البنية التي تخدم access patterns الفعلية.
+
+---
+
+## 3. Region-based world data
+
+### 3.1 Acoustic region as a data partition
+
+يقسم العالم إلى وحدات إقليمية يمكن تحميلها وتفريغها بصورة مستقلة. يمكن أن تتوافق جزئياً مع World Chunks، لكن Acoustic Regions لا يجب أن تطابق Render Chunks بالضرورة.
+
+يحتفظ المحرك ببيانات موجزة عالمية:
+- Region IDs and bounds.
+- Region adjacency/connectivity.
+- Acoustic Space / Portal references.
+- Static bake handles and revision hashes.
+- Summary material and medium information.
+- Activity and streaming state.
+- Event-routing metadata.
+
+أما البيانات التفصيلية فيمكن أن تكون منفصلة أو مخزنة في chunks/sidecar packages:
+- probes.
+- local acoustic responses.
+- fine geometry acceleration data.
+- detailed material regions.
+- dynamic entity component arrays.
+- high-fidelity propagation caches.
+
+### 3.2 Do not attach full audio state to every coordinate
+
+لا نضع كل الخصائص الصوتية داخل كل vertex أو voxel أو إحداثية. ذلك يكرر البيانات ويزيد حجم الذاكرة ويربط الدقة الصوتية بدقة الرسم/الهندسة بلا حاجة.
+
+الأفضل:
+- region descriptors وspace/portal graph.
+- material IDs مع profiles قابلة للمشاركة.
+- probes تكيفية داخل الفراغات.
+- cells للبحث أو التخزين المؤقت عند الحاجة.
+- sparse event records لا تمثل كل نقطة في العالم.
+
+### 3.3 On-demand loading
+
+عند تحميل الخريطة لا نحتاج إلى تحميل كل البيانات التفصيلية لكل المناطق إلى RAM.
+
+نحمل:
+1. Global region/portal index.
+2. خريطة revisions والملفات الصوتية المخبوزة.
+3. ملخصات تكفي لتوجيه الأحداث والاستعلامات.
+4. البيانات التفصيلية للمناطق النشطة أو المطلوب منها حل صوتي أدق.
+
+يتم تحميل chunks الصوتية بالتوازي مع Streaming العالم، وتفريغ التفاصيل غير المطلوبة عندما تسمح حالة المحاكاة بذلك.
+
+**Important:** تفريغ البيانات التفصيلية لا يعني حذف وجود المنطقة أو عزلها عن العالم. تظل هناك بيانات موجزة كافية لمعرفة اتصالها وتوجيه أحداث صوتية إليها، أو لإيقاظها إذا وصلها حدث مهم.
+
+---
+
+## 4. Three independent notions of visibility and activity
+
+يجب ألا نخلط بين:
+
+1. **Visual visibility:** هل يظهر الشيء على الشاشة/داخل frustum؟ هذه مسألة rendering.
+2. **Player audibility:** هل يصل الصوت إلى مستمع اللاعب بمستوى وخصائص يسمحان بسماعه؟ هذه مسألة audio output.
+3. **World relevance / simulation activity:** هل الحدث مهم لكيانات العالم أو يؤثر في حالة منطقة؟ هذه مسألة world simulation.
+
+قد يكون الحدث غير مرئي وغير مسموع للاعب، لكنه مهم لسلوك مخلوق بعيد. لذلك لا يجوز إسقاطه لمجرد أن المنطقة خارج الكاميرا.
+
+وفي المقابل لا يعني ذلك تفعيل كل AI update أو DSP لكل منطقة بعيدة. يمكن استخدام مستويات محاكاة مختلفة مع إبقاء الأحداث ذات الأثر قابلة للانتقال.
+
+---
+
+## 5. Acoustic events as world stimuli
+
+### 5.1 Event representation
+
+لا نحتاج إلى إنشاء PCM waveform كامل لكل مخلوق حتى نقرر من الذي سمع حدثاً. يمكن إنشاء سجل حدث مضغوط يمثل خصائص المصدر والحدث وانتشاره المتوقع.
+
+حقول مفاهيمية:
+- Event ID / sequence.
+- Event type/category.
+- Source entity ID or source descriptor.
+- Origin position and region/space ID.
+- Emission timestamp.
+- Reference level / intensity model.
+- Frequency-band energy summary.
+- Duration or event envelope.
+- Source directivity/profile.
+- Medium and geometry revision.
+- Propagation quality/confidence.
+- Optional vibration/structural stimulus descriptor.
+
+هذا سجل إدراك/انتشار. ليس ملف الصوت نفسه.
+
+### 5.2 Examples
+
+- Gunshot.
+- Footsteps.
+- Digging / drilling.
+- Rockfall / cave-in.
+- Explosion.
+- Creature roar / call.
+- Heavy body movement.
+- Vehicle/engine.
+- Water impact.
+- Weather and environmental disturbance.
+
+يمكن أن يصدر الحدث من منطقة لا يوجد فيها اللاعب. يظل موجوداً ويؤثر في الكيانات التي يستطيع الوصول إليها وفق النموذج.
+
+### 5.3 Propagation and travel time
+
+لا نفترض أن الحدث يصل إلى كل المناطق فوراً. يمكن أن يحمل الحدث أو مشتقاته:
+- estimated propagation delay.
+- arrival window.
+- attenuation by frequency band.
+- occlusion/transmission estimate.
+- portal route or route summary.
+- uncertainty/confidence.
+
+يمكن تنفيذ انتشار مبسط كـ event wavefront عبر region/portal graph بدلاً من تشغيل موجة رقمية كاملة لكل حدث.
+
+يجب مراعاة أن الأحداث المتتالية قد تُدمج أو تُلخص عندما يكون ذلك آمناً، مع الاحتفاظ بالأحداث التي تميزها المخلوقات أو تحتاجها اللعبة.
+
+---
+
+## 6. Separate AI perception from player audio output
+
+هذه قاعدة معمارية أساسية.
+
+### 6.1 World perception path
+
+1. يصدر مصدر حدثاً.
+2. يسجل Acoustic Event System الحدث.
+3. يقدّر Propagation System وصوله عبر المنطقة/الفراغ/الفتحات والمواد.
+4. يستلم Hearing/Perception System لدى الكائن Stimulus مناسباً.
+5. يقارن AI الحدث مع HearingProfile والضوضاء والعتبة والذاكرة.
+6. يقرر AI ما إذا كان الحدث قابلاً للكشف أو التمييز أو التعرف.
+7. يختار Gameplay/AI رد الفعل؛ ولا يفرض Audio Engine السلوك.
+
+### 6.2 Player rendering path
+
+بشكل مستقل:
+1. يحدد Audio Engine مصدر الصوت والمستمع اللاعب.
+2. يحسب/يسترجع النتيجة السمعية المكانية.
+3. ينشئ أو يخلط PCM/stream المطلوب.
+4. يطبق DSP والإخراج وفق إعدادات اللاعب.
+
+إذا كان المخلوق يسمع حدثاً في منطقة بعيدة، ليس ضرورياً أن يولّد المحرك waveform للاعب أو يرسل الصوت إلى جهازه.
+
+وإذا كان اللاعب يسمع حدثاً، لا يعني ذلك أن كل مخلوق يسمعه. قد يكون المخلوق خلف جدار أو خارج نطاق سمعه أو غير حساس للتردد المعني.
+
+**Player volume, mute, output device and player-only DSP must never change AI hearing.**
+
+### 6.3 Hearing profiles
+
+قد يتضمن HearingProfile:
+- sensitivity by frequency band.
+- minimum detectable level.
+- frequency range.
+- directional sensitivity.
+- masking/noise tolerance.
+- temporal integration window.
+- event recognition capabilities.
+- optional species/individual variation.
+
+هذه خصائص إدراك للكائن، وليست خصائص جهاز الإخراج.
+
+---
+
+## 7. Environmental noise and acoustic ecology
+
+لا تقتصر المحاكاة على أصوات اللاعب والمخلوقات. توجد خلفية بيئية مستمرة أو شبه مستمرة:
+- الرياح.
+- المطر.
+- الماء.
+- الحشرات.
+- الطيور.
+- أصوات الحياة البرية.
+- الاهتزازات الأرضية أو حركات التربة عند الحاجة.
+
+تُستخدم هذه الخلفية في:
+- Audio Soundscape للاعب.
+- Noise floor / masking للسمع الحيواني.
+- تغيير احتمالية كشف الأصوات الضعيفة.
+- التأثير في التواصل بين المخلوقات.
+- تغيير سلوك المخلوقات وفق الاضطرابات.
+
+يمكن تمثيل الخلفية كـ soundscape summaries أو field descriptors لكل Region بدلاً من محاكاة آلاف الموجات المستمرة. عند الاقتراب من مصدر مهم، يمكن رفع الدقة أو إنشاء تفاصيل صوتية أكثر.
+
+---
+
+## 8. Simulation LOD and sleeping regions
+
+نحتاج إلى مستويات محاكاة مستقلة عن مستوى الرسم.
+
+### Level 0 — Detailed active
+
+للمناطق القريبة من اللاعب أو التي تحتوي أحداثاً مهمة:
+- تحديث AI تفصيلي حسب حاجة اللعبة.
+- مصادر صوتية محلية.
+- Spatial audio rendering.
+- Queries هندسية ضمن ميزانية.
+- Perception events بتفصيل أعلى.
+
+### Level 1 — Regional active
+
+للمناطق البعيدة لكن النشطة:
+- تحديثات AI أقل تكراراً.
+- انتشار أحداث عبر region/portal graph.
+- تلخيص الضوضاء والبيئة.
+- معالجة perception عند وصول حدث ذي أهمية.
+- عدم إنشاء PCM output للاعب ما لم يكن ضمن نطاق السماع.
+
+### Level 2 — Dormant / coarse simulation
+
+للمناطق قليلة الأهمية:
+- حفظ حالة المخلوقات/المجموعات الأساسية.
+- تسجيل أو تلخيص أحداث محدودة.
+- استخدام تقديرات انتقال أكثر بساطة.
+- إيقاظ النظام التفصيلي عند حدث مؤثر أو تغير مهم.
+- عدم فقد الأحداث أو تغييرات الحالة التي يجب أن تستمر وفق قواعد اللعبة.
+
+### Wake-up triggers
+
+- وصول حدث فوق عتبة اهتمام إقليمية.
+- دخول لاعب أو مخلوق نشط.
+- تغير بيئي كبير.
+- اتصال جديد عبر portal.
+- مؤقت أو حاجة Gameplay محددة.
+
+يجب أن تكون قواعد النوم والاستيقاظ مملوكة لنظام World Simulation، ويمكن لـ Audio/Acoustic Events تقديم أسباب تنشيط.
+
+---
+
+## 9. Performance strategy
+
+- لا تبث كل sample waveform عبر العالم بغرض AI perception.
+- استخدم event records مختصرة وpropagation summaries.
+- اجمع الأحداث المتكررة أو المتقاربة إذا لم يؤثر الدمج في النتيجة السلوكية.
+- استخدم frequency-band summaries بدلاً من تحليل كامل لكل حدث عندما يكفي ذلك.
+- استخدم region/portal graph لتوجيه الأحداث.
+- استخدم caches مرتبطة بـ geometry revision.
+- حدد سقفاً للأحداث في الثانية ولكل Region مع سياسة أولوية موثقة.
+- لا تسقط حدثاً مهماً بصمت عند تجاوز السقف؛ سجل overflow policy.
+- افصل ذاكرة AI stimulus عن PCM buffers.
+- حمّل التفاصيل الصوتية عند الحاجة، مع إبقاء ملخصات المنطقة متاحة لتوجيه الأحداث.
+- قس تكلفة معالجة AI perception منفصلة عن تكلفة audio rendering.
+
+---
+
+## 10. ECS data layout candidates
+
+هذه أمثلة تصميمية وليست C API معتمدة.
+
+### 10.1 AcousticEmitter component
+
+بيانات ساخنة صغيرة:
+- entity handle.
+- position/region reference.
+- emitter profile ID.
+- current event state.
+- velocity or movement reference.
+
+بيانات باردة منفصلة:
+- asset references.
+- detailed directivity curves.
+- authored descriptions.
+- advanced DSP profile references.
+
+### 10.2 HearingProfile component
+
+بيانات ساخنة:
+- profile ID.
+- active sensitivity thresholds.
+- current masking summary.
+- hearing state flags.
+
+بيانات باردة:
+- full spectral response.
+- recognition tables.
+- species/individual metadata.
+
+### 10.3 AcousticMemory component
+
+قد يحتوي على:
+- bounded ring buffer of recent stimuli.
+- last event timestamps.
+- source/region handles.
+- confidence and estimated direction.
+- expiry/decay state.
+
+يجب تحديد سعة الذاكرة وسياسة دمج/استبدال الأحداث لمنع نموها بلا حدود.
+
+### 10.4 System iteration
+
+تعالج الأنظمة arrays/chunks من المكونات المتوافقة. لا يلزم أن تحمل كل entity كل Acoustic Component؛ فقط الكيانات التي تصدر الصوت أو تستقبله أو تتفاعل معه.
+
+---
+
+## 11. Integration with acoustic baking and streaming
+
+تتعاون هذه الوثيقة مع الوثيقة 07:
+- baked regions/probes/portals تصف البيئة الثابتة.
+- ECS holds dynamic actors and emitters.
+- region manager maps entities and events to acoustic spaces.
+- event propagation uses the static graph plus bounded dynamic updates.
+- region streaming loads detailed data when needed.
+- local geometry changes invalidate dependent acoustic data and event routes.
+
+لا تخزن بيانات entity المتحركة داخل static bake. يمكن تخزين handles أو references إلى static regions، لكن transforms والحالات الحالية تعيش في world ECS.
+
+---
+
+## 12. Failure, determinism and save/load
+
+يجب أن تكون المحاكاة قابلة للتكرار قدر الإمكان:
+- sequence IDs للأحداث.
+- timestamps على ساعة محاكاة موحدة.
+- random seeds ثابتة في الاختبارات.
+- قواعد ترتيب/دمج أحداث موثقة.
+- حفظ الأحداث المؤجلة أو نتائجها عند save/load إذا كانت تؤثر في العالم.
+- التحقق من entity handles وregion revisions قبل تطبيق الحدث.
+- إزالة المراجع إلى كيانات أو مناطق تم تفريغها بطريقة آمنة.
+
+إذا وصل حدث إلى منطقة غير محملة، يجب أن يستطيع النظام توجيهه إلى region summary أو تخزينه كحدث مؤجل بدلاً من فقدانه بسبب عدم وجود PCM أو بيانات render في الذاكرة.
+
+---
+
+## 13. Validation scenarios
+
+1. مخلوقان يتبادلان نداءات بينما اللاعب في منطقة أخرى.
+2. إطلاق نار بعيد لا يسمعه اللاعب لكنه يدفع مخلوقات قريبة من مصدره إلى التفاعل.
+3. اللاعب يسمع حدثاً بينما مخلوق خلف حاجز لا يكتشفه.
+4. حفارة تصدر صوتاً واهتزازاً يصلان إلى كائنات في نفق مجاور بعد تأخير مناسب.
+5. عاصفة ترفع الضوضاء المحيطة وتقلل اكتشاف أصوات ضعيفة.
+6. زئير مخلوق يثير استجابة في مجموعة بعيدة عبر portal graph.
+7. منطقة dormant تتلقى حدثاً مهماً وتستيقظ بالحد الأدنى من البيانات.
+8. منطقة بعيدة غير مرئية ولا مسموعة للاعب تستمر في تحديث حالة مخلوقات محددة.
+9. يتم تفريغ التفاصيل الصوتية لمنطقة ثم يصل إليها حدث؛ لا يفقده النظام.
+10. تغيير portal بالحفر يغير انتقال الأحداث اللاحقة.
+11. كتم صوت اللاعب لا يغير قرارات AI.
+12. مقارنة full simulation مع regional/coarse simulation لرصد أخطاء السلوك.
+
+---
+
+## 14. Acceptance criteria
+
+لا يعتبر التصميم/النموذج الأولي ناجحاً إلا عندما:
+- يظل World Simulation مستقلاً عن camera visibility.
+- يكون Player Audio Output منفصلاً عن AI Perception.
+- تنتقل الأحداث الصوتية بين المناطق حتى عند عدم وجود اللاعب فيها.
+- لا يتطلب AI PCM waveform لكل مصدر ولكل عينة زمنية كي يكتشف الحدث.
+- تحفظ البيانات الإقليمية الموجزة عند تفريغ التفاصيل.
+- تستخدم ECS/DOD layouts قابلة للقياس والاختبار.
+- لا توجد مراجع غير صالحة إلى entities أو regions بعد streaming/unload.
+- تعمل مستويات المحاكاة دون فقد أحداث مؤثرة.
+- لا يتسبب حدث صوتي في تحميل/تحليل الخريطة كاملة.
+- تكون تكلفة الأنظمة مفصولة وقابلة للقياس عن Rendering.
+
+---
+
+**End of CRE-AUDIO-009 — Version 0.1.0**
