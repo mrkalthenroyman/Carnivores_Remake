@@ -27,6 +27,7 @@
 19. [Hazard Early Warning and Biological Environmental Sensing](18-hazard-early-warning-and-biological-sensing.md) — reuse of world-state variables and propagation fields for multi-hazard alerts, sensor confidence/localization, creature environmental perception and locomotion-derived stimuli.
 20. [World Hazard Evidence and Warning Contract](19-world-hazard-evidence-and-warning-contract.md) — common evidence/provenance records, long-term probabilities, rolling forecasts, early warnings, sudden-incident detection and receiver-specific data access.
 21. [Emergent World Events and Shared Evidence Reuse](20-emergent-world-events-and-shared-evidence.md) — one authoritative world state, bounded derived observations, unplanned causal events, physical pressure/vibration/load boundaries and event investigation.
+22. [World Event Investigation and AI Decision Provenance](21-world-event-investigation-and-ai-decision-provenance.md) — causal evidence graphs, per-creature perception/memory/decision traces, uncertainty, and separate player/developer investigation views.
 
 ## Document conventions
 
@@ -58,6 +59,11 @@
         14-modular-capabilities-build-and-runtime-selection.md
         15-data-driven-world-capabilities-and-subengines.md
         16-multiplayer-cascading-world-events.md
+        17-heterogeneous-propagation-fields-and-sensor-queries.md
+        18-hazard-early-warning-and-biological-sensing.md
+        19-world-hazard-evidence-and-warning-contract.md
+        20-emergent-world-events-and-shared-evidence.md
+        21-world-event-investigation-and-ai-decision-provenance.md
 
 ## Next review focus
 
@@ -84,4 +90,5 @@
 - Review single-source world-state reuse, derived observation lifetimes, emergent causal event transitions, pressure/vibration/load coupling and after-event causality diagnostics.
 - Review acoustic-map-assisted instruments, live measurement inputs, sensor limitations and uncertainty.
 - Review receiver-local acoustic memory: unknown-source traces, salience-weighted retention, individual divergence, uncertain retrieval, and social cues that do not imply hearing the original event.
+- Review event/decision provenance, causal versus coincident evidence, individual AI traces, player/developer investigation tiers, and bounded event-history storage.
 
