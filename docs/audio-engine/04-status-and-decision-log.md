@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v0.5.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v0.9.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -43,6 +43,7 @@
 | ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
 | Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation, learning, active/passive acoustic localization and sensory remapping specified; no implementation |
+| Environmental asset analysis and recorded soundscapes | Proposed / Planned | Virtual sources, offline file analysis, acoustic calibration/provenance and optional cue tracks specified; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -114,6 +115,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | XMOD-002 | Define optical-to-audio sensor mapping | Planned | Sound representation is derived only from captured optical features |
 | XMOD-003 | Distinguish passive localization and active sonar | Planned | Active pulses and their exposure/echo limits are modeled explicitly |
 | XMOD-004 | Define environment-specific modality effectiveness | Planned | Absorption, masking, no-medium and low-visibility conditions affect sensors separately |
+| ASSET-001 | Define environmental asset participation types | Planned | Point, area, distributed region field, recorded field and non-world audio; no required creature entities |
+| ASSET-002 | Build offline asset metadata and waveform analyzer | Planned | Technical metadata and windowed spectral/temporal features; never run in Audio Callback |
+| ASSET-003 | Define audio asset calibration/provenance metadata | Planned | Distinguish dBFS/LUFS, calibrated SPL, authored simulation levels and uncalibrated recordings |
+| ASSET-004 | Define recorded-field spatialization and dry/wet handling | Planned | Preserve channel layout and avoid false point localization or double reverberation |
+| ASSET-005 | Define optional time-aligned Acoustic Cue Track | Planned | Explicit events may create AI Stimuli; ambience never creates creature entities automatically |
+| ASSET-006 | Prototype ambient region field playback and transitions | Deferred | Streaming, looping, deterministic variation, region boundaries and masking contribution |
 
 ## 4. Completed work evidence
 
@@ -130,6 +137,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added the acoustic preprocessing/baking specification and linked it to the master design, geometry contract, roadmap and README.
 - Added receiver-dependent hearing and acoustic sensor specification: spectral source signatures, environment-dependent propagation, distinct listener profiles, masking and player-only sensor translation.
 - Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
+- Added environmental asset and recorded soundscape specification: virtual/distributed region sources, offline metadata and waveform analysis, calibration/provenance, masking contribution, looping, and optional time-aligned AI cue annotations.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -216,6 +224,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Model stable biological hearing capability, temporary attentional/vigilance state, habituation/novelty response, learned acoustic familiarity, and AI interpretation/action as distinct layers. Individuals of the same species and age may differ in baseline traits and in their current state. Familiarity improves recognition of known sound patterns; it does not automatically increase physical hearing range or sensitivity. A detected event may be ignored or interpreted without triggering a reaction.  
 **Reason:** Natural behavioral diversity requires more than a single hearing statistic. Separating these factors makes behavior explainable, testable and tunable.
 
+### DEC-016 — Recorded environmental assets are virtual soundscape sources, not implied entities
+
+**Status:** Proposed architecture  
+**Decision:** Permit external audio files and composite recordings to represent ambient beds, distributed region fields, point/area sources or recorded spatial fields without requiring matching World ECS creature/entities. Analyze supported technical metadata and selected waveform features offline, store versioned profiles keyed by asset hash, and consume those profiles in Runtime. Distinguish digital levels (dBFS/LUFS) from calibrated physical SPL; never infer physical source level from uncalibrated PCM. Preserve channel layout and recording provenance, and avoid double spatialization/reverberation for wet/field recordings. An optional time-aligned Acoustic Cue Track may produce explicitly defined AI Stimuli, but ambient files do not automatically spawn entities or semantic events.  
+**Reason:** Recorded ambience can make the world feel alive without filling it with simulated actors, while accurate acoustic use requires known spatial extent, temporal/spectral properties and honest calibration limits.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -280,6 +294,12 @@ This section preserves important ideas that require investigation.
 **Action:** Separate stable hearing traits from current attention, habituation, learned recognition and AI response policy; test each layer independently.  
 **Status:** Proposed architecture; see document 10.
 
+### OBS-011 — Environmental recordings can provide soundscape without physical entities
+
+**Observation:** A region may use one or more recorded/composite assets (for example, forest ambience) to create a living atmosphere without creating corresponding creature entities. A single file may represent a distributed field or recorded acoustic scene rather than a point emitter.  
+**Action:** Define asset inspection and offline feature analysis, calibration/provenance, region-field spatialization, loop/streaming behavior, and optional explicitly reviewed event annotations for AI. Keep PCM playback separate from compact AI Stimuli.  
+**Status:** Proposed architecture; see document 11. No parser/analyzer/playback implementation exists yet.
+
 ### OBS-010 — Cross-modal perception and environment-specific sensory strategies
 
 **Observation:** Low visibility, strong masking, highly absorptive spaces or lack of an acoustic medium may favor different sensing strategies. Acoustic information may be visualized; optical information may be sonified; some creatures may use passive localization or active echolocation. These mappings do not change the original physical signal domain.  
@@ -306,6 +326,11 @@ This section preserves important ideas that require investigation.
 - Which approximation is suitable for irregular caves and long tunnels?
 - What is the per-frame geometry query budget?
 - Which audio assets require streaming versus full decode?
+- Which asset types should use point, area, region-field or recorded-field spatialization?
+- Which waveform features and analysis-window sizes are useful for masking and AI without excessive sidecar size?
+- How will calibrated physical levels be represented separately from digital loudness and authored simulation levels?
+- How should wet/field recordings avoid double reverberation and incorrect point localization?
+- Should Acoustic Cue Tracks be hand-authored, imported or generated and reviewed?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
