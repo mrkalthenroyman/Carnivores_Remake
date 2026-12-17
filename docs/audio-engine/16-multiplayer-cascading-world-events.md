@@ -1,11 +1,11 @@
 # Multiplayer Receiver Perception and Cascading World Events
 
 **Document ID:** CRE-AUDIO-017  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 02, 07, 08, 09, 10, 12, 13 and 15
+**Related:** Documents 02, 07, 08, 09, 10, 12, 13, 15 and 17
 
 > تحدد هذه الوثيقة العلاقة بين الأحداث الفيزيائية المتسلسلة في العالم، وانتشار الصوت والاهتزاز الناتج عنها، والإدراك المختلف لكل لاعب أو مخلوق أو جهاز استشعار. وهي تصور معماري مقترح؛ لا تعني أن نظام الكوارث أو تعدد اللاعبين أو أجهزة القياس قد نُفذت.
 
@@ -287,6 +287,12 @@ Physical arrival → Sensory detection → Classification/recognition → Attent
 
 ---
 
+### 7.5 Heterogeneous propagation fields and sensor-specific channels
+
+لا تفترض نتائج الاستقبال أن كل المناطق أو الترددات أو الوسائط تنقل الإشارة بالمقدار أو الزمن نفسه. يجب أن تستند إلى حقول انتشار متباينة بحسب الوسط والمادة والقناة، مع فصل سرعة الوصول عن التوهين والترشيح الطيفي والانعكاسات. اختلاف سرعة الانتشار وحده لا يجعل الإشارة أعلى أو أوضح.
+
+تستخدم أجهزة الزلازل والاهتزازات القنوات الأرضية/البنيوية المناسبة، ولا تقرأ PCM الخاص باللاعب. ويجب أن تستهلك الاستعلامات الخرائط المجهزة والحالة الديناميكية المشتركة، ثم تطبق حدود الجهاز ومعايرته وعدم يقينه. تفاصيل هذه الحقول وعقد الاستعلام في الوثيقة 17.
+
 ## 8. Runtime cost, event budgets and persistence
 
 الأحداث المتسلسلة قد تنتج عدداً كبيراً من النتائج. يجب أن تكون المحاكاة قابلة للضبط دون إسقاط التحولات الفيزيائية المهمة.
@@ -367,4 +373,4 @@ Physical arrival → Sensory detection → Classification/recognition → Attent
 
 ---
 
-**End of CRE-AUDIO-017 — Version 0.1.0**
+**End of CRE-AUDIO-017 — Version 0.2.0**
