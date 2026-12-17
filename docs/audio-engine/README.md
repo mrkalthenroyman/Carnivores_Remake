@@ -13,6 +13,7 @@
 5. [Project Status and Engineering Log](04-status-and-decision-log.md) — current task state, decisions, observations and open questions.
 6. [Extended Phenomena and Sonification](05-extended-phenomena-and-sonification.md) — planetary/media domains, plasma/seismic/astronomical data, dimensional terminology and optional sonification architecture.
 7. [Fractional Material Acoustics](06-fractional-material-acoustics.md) — limited optional support for porous/fractal material response within a 3D acoustic world.
+8. [Acoustic Preprocessing and Baking](07-acoustic-preprocessing-and-baking.md) — offline map analysis, probes, static acoustic data, runtime lookup and local updates.
 
 ## Document conventions
 
@@ -34,6 +35,7 @@
         04-status-and-decision-log.md
         05-extended-phenomena-and-sonification.md
         06-fractional-material-acoustics.md
+        07-acoustic-preprocessing-and-baking.md
 
 ## Next review focus
 
@@ -43,4 +45,5 @@
 - Decide the first research and prototype tasks before production implementation.
 - Keep extended phenomena and scientific sonification deferred until the core acoustic engine is stable.
 - Evaluate fractional material response as an optional, bounded prototype after the baseline material and geometry interfaces are validated.
+- Review the hybrid bake/load/runtime pipeline and its memory, accuracy and dynamic-invalidation trade-offs.
 
