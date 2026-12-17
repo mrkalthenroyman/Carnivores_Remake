@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.6.0  
+**Version:** 0.7.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -44,7 +44,7 @@
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
-| P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |
+| P20 | Modular Capability and Build/Runtime Selection | عقد الوحدات والاعتماديات، اختيار البناء، التفعيل الآمن وقت التشغيل، وقياس كلفة كل تركيبة | Proposed architecture / Planned |\n| P21 | Data-Driven World Manifests & Sub-Engine Architecture | مخططات العالم والمناطق والمواد، جرد القدرات، التحضير والتخزين المؤقت، وحدود المحركات الفرعية وبوابة تثبيت المعمارية | Proposed architecture / Planned |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -221,6 +221,22 @@
 - compare procedural-only, recorded-only and hybrid modes for quality, CPU, memory and determinism.
 - calibrate/tune using measured or licensed reference recordings; record limitations and do not claim research-grade fidelity without validation.
 
+### P21 — Data-driven world manifests and modular sub-engines
+
+- define versioned schemas for Build Target/Content Set, World, Region/Acoustic Space, Material and capability metadata.
+- define stable capability IDs and the meanings of required, optional and present capabilities.
+- define content inventory and dependency resolution from target worlds/levels/materials/sources/tools.
+- define runtime preparation: parse/validate once at appropriate load boundaries, resolve strings to handles, create immutable snapshots and region/material indices.
+- define region streaming, shared profile handles, memory budgets and resource release rules.
+- define dynamic revision/delta contracts and local cache/bake invalidation after geometry/material/source changes.
+- define data-driven dispatch through registries and typed event/query contracts rather than map-name branches.
+- define minimum Audio Core responsibilities and sub-engine ownership boundaries.
+- define the sub-engine source tree, header/public API policy, dependency DAG and mockable test interfaces.
+- define which sub-engines are separate build targets versus internal source groups; avoid over-fragmentation.
+- define architecture baseline/freeze gate for stable contracts while leaving unvalidated physical models and optimization details extensible.
+- produce valid/invalid example manifests and schema migration tests.
+- verify no file parsing, string lookup, dependency resolution or full-world scan occurs in hot paths.
+
 ### P20 — Modular capability and build/runtime selection
 
 - define one shared source tree with clear Core, optional Feature Modules, Platform Backends, Offline Tools and Content/Data boundaries.
@@ -240,7 +256,7 @@
 - validate dependencies, conflicts, unavailable source generators and declared fallback behavior.
 - test that terrestrial-only content excludes ocean/space-specific modules, while mixed content includes only the capabilities actually required by its worlds.
 - test that region/material applicability prevents unrelated modules from doing work and that actual invocation occurs only when a relevant event/query arrives.
-- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.
+- keep dynamic plugin loading deferred until there is a demonstrated need for a stable plugin ABI.\n- derive an explicit source-level module/folder map from the approved sub-engine boundary document.
 
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
@@ -363,4 +379,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.6.0**
+**End of CRE-AUDIO-004 — Version 0.7.0**
