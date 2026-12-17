@@ -20,6 +20,7 @@
 12. [Environmental Audio Assets and Recorded Soundscapes](11-environmental-audio-assets-and-recorded-soundscapes.md) — virtual environmental sources, recorded composite ambience, offline waveform analysis, calibration, acoustic provenance, and optional AI cue annotations.
 13. [Declarative Source Profiles, Semantic Cues and Hybrid Emitters](12-declarative-source-profiles-and-hybrid-emitters.md) — pre-authored emission/vibration metadata, semantic labels, range hints, and recorded/procedural/hybrid source construction.
 14. [Unified Source Profile Schema and Natural Sound Generation Models](13-unified-source-profile-and-natural-sound-generation.md) — a versioned data contract plus physical-inspired models for weapon transients, creature vocalizations, rivers, liquids and volcanic sources.
+15. [Modular Capabilities, Build Configuration and Runtime Feature Selection](14-modular-capabilities-build-and-runtime-selection.md) — one source tree, optional modules, build-time inclusion, runtime activation, dependencies, lifecycle safety and feature presets.
 
 ## Document conventions
 
@@ -48,6 +49,7 @@
         11-environmental-audio-assets-and-recorded-soundscapes.md
         12-declarative-source-profiles-and-hybrid-emitters.md
         13-unified-source-profile-and-natural-sound-generation.md
+        14-modular-capabilities-build-and-runtime-selection.md
 
 ## Next review focus
 
@@ -65,4 +67,5 @@
 - Review recorded soundscape source types, offline feature extraction, dBFS/LUFS versus calibrated SPL, dry/wet provenance, region fields, and optional AI cue tracks.
 - Review the Acoustic Source Profile contract, semantic cue interpretation, vibration channels, authoring range hints, and recorded/procedural/hybrid emitters.
 - Review the unified schema, profile/instance data split, unit validation, and natural source-model strategies for transients, biological calls, flowing liquids and volcanic phenomena.
+- Review the one-source-tree/module architecture, build-time feature manifest, runtime activation lifecycle, dependency validation, and measured cost of inactive/built-out modules.
 
