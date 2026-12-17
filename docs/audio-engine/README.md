@@ -64,6 +64,10 @@
         19-world-hazard-evidence-and-warning-contract.md
         20-emergent-world-events-and-shared-evidence.md
         21-world-event-investigation-and-ai-decision-provenance.md
+        18-hazard-early-warning-and-biological-sensing.md
+        19-world-hazard-evidence-and-warning-contract.md
+        20-emergent-world-events-and-shared-evidence.md
+        21-world-event-investigation-and-ai-decision-provenance.md
 
 ## Next review focus
 
