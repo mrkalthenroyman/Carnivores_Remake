@@ -25,7 +25,7 @@
 17. [Multiplayer Receiver Perception and Cascading World Events](16-multiplayer-cascading-world-events.md) — shared event causality, secondary physical/acoustic events, per-player hearing outcomes, multiplayer authority and acoustic-map-assisted instruments.
 18. [Heterogeneous Propagation Fields and Acoustic Sensor Queries](17-heterogeneous-propagation-fields-and-sensor-queries.md) — medium-specific wave propagation, arrival time versus attenuation, spectral filtering, sparse spatial fields and shared sensor queries.
 19. [Hazard Early Warning and Biological Environmental Sensing](18-hazard-early-warning-and-biological-sensing.md) — reuse of world-state variables and propagation fields for multi-hazard alerts, sensor confidence/localization, creature environmental perception and locomotion-derived stimuli.
-20. [World Hazard Evidence and Warning Contract](19-world-hazard-evidence-and-warning-contract.md) — common evidence/provenance records, long-term probabilities, rolling forecasts, early warnings, sudden-incident detection and receiver-specific data access.
+20. [World Hazard Evidence and Warning Contract](19-world-hazard-evidence-and-warning-contract.md) — common evidence/provenance records, long-term probabilities, rolling forecasts, early warnings, sudden-incident detection and receiver-specific data access.\n21. [Emergent World Events and Shared Evidence Reuse](20-emergent-world-events-and-shared-evidence.md) — one authoritative world state, bounded derived observations, unplanned causal events, physical pressure/vibration/load boundaries and event investigation.
 
 ## Document conventions
 
@@ -79,6 +79,6 @@
 - Review causal world-event lineage, World Physics/acoustic coupling, secondary events, multi-player receiver-specific perception and the authority/client boundary.
 - Review heterogeneous propagation fields: medium-specific arrival speed, attenuation, spectral filtering, boundary interaction, dynamic overlays, and modality-specific sensor queries.
 - Review shared hazard-state ownership, multimodal early-warning evidence/confidence, sensor localization limits, creature environmental sensing and locomotion-derived footsteps/vibrations.
-- Review World Hazard Evidence records, long-term versus short-term forecast horizons, post-onset early warning, sudden-incident detection, and common evidence with receiver-specific access.
+- Review World Hazard Evidence records, long-term versus short-term forecast horizons, post-onset early warning, sudden-incident detection, and common evidence with receiver-specific access.\n- Review single-source world-state reuse, derived observation lifetimes, emergent causal event transitions, pressure/vibration/load coupling and after-event causality diagnostics.
 - Review acoustic-map-assisted instruments, live measurement inputs, sensor limitations and uncertainty.
 
