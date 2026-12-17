@@ -1,7 +1,7 @@
 # Receiver-Dependent Hearing, Spectral Perception and Acoustic Sensor Devices
 
 **Document ID:** CRE-AUDIO-010  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Proposed architecture / Draft  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -359,7 +359,15 @@
 
 ---
 
-## 17. Individual variation and perceptual state
+## 17. Individual variation and perceptual state\n\n## 18. Sensor observations and early-warning interpretation
+
+يجب فصل قياس المستشعر عن تقدير الخطر وعن واجهة التحذير. الجهاز يلتقط إشارة حية في قناته ونطاقه، ثم يمكن لنظام أعلى دمجها مع world-state variables مثل مستوى الماء أو المطر أو الرياح أو الثلج أو النشاط الجيولوجي إذا كانت متاحة. لا ينشئ Audio Engine نسخة من هذه المتغيرات ولا يدعي قياساً لا يوفره المستشعر.
+
+تستخدم أجهزة الإنذار profiles لمعايرة القياس والحساسية والضوضاء والنطاق ومعدل التحديث، بينما تستخدم منظومة التقدير confidence وhistory وbaselines ومؤشرات متعددة لتجنب الاعتماد على عينة منفردة. يجب أن تفرق الواجهة بين anomaly وpossible hazard وimminent hazard وconfirmed event، مع عدم عرض دقة مكانية/زمنية أعلى مما تسمح به الأجهزة والبيانات.
+
+يمكن للجهاز المحمول أن يعطي detection أو bearing أو sector دون أن يحدد موقع المصدر بدقة. يحتاج localization الأقوى إلى مصفوفة أو عدة محطات أو timing/direction inputs كافية. خريطة الانتشار تساعد على تفسير المسارات، لكنها لا تعوض القياسات المفقودة. التفاصيل في الوثيقة 18.
+
+
 
 لا يعني أن جميع أفراد النوع الواحد يمتلكون HearingProfile متطابقاً، ولا أن الفروق الفردية كلها يجب أن توضع داخل منحنى الحساسية. يجب فصل:
 - Stable hearing traits: الحساسية والعتبات البيولوجية طويلة الأمد.
@@ -372,4 +380,4 @@
 
 ---
 
-**End of CRE-AUDIO-010 — Version 0.2.0**
+**End of CRE-AUDIO-010 — Version 0.3.0**
