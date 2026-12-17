@@ -17,6 +17,7 @@
 9. [ECS, DOD and World Acoustics](08-ecs-data-oriented-world-acoustics.md) — persistent world events, creature hearing, regional streaming and player-independent simulation.
 10. [Receiver Hearing and Acoustic Sensors](09-receiver-hearing-and-acoustic-sensors.md) — frequency-dependent hearing, species-specific perception, environmental masking and player sensor devices.
 11. [Individual Perception and Cross-Modal Sensing](10-individual-perception-and-cross-modal-sensing.md) — individual traits, attention, habituation, acoustic learning, sonar, and audio/visual sensory remapping.
+12. [Environmental Audio Assets and Recorded Soundscapes](11-environmental-audio-assets-and-recorded-soundscapes.md) — virtual environmental sources, recorded composite ambience, offline waveform analysis, calibration, acoustic provenance, and optional AI cue annotations.
 
 ## Document conventions
 
@@ -42,6 +43,7 @@
         08-ecs-data-oriented-world-acoustics.md
         09-receiver-hearing-and-acoustic-sensors.md
         10-individual-perception-and-cross-modal-sensing.md
+        11-environmental-audio-assets-and-recorded-soundscapes.md
 
 ## Next review focus
 
@@ -56,4 +58,5 @@
 - Review receiver-specific spectral sensitivity, masking, and in-game sensor devices without coupling them to world emission or creature hearing.
 - Review stable individual hearing traits separately from attention, habituation, learning, and AI response.
 - Review passive localization versus active sonar, plus sensor-limited audio/visual cross-modal presentation in special regions.
+- Review recorded soundscape source types, offline feature extraction, dBFS/LUFS versus calibrated SPL, dry/wet provenance, region fields, and optional AI cue tracks.
 
