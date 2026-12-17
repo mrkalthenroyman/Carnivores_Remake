@@ -42,6 +42,7 @@
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
 | ECS/DOD world acoustics | Proposed / Planned | World-centric events and independent AI perception specified; no implementation |
 | Receiver-specific hearing and sensors | Proposed / Planned | Spectral hearing profiles, per-listener detection and device-based signal translation specified; no implementation |
+| Individual perception and cross-modal sensing | Proposed / Planned | Individual attention, habituation, learning, active/passive acoustic localization and sensory remapping specified; no implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -106,6 +107,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | HEAR-003 | Define masking and local noise summaries | Planned | Frequency-dependent environmental noise and temporal masking |
 | HEAR-004 | Define player acoustic sensor profiles | Planned | Sensor bandwidth, sensitivity, noise floor, dynamic range and directionality |
 | HEAR-005 | Prototype inaudible-signal translation modes | Deferred | Translate captured signals to audio/visual/haptic representations without altering world physics |
+| INDIV-001 | Separate stable hearing traits from current attention state | Planned | Same-species individuals may differ without conflating acuity and vigilance |
+| INDIV-002 | Define habituation and novelty response | Planned | Repeated stable sounds may lose salience; meaningful deviations restore attention |
+| INDIV-003 | Define acoustic familiarity and recognition memory | Planned | Experienced listeners distinguish learned soundscape patterns without supernatural range increases |
+| XMOD-001 | Define acoustic-to-visual sensor mapping | Planned | Direction/source overlays preserve sensor uncertainty and capture limits |
+| XMOD-002 | Define optical-to-audio sensor mapping | Planned | Sound representation is derived only from captured optical features |
+| XMOD-003 | Distinguish passive localization and active sonar | Planned | Active pulses and their exposure/echo limits are modeled explicitly |
+| XMOD-004 | Define environment-specific modality effectiveness | Planned | Absorption, masking, no-medium and low-visibility conditions affect sensors separately |
 
 ## 4. Completed work evidence
 
@@ -121,6 +129,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 
 - Added the acoustic preprocessing/baking specification and linked it to the master design, geometry contract, roadmap and README.
 - Added receiver-dependent hearing and acoustic sensor specification: spectral source signatures, environment-dependent propagation, distinct listener profiles, masking and player-only sensor translation.
+- Added individual perception and cross-modal sensing specification: stable individual traits, attention/vigilance, habituation, acoustic learning, passive/active localization, and bounded audio/visual remapping.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -201,6 +210,18 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Represent source emission, environmental propagation, receiver response and perceptual/output mapping as separate stages. Use frequency-dependent source and path descriptions, independent biological hearing profiles for player and creatures, and separate sensor profiles for in-game devices. Detection must be evaluated per receiver and account for masking, sensitivity, duration and direction where supported. Devices may translate captured inaudible signals into audio/visual/haptic output but must not change world emission, propagation or creature hearing.  
 **Reason:** The same physical event may be detected by one listener and missed by another; a player device is a bounded measuring instrument, not a magical change to the world or to biological hearing.
 
+### DEC-014 — Separate individual traits, attention, habituation and learned recognition
+
+**Status:** Proposed architecture  
+**Decision:** Model stable biological hearing capability, temporary attentional/vigilance state, habituation/novelty response, learned acoustic familiarity, and AI interpretation/action as distinct layers. Individuals of the same species and age may differ in baseline traits and in their current state. Familiarity improves recognition of known sound patterns; it does not automatically increase physical hearing range or sensitivity. A detected event may be ignored or interpreted without triggering a reaction.  
+**Reason:** Natural behavioral diversity requires more than a single hearing statistic. Separating these factors makes behavior explainable, testable and tunable.
+
+### DEC-015 — Cross-modal sensing preserves the original physical signal domain
+
+**Status:** Proposed architecture  
+**Decision:** Permit sensor/creature mappings from acoustic information to visual/haptic output and from optical information to audio-like representations. Treat these as sensing, feature extraction and sonification/visualization, not as physical conversion of light into pressure waves or sound into light in the world. Distinguish passive acoustic localization from active echolocation/sonar; model emitted pulses, usable echoes, medium requirements, absorption, noise and the possibility that pulses reveal the emitter.  
+**Reason:** Environment-specific sensory strategies can add meaningful gameplay while preserving physical causality and honest sensor limitations.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -253,6 +274,18 @@ This section preserves important ideas that require investigation.
 **Action:** Define spectral source profiles, frequency-dependent propagation summaries, listener response curves, masking and bounded sensor profiles with documented translation to player-readable output.  
 **Status:** Proposed architecture; see document 09.
 
+### OBS-009 — Individual sensory diversity and acoustic familiarity
+
+**Observation:** Individuals of the same species and age may vary in hearing traits, vigilance, task load, habituation and experience. An experienced resident may distinguish familiar environmental patterns that a newcomer cannot classify, even when both receive comparable acoustic signals.  
+**Action:** Separate stable hearing traits from current attention, habituation, learned recognition and AI response policy; test each layer independently.  
+**Status:** Proposed architecture; see document 10.
+
+### OBS-010 — Cross-modal perception and environment-specific sensory strategies
+
+**Observation:** Low visibility, strong masking, highly absorptive spaces or lack of an acoustic medium may favor different sensing strategies. Acoustic information may be visualized; optical information may be sonified; some creatures may use passive localization or active echolocation. These mappings do not change the original physical signal domain.  
+**Action:** Define modality-specific sensor inputs, mapping profiles, uncertainty and environment limits. Distinguish anechoic/high-absorption spaces from vacuum/no-medium conditions.  
+**Status:** Proposed architecture; see document 10.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -265,6 +298,10 @@ This section preserves important ideas that require investigation.
 - Should source and receiver response profiles use continuous curves, lookup tables or hybrid representations?
 - Which species-specific hearing ranges and threshold curves can be grounded in references, and which are deliberate gameplay choices?
 - Which acoustic sensor devices and inaudible-signal translation modes belong in the initial gameplay scope?
+- What minimal individual-attention and habituation model produces believable reactions without becoming a costly neural simulation?
+- How should learned acoustic familiarity and memory decay be represented and bounded?
+- Which regions should support active sonar, passive localization, acoustic-to-visual or optical-to-audio strategies?
+- How should uncertainty be presented when sensors localize sources through snow, fog, reflections or strong absorption?
 - How will World Engine expose spaces and portals?
 - Which approximation is suitable for irregular caves and long tunnels?
 - What is the per-frame geometry query budget?
