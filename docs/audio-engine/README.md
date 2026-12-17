@@ -2,7 +2,7 @@
 
 **Project:** Carnivores Remake  
 **Documentation set:** CRE-AUDIO  
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ## Start here
 
@@ -16,7 +16,7 @@
 8. [Acoustic Preprocessing and Baking](07-acoustic-preprocessing-and-baking.md) — offline map analysis, probes, static acoustic data, runtime lookup and local updates.
 9. [ECS, DOD and World Acoustics](08-ecs-data-oriented-world-acoustics.md) — persistent world events, creature hearing, regional streaming and player-independent simulation.
 10. [Receiver Hearing and Acoustic Sensors](09-receiver-hearing-and-acoustic-sensors.md) — frequency-dependent hearing, species-specific perception, environmental masking and player sensor devices.
-11. [Individual Perception and Cross-Modal Sensing](10-individual-perception-and-cross-modal-sensing.md) — individual traits, attention, habituation, acoustic learning, sonar, and audio/visual sensory remapping.
+11. [Individual Perception and Cross-Modal Sensing](10-individual-perception-and-cross-modal-sensing.md) — individual traits, attention, habituation/sensitization, episodic acoustic memory, learned patterns/associations, social cues, sonar, and audio/visual sensory remapping.
 12. [Environmental Audio Assets and Recorded Soundscapes](11-environmental-audio-assets-and-recorded-soundscapes.md) — virtual environmental sources, recorded composite ambience, offline waveform analysis, calibration, acoustic provenance, and optional AI cue annotations.
 13. [Declarative Source Profiles, Semantic Cues and Hybrid Emitters](12-declarative-source-profiles-and-hybrid-emitters.md) — pre-authored emission/vibration metadata, semantic labels, range hints, and recorded/procedural/hybrid source construction.
 14. [Unified Source Profile Schema and Natural Sound Generation Models](13-unified-source-profile-and-natural-sound-generation.md) — a versioned data contract plus physical-inspired models for weapon transients, creature vocalizations, rivers, liquids and volcanic sources.
@@ -83,4 +83,5 @@
 - Review World Hazard Evidence records, long-term versus short-term forecast horizons, post-onset early warning, sudden-incident detection, and common evidence with receiver-specific access.
 - Review single-source world-state reuse, derived observation lifetimes, emergent causal event transitions, pressure/vibration/load coupling and after-event causality diagnostics.
 - Review acoustic-map-assisted instruments, live measurement inputs, sensor limitations and uncertainty.
+- Review receiver-local acoustic memory: unknown-source traces, salience-weighted retention, individual divergence, uncertain retrieval, and social cues that do not imply hearing the original event.
 
