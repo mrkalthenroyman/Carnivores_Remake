@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.7.0  
+**Version:** 1.8.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-18
 
@@ -373,6 +373,17 @@
 - define event-triggered capture, ring-buffer budgets, persistence tiers, trace sampling and deterministic replay/version requirements.
 - verify incomplete evidence, contradictory hypotheses, decision-bug diagnosis, causal uncertainty, different audience views and bounded overhead.
 
+### P30 — Acoustic World Information and Multi-Consumer Data Architecture
+
+- consolidate the shared information lifecycle from world facts/events through emissions, propagation, receiver observations, individual memories, AI decisions, investigation and presentation.
+- define authoritative ownership for world/map/environment/physics, acoustic propagation, receivers, creature/player memory, AI decisions and investigator hypotheses.
+- define consumer-specific information views for map/content tools, World Simulation, developer diagnostics, player/equipment and creature receivers.
+- ensure all consumers reuse common IDs, handles/snapshots, provenance, time windows and revisions without duplicating physical/world simulation.
+- define offline baking and map-tool feedback separately from runtime live measurements and dynamic overlays.
+- define persistent state/event history for inactive regions, streaming/LOD updates and re-entry without replaying historical PCM.
+- distinguish world truth, derived observations, estimates, memory, hypotheses and presentation; prevent knowledge leakage between audiences.
+- verify same-world-source/multiple-consumer consistency, permissions, stale-data invalidation, bounded storage/query costs and inactive-region evolution.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -494,4 +505,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.7.0**
+**End of CRE-AUDIO-004 — Version 1.8.0**
