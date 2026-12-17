@@ -1,11 +1,11 @@
 # Hazard Early Warning and Biological Environmental Sensing
 
 **Document ID:** CRE-AUDIO-019  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed architecture / pre-implementation design  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
-**Related:** Documents 08, 09, 15, 16 and 17
+**Related:** Documents 08, 09, 15, 16, 17 and 19
 
 > تحدد هذه الوثيقة كيف يمكن إعادة استخدام حالة العالم وحقول الانتشار والقياسات المشتركة لبناء أنظمة إنذار مبكر للاعب، وكيف تستفيد المخلوقات من الإشارات البيئية والحركة المحيطة. وهي مواصفة معمارية مقترحة؛ لا تعني أن أنظمة الأخطار أو أجهزة الإنذار أو سلوك المخلوقات قد نُفذت.
 
@@ -88,6 +88,18 @@
 يجب أن تكون نتائج كل مرحلة قابلة للفحص، حتى نعرف هل الخطأ جاء من محاكاة العالم أو انتقال الإشارة أو الجهاز أو تصنيف الخطر.
 
 ---
+
+## 3.1 Long-term probabilities, forecasts and early warning are distinct
+
+تساعد حركة الصفائح ومعدلات انزلاق الصدوع والسجل الجيولوجي في تقييم احتمال الخطر الزلزالي على مدى طويل، لكنها لا تسمح حالياً بتحديد يوم وساعة وموقع ومقدار زلزال مستقبلي بدقة موثوقة. ويجب التمييز بين long-term hazard probability وaftershock forecasts والإنذار الزلزالي المبكر الذي يبدأ بعد وقوع الزلزال ورصد موجاته الأولى.
+
+في المقابل، يمكن لبعض البراكين إظهار فترات unrest تسمح بتحديث forecasts احتمالية من عدة قنوات مراقبة، مثل seismicity وتشوه الأرض والغازات والحرارة والهيدرولوجيا. تظل هذه التوقعات احتمالية وقابلة للتغير، ولا تعني أن الثوران مؤكد.
+
+توضح الوثيقة 19 العقد الموحد للأدلة والاحتمالات ونوافذ التوقع والإنذارات والحوادث المفاجئة.
+
+## 3.2 Sudden events with no detectable precursor
+
+قد يقع اصطدام أو انفجار أو انهيار أو يظهر مخلوق غير معروف دون أي precursor يمكن الاعتماد عليه. يجب ألا يعرض النظام إنذاراً مسبقاً بلا دليل. عند بدء الحدث، ينشر World Event جديداً، وتلتقطه الأجهزة والمخلوقات وفق القنوات والحساسية، ويعمل incident-detection/response path حتى لو لم يوجد forecast سابق.
 
 ## 4. Different hazards need different evidence
 
@@ -341,7 +353,7 @@ World/AI Simulation يقرر السلوك؛ أما Audio/Propagation فيقدم 
 
 ---
 
-## 13. Research notes and reference material
+## 14. Research notes and reference material\n\nالعقد الموحد للأدلة والتوقع والإنذار والحوادث غير المتوقعة في الوثيقة 19.
 
 المراجع التالية تدعم حدود النماذج الواقعية، ولا تفرض أن تحاكي اللعبة كل تفاصيل الأنظمة الحقيقية:
 
@@ -355,4 +367,4 @@ World/AI Simulation يقرر السلوك؛ أما Audio/Propagation فيقدم 
 
 ---
 
-**End of CRE-AUDIO-019 — Version 0.1.0**
+**End of CRE-AUDIO-019 — Version 0.2.0**
