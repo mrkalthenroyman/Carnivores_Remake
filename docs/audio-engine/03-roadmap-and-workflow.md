@@ -37,6 +37,7 @@
 | P10 | AI Perception | Stimulus صوتي مستقل عن خرج اللاعب | Planned |
 | P11 | Diagnostics & Optimization | profiler وcapture وoffline tests | Planned |
 | P12 | Platform Expansion | Android backend والتحقق | Deferred |
+| P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 
 يمكن إعادة ترتيب بعض المراحل عند ظهور اعتماد تقني، لكن يجب تسجيل السبب.
 
@@ -140,6 +141,15 @@
 - native device/output adapter.
 - mobile memory and power budgets.
 - parity and fallback tests.
+
+### P13 — Extended phenomena and sonification (optional)
+- distinguish physical acoustic waves from instrument measurements and derived data.
+- define a domain-adapter contract.
+- define a documented, deterministic sonification mapping schema.
+- preserve units, provenance, time scaling and frequency scaling.
+- prototype one sample dataset only after the core engine is stable.
+- keep plasma/EM/astronomical sonification outside the physical propagation solver.
+- evaluate whether the feature belongs in the reusable engine, a tool, or a separate plugin.
 
 ## 4. Standard task lifecycle
 
