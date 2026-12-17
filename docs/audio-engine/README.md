@@ -22,7 +22,7 @@
 14. [Unified Source Profile Schema and Natural Sound Generation Models](13-unified-source-profile-and-natural-sound-generation.md) — a versioned data contract plus physical-inspired models for weapon transients, creature vocalizations, rivers, liquids and volcanic sources.
 15. [Modular Capabilities, Build Configuration and Runtime Feature Selection](14-modular-capabilities-build-and-runtime-selection.md) — one source tree, optional modules, build-time inclusion, runtime activation, dependencies, lifecycle safety and feature presets.
 16. [Data-Driven World Capabilities and Modular Audio Sub-Engines](15-data-driven-world-capabilities-and-subengines.md) — versioned world/region/material manifests, content-driven build resolution, load-once preparation, streaming and local invalidation, plus shared Core and specialized sub-engine source structure.
-17. [Multiplayer Receiver Perception and Cascading World Events](16-multiplayer-cascading-world-events.md) — shared event causality, secondary physical/acoustic events, per-player hearing outcomes, multiplayer authority and acoustic-map-assisted instruments.
+17. [Multiplayer Receiver Perception and Cascading World Events](16-multiplayer-cascading-world-events.md) — shared event causality, secondary physical/acoustic events, per-player hearing outcomes, multiplayer authority and acoustic-map-assisted instruments.\n18. [Heterogeneous Propagation Fields and Acoustic Sensor Queries](17-heterogeneous-propagation-fields-and-sensor-queries.md) — medium-specific wave propagation, arrival time versus attenuation, spectral filtering, sparse spatial fields and shared sensor queries.
 
 ## Document conventions
 
@@ -73,6 +73,6 @@
 - Review the unified schema, profile/instance data split, unit validation, and natural source-model strategies for transients, biological calls, flowing liquids and volcanic phenomena.
 - Review the one-source-tree/module architecture, content-driven build inclusion, runtime activation, region/material applicability, demand-driven invocation, offline-only preprocessing and measured costs for inactive capabilities.
 - Review the World/Region/Material manifest schemas, content inventory resolver, load-once runtime preparation, local invalidation, sub-engine ownership map and architecture baseline gate.
-- Review causal world-event lineage, World Physics/acoustic coupling, secondary events, multi-player receiver-specific perception and the authority/client boundary.
+- Review causal world-event lineage, World Physics/acoustic coupling, secondary events, multi-player receiver-specific perception and the authority/client boundary.\n- Review heterogeneous propagation fields: medium-specific arrival speed, attenuation, spectral filtering, boundary interaction, dynamic overlays, and modality-specific sensor queries.
 - Review acoustic-map-assisted instruments, live measurement inputs, sensor limitations and uncertainty.
 
