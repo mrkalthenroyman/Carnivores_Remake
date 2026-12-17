@@ -1,9 +1,9 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.5.0  
+**Version:** 1.6.0  
 **Status:** Active planning document  
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ---
 
@@ -40,7 +40,7 @@
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
-| P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والتعلم الصوتي، السونار، والتحويل بين السمع والبصر | Proposed architecture / Research later |
+| P16 | Individual Perception & Cross-Modal Sensing | الانتباه والتعوّد والذاكرة الصوتية الحدثية والأنماط/الارتباطات المكتسبة والاستجابة الفردية والإشارات الاجتماعية والسونار والتحويل بين الحواس | Proposed architecture / Research later |
 | P17 | Environmental Asset Analysis & Recorded Soundscapes | تحليل الملفات المسجلة، المصادر البيئية الافتراضية والموزعة، المعايرة، ووسوم الأحداث الصوتية | Proposed architecture / Research later |
 | P18 | Declarative Source Profiles & Hybrid Emitters | توصيف الانبعاث والاهتزاز والوسوم الدلالية، واختيار التسجيل أو التوليد أو المزج الهجين | Proposed architecture / Research later |
 | P19 | Natural Source Modeling & Procedural Synthesis | نماذج انبعاث مختزلة للأسلحة والنداءات البيولوجية والمياه والحمم مع معايرة وقياس | Proposed architecture / Research later |
@@ -350,6 +350,18 @@
 - add event-causality diagnostics that explain known evidence and uncertainty after an unexpected result.
 - verify no duplicate world state, stale derived observations, scripted-only dependencies, or false causal attribution.
 
+### P28 — Individual Acoustic Event Memory and Learned Creature Response
+
+- separate world-event history from each creature's receiver-local memory; no memory is created merely because an event exists globally.
+- define the stages of signal arrival, sensory detection, attention, encoding, retention, retrieval, recognition and AI response.
+- represent an episodic acoustic trace with compressed features, time/context, confidence and salience; do not store full PCM recordings for every creature.
+- allow source identity to remain unknown even when an acoustic pattern is remembered; do not leak world-event cause or source tags that the creature did not perceive.
+- distinguish transient sensory traces, episodic event memories, generalized acoustic pattern memories and learned associations with outcomes.
+- define individual-specific retention, retrieval, forgetting/interference, habituation and sensitization without using age alone as the memory-strength rule.
+- separate memory retrieval from AI decisions such as ignoring, vigilance, avoidance, flight, investigation, tracking and social warning.
+- model observed herd panic/alarm posture as a social cue independent of hearing or remembering the original event.
+- verify old high-salience memory versus recent low-salience exposure, conspecific divergence, ambiguous pattern matches, social cues without original hearing and bounded deterministic memory updates.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -471,4 +483,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.5.0**
+**End of CRE-AUDIO-004 — Version 1.6.0**
