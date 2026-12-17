@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.9.0  
+**Version:** 1.0.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v0.9.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v1.5.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -48,7 +48,7 @@
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
 | Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |
-| Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |
+| Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |\n| Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed acoustic map preparation, and separation of world events, propagation, receiver detection and player output documented; no scheduler implementation |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -92,7 +92,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DATA-004 | Define data-driven event/query dispatch and hot-path constraints | Planned | Capability registry and typed request contracts; no repeated parsing, string lookup or full-world scans per frame |
 | SUB-001 | Define Audio Core responsibilities and sub-engine ownership map | Planned | Shared lifecycle/resources/mixer/output with specialized source, propagation, material, spaces, receiver, DSP and offline modules |
 | SUB-002 | Define sub-engine source tree, dependency DAG and public/internal interfaces | Planned | Clear file ownership, mockable interfaces, standalone tests and no dependency cycles |
-| ARCH-004 | Establish architecture baseline review gate before production implementation | Planned | Review stable contracts, schemas, ownership, dependencies, lifecycle, failure paths, tests and budgets while keeping research models extensible |
+| ARCH-004 | Establish architecture baseline review gate before production implementation | Planned | Review stable contracts, schemas, ownership, dependencies, lifecycle, failure paths, tests and budgets while keeping research models extensible |\n| SUB-003 | Define cooperative sub-engine task scheduling and result protocol | Planned | Typed work items, priorities/deadlines, immutable inputs, task IDs, revision-tagged results, cancellation, back-pressure and deterministic commit points |\n| SUB-004 | Define worker ownership and cross-sub-engine synchronization rules | Planned | No direct writes to another module's private state; Runtime integrates results through shared contracts outside Audio Callback |\n| BAKE-007 | Define static acoustic map cooking/bake package | Planned | Precompute geometry/material/space/probe summaries offline, attach hashes/revisions and validate at load |\n| BAKE-008 | Define runtime prepared-map loading, sparse representation and memory budgets | Planned | Load compact global indices, stream region data, share immutable profiles, and measure peak memory |\n| BAKE-009 | Define local invalidation for dynamic world changes | Planned | Revision/delta updates only affected region/material/portal/source caches and bake dependencies |\n| EVT-001 | Formalize event occurrence, propagation and receiver-specific arrival/detection | Planned | Preserve one world event independently of player presence; evaluate distinct arrivals and detection results per receiver |\n| EVT-002 | Separate world stimulus/perception from player PCM rendering/output | Planned | AI/creature stimuli never depend on player mute, camera or PCM generation; render only the player's received result |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -310,6 +310,24 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Before beginning production feature implementation, review and baseline the stable architecture contracts: Core ownership, sub-engine map, dependency direction, public interfaces, data schemas, capability semantics, build/runtime lifecycle, streaming/cache invalidation, threading/resource ownership, fallbacks, build matrix and acceptance tests. Do not freeze research-dependent physical equations, unvalidated model parameters or premature low-level data layouts; keep those versioned and extensible, and allow prototypes to test them without silently turning them into production contracts. Any change to a baselined contract requires an explicit change record and schema/interface migration plan where applicable.  
 **Reason:** Stable interfaces should be designed once and extended rather than repeatedly rewritten, while unproven scientific and performance details must remain open to evidence.
 
+### DEC-025 — Cooperative sub-engine workers with shared Runtime coordination
+
+**Status:** Proposed architecture  
+**Decision:** Sub-engines may execute independent tasks in parallel under a shared Audio Runtime/Task Scheduler. Each module retains ownership of its implementation and private state, receives typed immutable inputs or lifetime-safe handles, and returns revision-tagged result messages. Runtime coordinates dependencies, priorities, deadlines, cancellation, validation, deterministic commit points and routing of results. This is cooperative decentralized execution within one process, not a peer-to-peer network across machines. No module writes directly into another module's private state or World ECS. General worker tasks never block Audio Callback.  
+**Reason:** This permits specialized systems to work independently and concurrently while preserving consistent ownership, synchronization, deterministic behavior and real-time safety.
+
+### DEC-026 — Precomputed static acoustic map data with sparse runtime preparation
+
+**Status:** Proposed architecture  
+**Decision:** Prefer computing static geometry/material/acoustic-space data during offline content cooking/baking, then validate and load compact manifests/indices/region data at runtime. Do not assume a dense record for every world coordinate. Select region, portal, material and adaptive/sparse probe representations according to geometry complexity and benchmark results. Use compression, shared immutable profiles, region streaming, bounded caches and local revision-based invalidation. Dynamic entities, moving barriers, excavation, flowing media and new events remain runtime inputs and update affected regions only. A valid bake must identify its source geometry/material hashes and schema/baker/model versions.  
+**Reason:** Reusing static precomputed results avoids repeated analysis and large per-frame scans, while sparse/streamed data controls working memory and local invalidation preserves correctness in a dynamic world.
+
+### DEC-027 — World events, propagation, receiver detection and player output are separate
+
+**Status:** Proposed architecture  
+**Decision:** Represent event occurrence as a world fact independent of player presence, camera visibility or player output. Propagation advances event/signal summaries through the world over time. Each receiver then gets its own arrival result and detection/recognition outcome according to location, modality, hearing/sensor profile, masking and attention; AI/Gameplay owns the reaction decision. Player rendering independently generates/mixes only the signal arriving at the player. Player Master/Mute/output-device state must not alter event occurrence, propagation or creature perception. Do not generate PCM for every world event or every distant receiver when a compact stimulus/propagation representation is sufficient.  
+**Reason:** The player is one receiver among many, not the cause or center of world simulation. Distant low-level sound may reach the player while nearby creatures receive stronger stimuli, and events must still affect creatures when the player cannot hear them.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -434,6 +452,22 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; documented in document 15 and integrated into main specification v1.4.0. No data resolver, runtime module registry, dispatcher or sub-engine implementation exists.
 
+### OBS-019 — Sub-engines should cooperate through scheduled tasks and revision-safe results
+
+**Observation:** Specialized sub-engines need independent ownership and may run on separate workers, but uncoordinated direct calls/writes create races, stale state and dependency cycles. A shared scheduler can dispatch independent work and integrate results using immutable inputs, task IDs, revisions, timestamps and commit rules.
+
+**Action:** Define task classes/priorities, dependency graph, result messages, cancellation/back-pressure, deterministic commit points, and worker ownership boundaries. Keep Audio Callback isolated from general worker completion.
+
+**Status:** Proposed architecture; documented in document 15 v0.3.0 and main specification v1.5.0. No task scheduler or worker/result protocol is implemented.
+
+### OBS-020 — World events exist independently of player audibility and rendering
+
+**Observation:** A sound event can occur far from the player, propagate through the world, and be detected by nearby creatures even if the player hears nothing. The same event may reach the player only as a faint distant residue. Event occurrence, propagation, receiver arrival/detection, AI reaction and player PCM output are distinct states and must not be controlled by one player-centric audibility flag.
+
+**Action:** Preserve a world event/stimulus record, propagate compact summaries over the relevant region/medium model, evaluate each receiver independently, and branch player rendering separately. Maintain player-independent simulation LOD and event persistence for unloaded/dormant regions.
+
+**Status:** Proposed architecture; expanded in document 08 v0.3.0 and document 15 v0.3.0. No propagation/event runtime is implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -519,4 +553,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.9.0**
+**End of CRE-AUDIO-005 — Version 1.0.0**
