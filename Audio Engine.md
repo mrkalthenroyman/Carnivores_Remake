@@ -2,7 +2,7 @@
 # Technical Design Specification
 
 **Document ID:** CRE-AUDIO-001  
-**Version:** 1.3.0 — Capability Inclusion, Scoped Activation and Demand-driven Invocation  
+**Version:** 1.4.0 — Data-Driven Capabilities and Modular Sub-Engines  
 **Status:** Draft for review  
 **Last updated:** 2026-12-17  
 **Implementation language:** C (exact language standard to be selected after toolchain review)  
@@ -48,7 +48,7 @@
 - 11 — Environmental Audio Assets and Recorded Soundscapes: الملفات البيئية المسجلة/المركبة، التحليل الفني والطيفي والزمني، المصادر الافتراضية الموزعة، المعايرة، ووسوم الأحداث الاختيارية للذكاء الاصطناعي.
 - 12 — Declarative Acoustic Source Profiles, Semantic Cues and Hybrid Emitters: ملفات توصيف الانبعاث والاهتزاز والنطاق المكاني والوسوم الدلالية، مع بناء المصادر بالتسجيل أو التوليد الإجرائي أو المزج الهجين.
 - 13 — Unified Acoustic Source Profile Schema and Natural Sound Generation Models: عقد بيانات موحد قابل للتحقق، والفصل بين Profile الثابت وحالة المصدر، ونماذج توليد طبيعية مختلفة للأسلحة ونداءات المخلوقات والمياه والحمم.
-- 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.
+- 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection: قاعدة مصدرية موحدة، وحدات مستقلة اختيارية، واختيار المميزات أثناء البناء والتشغيل وعلى مستوى المصدر/المنطقة.\n- 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines: manifests قائمة على البيانات للعوالم والمناطق والمواد، وتحضير البيانات مرة وإعادة استخدامها، وبنية Core ومحركات فرعية متخصصة.
 
 ---
 
@@ -153,7 +153,7 @@
 | Individual Perception | الانتباه واليقظة والتعوّد والتعلم الصوتي والذاكرة الفردية، بالتكامل مع AI/Gameplay |
 | Cross-Modal Sensing | تحويل معلومات الصوت إلى عرض بصري ومعلومات الضوء إلى تمثيل صوتي/حسي وفق بيانات المستشعرات |
 | World Acoustic Events | أحداث/مثيرات صوتية تنتقل عبر العالم وتؤثر في الكيانات خارج نطاق اللاعب |
-| Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |
+| Region / Streaming Integration | ملخصات مناطق عالمية، وتحميل التفاصيل الصوتية عند الحاجة |\n| Content / Capability Resolver | قراءة manifests، حل required/optional capabilities، وبناء region/material indices وhandles |\n| Offline Content Pipeline | جرد المحتوى، تحليل الأصول، baking، والتحقق من توافق البيانات قبل الشحن |
 | Diagnostics | القياسات والسجلات والتسجيل وإظهار الحالة |
 | Signal / Data Sonification (Optional) | استقبال بيانات من مجالات أخرى وتحويلها إلى صوت مع حفظ المصدر وطريقة التحويل |
 
@@ -175,7 +175,26 @@
 
 ---
 
-### 3.4 Modular capability and feature selection
+### 3.4 Shared Core and specialized sub-engines
+
+نستخدم Audio Core وAudio Runtime مشتركين، ثم نقسم التنفيذ إلى sub-engines متخصصة ذات ملكية وواجهات واضحة. كل sub-engine مسؤول عن مجال محدد، ويمكن تطويره واختباره بمعزل نسبي عبر mock interfaces، لكنه لا ينشئ مازجاً أو مدير ذاكرة أو دورة حياة جهاز إخراج مستقلة ومكررة.
+
+عائلات sub-engines المرشحة:
+- Source Generation: نماذج الأسلحة والمخلوقات والسوائل والظواهر الطبيعية.
+- Propagation: انتقال الإشارة عبر الهواء والماء والمواد والاهتزازات.
+- Material Response: خصائص المواد العادية والمتقدمة.
+- Acoustic Spaces: المناطق والفراغات والبوابات والمسارات.
+- Receiver/Perception Adapter: نماذج وصول الإشارة للمستقبل؛ قرارات AI تبقى خارج Audio Engine.
+- DSP/Mixing: الرسم الصوتي والمرشحات والمزج.
+- Resource/Asset: الموارد وفك الترميز والـ streaming.
+- Platform Output: ربط الأجهزة والمنصات.
+- Offline Analysis/Baking: أدوات المحتوى التي لا تدخل بالضرورة في لعبة الإنتاج.
+
+هذه مجموعات منطقية وليست وعداً بأن كل مجموعة ستكون مكتبة مستقلة. يحدد فصل الوحدة بحدود واجهتها واعتمادياتها واختباراتها، لا بمجرد إنشاء ملفات أكثر.
+
+التفصيل وبنية source tree المقترحة في الوثيقة 15 — Data-Driven World Capabilities and Modular Audio Sub-Engines.
+
+### 3.5 Modular capability and feature selection
 
 يُطوّر المحرك من قاعدة مصدرية واحدة مقسمة إلى ملفات ووحدات ذات مسؤوليات محددة، لا من عدة محركات أو source forks، ولا من ملف C واحد ضخم.
 
@@ -196,7 +215,7 @@
 
 تعلن كل وحدة dependencies وconflicts وplatform support وexecution domain وruntime scope وfallback. تكون dependency graph acyclic. وتنفذ تغييرات lifecycle من Control Thread/نقاط آمنة، لا من Audio Callback. بعض الوحدات live-safe، وأخرى تتطلب إعادة إنشاء مصدر أو تحميل منطقة أو إعادة تهيئة المحرك.
 
-التفاصيل في الوثيقة 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection. لم يُعتمد build tool أو manifest النهائي ولم يُنفذ module manager بعد.
+التفاصيل في الوثيقتين 14 — Modular Capabilities, Build Configuration and Runtime Feature Selection، و15 — Data-Driven World Capabilities and Modular Audio Sub-Engines. لم يُعتمد build tool أو manifest النهائي ولم يُنفذ module manager بعد.
 
 ## 4. Natural acoustic simulation
 
@@ -452,6 +471,14 @@
 إضافة قيمة أو مادة أو بيئة جديدة لا تتطلب إعادة بناء المحرك إذا كانت مدعومة مسبقاً. أما إضافة خوارزمية أو نوع DSP جديد فتتطلب تنفيذ الكود مرة واحدة ثم يمكن وصف إعداداته بالبيانات.
 
 ---
+
+### 7.6 Data preparation, caching and local updates
+
+تُقرأ البيانات الثابتة وتُحل مراجعها عند تحميل الحزمة/العالم/المنطقة على خيط التحكم، ثم تُحوّل إلى handles وsnapshots وindices قابلة لإعادة الاستخدام. لا يجري parsing أو string lookup أو مسح كامل للعالم في كل frame.
+
+لا يعني ذلك تحميل كل بيانات العالم دفعة واحدة؛ تستخدم manifests عامة صغيرة وstreaming لبيانات المناطق والمواد والمصادر حسب الحاجة. وعند تغير هندسة أو مادة أو حالة ديناميكية، يرسل World Engine revision/delta ويُبطل الجزء المتأثر فقط. تظل صلاحية caches وbaked data مرتبطة بإصدارات schemas والـ hashes.
+
+الوثيقة 15 تحدد التسلسل المقترح من Content Inventory إلى Build Capability Manifest ثم Runtime preparation وlocal invalidation.
 
 ### 7.5 Build, runtime, scope and invocation configuration
 
@@ -758,4 +785,4 @@ Windows هو هدف الاختبار الأول. يختار API المناسب �
 
 ---
 
-**End of CRE-AUDIO-001 — Version 1.3.0**
+**End of CRE-AUDIO-001 — Version 1.4.0**
