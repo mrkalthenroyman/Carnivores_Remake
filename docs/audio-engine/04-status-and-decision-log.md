@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 0.8.0  
+**Version:** 0.9.0  
 **Status:** Living document  
 **Last updated:** 2026-12-17
 
@@ -47,7 +47,7 @@
 | Declarative source profiles and hybrid emitters | Proposed / Planned | Pre-authored emission/vibration data, semantic cues and Recorded/Procedural/Hybrid modes specified; no implementation |
 | Unified source profile schema and natural sound generation | Proposed / Planned | Unified schema and reduced-order source model strategies documented; no parser/generator implementation |
 | Weapon-bound procedural sound generation | Proposed / Planned | Weapon-linked acoustic proxy, separate discharge components, static profile/runtime event contract documented; no generator implementation |
-| Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |
+| Modular capabilities and build/runtime feature selection | Proposed / Planned | One source tree, optional modules, build inclusion, scoped activation, demand-driven invocation and offline/runtime execution domains documented; no module manager/manifest implementation |\n| Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |
 | Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
@@ -84,7 +84,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | MOD-004 | Verify modular build matrix and inactive-module overhead | Planned | Measure binary size, static data, peak runtime memory and CPU; test unavailable modules, dependencies and fallback behavior |
 | MOD-005 | Define content capability inventory and build requirement resolution | Planned | Aggregate required/optional capabilities from shipped worlds, levels, regions, materials, sources and tools; derive module inclusion with dependency validation |
 | MOD-006 | Define scoped applicability and demand-driven invocation | Planned | Separate engine/world/region/material/source activation from event/query invocation; ensure no unnecessary per-frame work |
-| MOD-007 | Separate offline preprocessing modules from shipping runtime capabilities | Planned | Identify features that bake expensive models into reusable data so production Runtime needs only bounded lookup/adapters |
+| MOD-007 | Separate offline preprocessing modules from shipping runtime capabilities | Planned | Identify features that bake expensive models into reusable data so production Runtime needs only bounded lookup/adapters |\n| DATA-001 | Define Build Target, World, Region and Material capability schemas | Planned | Versioned IDs, required/optional/present capability semantics and validated references |\n| DATA-002 | Define content inventory and capability resolution pipeline | Planned | Aggregate shipped content requirements, resolve module dependencies and emit a build capability report |\n| DATA-003 | Define runtime data preparation, streaming and local invalidation | Planned | Parse/validate on load threads, resolve handles/snapshots/indices, stream regions, and invalidate only changed dependencies |\n| DATA-004 | Define data-driven event/query dispatch and hot-path constraints | Planned | Capability registry and typed request contracts; no repeated parsing, string lookup or full-world scans per frame |\n| SUB-001 | Define Audio Core responsibilities and sub-engine ownership map | Planned | Shared lifecycle/resources/mixer/output with specialized source, propagation, material, spaces, receiver, DSP and offline modules |\n| SUB-002 | Define sub-engine source tree, dependency DAG and public/internal interfaces | Planned | Clear file ownership, mockable interfaces, standalone tests and no dependency cycles |\n| ARCH-004 | Establish architecture baseline review gate before production implementation | Planned | Review stable contracts, schemas, ownership, dependencies, lifecycle, failure paths, tests and budgets while keeping research models extensible |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
 | RES-002 | Research propagation, materials, reflection and diffraction | Planned | Validate models and limitations |
 | RES-003 | Audit Carnivores audio assets across versions | Planned | C1, C2 and Ice Age |
@@ -284,6 +284,24 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** Treat source-tree availability, build-time module inclusion, runtime registration/activation, scoped applicability and demand-driven invocation as distinct stages. Resolve build inclusion from the capabilities required by the target game's shipped content and its toolchain, while keeping optional capabilities in the shared source tree. Allow runtime enabling at engine/world/region/material/source/receiver scope, but invoke algorithms only for relevant events or queries unless a module explicitly declares bounded continuous work. Classify execution domains as offline_tool, runtime or offline_and_runtime. Permit heavy models to run in an Offline Baker and ship compact baked data/runtime adapters instead of the heavy solver when valid. Do not use map-name branches; consume capability and material metadata.  
 **Reason:** A terrestrial build should not carry ocean/space modules it never needs; a module present in an extended build should not run in unrelated regions; and an enabled capability should not waste CPU in the absence of a relevant event/query. Offline preprocessing can preserve advanced results without taxing the shipping runtime.
 
+### DEC-022 — Data-driven world capability manifests and load-once preparation
+
+**Status:** Proposed architecture  
+**Decision:** Describe build targets, worlds, regions/acoustic spaces, materials, sources and receivers through versioned data manifests. Separate required, optional and present capabilities. Resolve target content requirements during the build pipeline; at runtime, parse and validate immutable authoring data on load/control threads, resolve references to typed handles/indices, prepare region/material capability sets and reuse them. Stream detailed region data as needed, process dynamic changes through revisions/deltas and invalidate only affected caches/bakes. Route work through typed events/queries and capability registries rather than repeated map-specific branches or full-world scans. Keep parsing, string lookup and dependency resolution out of real-time hot paths.  
+**Reason:** Content data should tell the engine what is present, what is needed and where it applies. Preparing this information once per appropriate load boundary reduces repeated inference and unnecessary CPU/memory work while preserving local updates for dynamic worlds.
+
+### DEC-023 — Shared Core with specialized, independently testable sub-engines
+
+**Status:** Proposed architecture  
+**Decision:** Keep one source tree divided into shared Audio Core/Runtime, specialized sub-engines, platform backends, offline tools, data and tests. Give each sub-engine clear file ownership, typed interfaces, dependency declarations, lifecycle/resource ownership rules and independent tests. Keep common output device management, mixer, scheduling and memory/resource ownership in shared services where justified; do not create duplicate full engine runtimes for each sub-engine. Create separate build targets where dependency and test boundaries justify them, not mechanically for every folder. Maintain an acyclic dependency graph.  
+**Reason:** Specialized sub-engines make work easier to locate, evolve and test, while a shared Core prevents duplicated lifecycle, resource management and cross-engine synchronization.
+
+### DEC-024 — Architecture baseline gate before production implementation
+
+**Status:** Proposed process rule  
+**Decision:** Before beginning production feature implementation, review and baseline the stable architecture contracts: Core ownership, sub-engine map, dependency direction, public interfaces, data schemas, capability semantics, build/runtime lifecycle, streaming/cache invalidation, threading/resource ownership, fallbacks, build matrix and acceptance tests. Do not freeze research-dependent physical equations, unvalidated model parameters or premature low-level data layouts; keep those versioned and extensible, and allow prototypes to test them without silently turning them into production contracts. Any change to a baselined contract requires an explicit change record and schema/interface migration plan where applicable.  
+**Reason:** Stable interfaces should be designed once and extended rather than repeatedly rewritten, while unproven scientific and performance details must remain open to evidence.
+
 ### DEC-015 — Cross-modal sensing preserves the original physical signal domain
 
 **Status:** Proposed architecture  
@@ -400,6 +418,14 @@ This section preserves important ideas that require investigation.
 
 **Status:** Proposed architecture; documented in document 14 v0.2.0 and main specification v1.3.0. No capability inventory tool, manifest resolver, scoped registry or dispatcher has been implemented.
 
+### OBS-018 — World data should drive capability preparation and modular work routing
+
+**Observation:** Repeatedly asking every subsystem which map, cave, material or region it is processing would create unnecessary checks and duplicate knowledge. A versioned content/world/region/material manifest can describe what is present and which capabilities are required, while runtime state supplies dynamic changes. Preparing this data at load boundaries and retaining handles/indices/capability sets allows the engine to route actual events and queries to only the relevant sub-engine. Specialized code modules also need clear ownership boundaries to avoid a monolithic implementation or duplicated mini-runtimes.
+
+**Action:** Define data schemas and content inventory, build requirement resolution, runtime snapshots/indices/streaming, local invalidation, typed dispatch and a shared-Core/sub-engine ownership map. Add an architecture review gate before production implementation.
+
+**Status:** Proposed architecture; documented in document 15 and integrated into main specification v1.4.0. No data resolver, runtime module registry, dispatcher or sub-engine implementation exists.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -441,7 +467,7 @@ This section preserves important ideas that require investigation.
 - Should build inclusion be derived automatically from content inventory, explicitly selected by a product profile, or combine both with validation?
 - Which modules require only engine/world initialization, and which need per-region/material/source activation?
 - Which modules are event-driven, query-driven, continuous/bounded-rate, or bake/lookup-only?
-- Which advanced models should run exclusively in Offline Tools, with baked results consumed by the game?
+- Which advanced models should run exclusively in Offline Tools, with baked results consumed by the game?\n- Which schemas and stable architecture contracts must be baselined before production implementation?\n- What minimum Core responsibilities are shared by all sub-engines?\n- Which sub-engine boundaries justify independent build targets, and which should remain internal file groups?\n- How should manifests be versioned and migrated without forcing a full-world recook for every compatible extension?
 - What are measurable quality and latency targets?
 
 Every resolved question should become a numbered decision in this document.
@@ -481,4 +507,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 0.8.0**
+**End of CRE-AUDIO-005 — Version 0.9.0**
