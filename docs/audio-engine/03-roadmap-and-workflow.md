@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -208,6 +208,9 @@
 - keep profile data (cold/reusable) separate from per-instance dynamic state (hot/runtime).
 - begin with one reduced-order transient source model for impulsive events; test against reference recordings.
 - prototype a weapon-bound generator driven by the weapon archetype, an authored acoustic proxy and timestamped discharge events; keep muzzle impulse, mechanical action, projectile-associated wave, contact vibration and world impacts as distinct contributions.
+- define reusable typed Weapon, Ammunition, Projectile and Muzzle Device acoustic profiles and resolve compatible references without duplicating every combination.
+- consume authoritative Ballistics state for moving projectile acoustics; do not duplicate trajectory simulation inside Audio.
+- preserve optional Recorded/Procedural/Hybrid weapon source modes, including authored-relative fictional weapon identities.
 - prototype anatomy-informed source/filter creature-call synthesis, with explicit uncertainty for extinct/fictional species.
 - prototype a reduced-order liquid sound model using flow-state, bubble oscillation, turbulence and impact cues.
 - distinguish airborne water sound, underwater sound and riverbed/structure vibration.
@@ -336,4 +339,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 0.3.0**
+**End of CRE-AUDIO-004 — Version 0.4.0**
