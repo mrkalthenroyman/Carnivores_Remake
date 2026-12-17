@@ -1,9 +1,9 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Status:** Living document  
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 > هذا السجل هو مصدر الحقيقة لحالة العمل. لا يعني إدراج بند أنه نُفذ. يتم تحديثه عند كل تغيير فعلي مع رابط commit أو PR أو نتيجة اختبار عندما تتوفر.
 
@@ -135,6 +135,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | TEST-009 | Build emergent player-triggered snowpack event scene | Planned | Player movement/load triggers an avalanche only under weak-layer/terrain conditions |
 | TEST-010 | Build creature-call indirect-cascade scene | Planned | Call affects AI/movement; herd load may trigger instability; direct acoustic force needs explicit evidence/model |
 | TEST-011 | Build shared evidence/no-duplicate-state test | Planned | Player, creatures and devices reuse same world truth/propagation fields with derived local observations |
+| MEM-001 | Define receiver-local acoustic memory contract | Planned | Only perceived/encoded observations become individual traces; support unknown source, compressed features, context and bounded storage |
+| MEM-002 | Define memory salience, retention, retrieval and association rules | Planned | Separate age, attention, salience, confidence, habituation, sensitization, interference and AI response |
+| AI-001 | Define memory-informed creature response policy boundary | Planned | AI consumes retrieved memory and current/social context; memory does not directly command flee/attack/investigate |
+| TEST-012 | Build individual acoustic memory divergence scene | Planned | Same-species individuals retain/retrieve a shared sound differently due to attention, experience and individual traits |
+| TEST-013 | Build social-cue-without-hearing scene | Planned | Creature observes herd panic and reacts without receiving or remembering the original sound |
+| TEST-014 | Build unknown-source recall and ambiguous-match tests | Planned | Remember an acoustic pattern without source identity; later similar cue retrieves memory with bounded confidence |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -454,6 +460,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Decision:** No physical collapse may be triggered solely by PCM/mixer loudness. Any acoustic/mechanical effect must be supported by source energy, pressure/vibration coupling through the medium, and body/material thresholds. Ordinary creature calls are not treated as reliable avalanche triggers; indirect locomotion/loading chains are supported. Exceptional fictional sources may use explicit physical emission profiles.  
 **Reason:** Keep emergent gameplay grounded in cause and effect without equating presentation volume with physical force.
 
+### DEC-040 — Creature acoustic memory is individual, receiver-local and separate from AI action
+
+**Status:** Proposed architecture  
+**Decision:** A world event is not automatically stored by every creature. A durable memory trace may form only from what that receiver detected/attended/encoded; the trace may preserve an acoustic pattern while source identity and cause remain unknown. Memory retention/retrieval depends on salience, context, attention, repetition, learned outcomes and individual traits, not age alone. Retrieval informs AI but does not dictate behavior. Observed group panic is a separate social cue, not proof that the observer heard the original sound.  
+**Reason:** Preserve individual experience, uncertainty and behavioral diversity without granting creatures omniscient world history or uniform species-wide reactions.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -624,6 +636,12 @@ This section preserves important ideas that require investigation.
 **Action:** Define shared references, derived-result lifetime/provenance, emergent physical transitions, causal diagnostics and distinct force/pressure/vibration channels.  
 **Status:** Proposed architecture; documented in document 20 and integrated into documents 19, the main specification and roadmap. No runtime implementation exists.
 
+### OBS-027 — Heard events and remembered events are not the same; memory is individual
+
+**Observation:** Two conspecifics may receive the same acoustic stimulus yet differ in attention, encoding, retention, later retrieval and behavior. One individual may retain a salient unknown sound for many days, while another does not form a durable trace from a more recent exposure. Seeing other creatures flee can change behavior without the observer hearing the original source.  
+**Action:** Define receiver-local acoustic observations, episodic traces, generalized patterns, learned associations, confidence/unknown-source handling, bounded retention and separate social observations. Keep AI action separate from memory retrieval.  
+**Status:** Proposed architecture; specified in document 10 v0.2.0 and integrated into the main specification and roadmap. No individual-memory or learning runtime is implemented.
+
 ## 7. Open questions
 
 - What C standard and compiler matrix will be the baseline?
@@ -638,6 +656,11 @@ This section preserves important ideas that require investigation.
 - Which acoustic sensor devices and inaudible-signal translation modes belong in the initial gameplay scope?
 - What minimal individual-attention and habituation model produces believable reactions without becoming a costly neural simulation?
 - How should learned acoustic familiarity and memory decay be represented and bounded?
+- What compact feature set supports receiver-local episodic acoustic memory without retaining raw PCM?
+- How should memory encoding depend on detection, attention, salience, context and individual traits?
+- How should uncertain acoustic matches retrieve memories without falsely revealing source identity or cause?
+- How should AI combine retrieved memory, current needs, risk state and social observations?
+- Which social cues should influence a creature that did not hear the original event, and how is that observation kept separate from acoustic memory?
 - Which regions should support active sonar, passive localization, acoustic-to-visual or optical-to-audio strategies?
 - How should uncertainty be presented when sensors localize sources through snow, fog, reflections or strong absorption?
 - How will World Engine expose spaces and portals?
@@ -737,4 +760,4 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.6.0**
+**End of CRE-AUDIO-005 — Version 1.7.0**
