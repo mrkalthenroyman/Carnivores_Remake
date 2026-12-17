@@ -37,6 +37,7 @@
 | Acoustic propagation | Not Started | Models require research and prototypes |
 | Cave/tunnel integration | Not Started | Depends on World Geometry contract |
 | Tests and benchmarks | Not Started | Test plan documented; no tests implemented |
+| Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
 
 ## 2. Milestone status
 
@@ -79,6 +80,9 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | GEO-003 | Prototype dynamic excavation invalidation | Planned | After geometry adapter |
 | TEST-001 | Create acoustic reference scenes | Planned | Open space, wall, room, cave, tunnel |
 | TEST-002 | Create offline render and comparison harness | Planned | No hardware dependency for core tests |
+| RND-004 | Research non-terrestrial media and signal domains | Planned | Separate physical acoustics from sensor/data sonification |
+| RND-005 | Define optional domain-adapter and sonification mapping contract | Deferred | Only after core audio architecture stabilizes |
+| RND-006 | Evaluate fractional/fractal porous-medium acoustics | Deferred | Specialized research; not required for cave/tunnel MVP |
 
 ## 4. Completed work evidence
 
@@ -141,6 +145,12 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 **Status:** Proposed  
 **Decision:** Start experiments with WAV/PCM for transparency and testability. Add compressed formats after resource interfaces are stable and licensing/maintenance are reviewed.
 
+### DEC-009 — Separate scientific sonification from physical acoustic propagation
+
+**Status:** Proposed / Deferred  
+**Decision:** Keep planetary/plasma/seismic/astronomical data sonification in an optional Phenomenon and Signal Sonification extension. Do not represent sensor data as if it were ordinary sound traveling through vacuum.  
+**Reason:** Preserve physical correctness and keep the core engine focused. A reusable mapping/adapter may still be valuable to future non-Carnivores projects.
+
 ## 6. Observations and hypotheses
 
 This section preserves important ideas that require investigation.
@@ -162,6 +172,12 @@ This section preserves important ideas that require investigation.
 **Observation:** Original games contain ambient sounds and sound resources whose use and differences between versions may reveal intended soundscape behavior.  
 **Action:** Audit Soundfx/Huntdat resources and map/event references across Carnivores 1998, Carnivores 2 and Ice Age.  
 **Status:** Planned research; no conclusions recorded here yet.
+
+### OBS-004 — Multiple physical and derived signal domains
+
+**Observation:** Planetary atmospheres, plasma measurements, seismic events, stellar oscillations and astronomical datasets can produce either physical acoustic waves or signals that are converted into audible representations. These categories are not interchangeable. Fractional-dimensional models also appear in research on fractal porous acoustic media.  
+**Action:** Research and document an optional adapter/sonification architecture without expanding the core implementation scope.  
+**Status:** Exploratory; see document 05. Core Carnivores work remains 3D terrestrial and enclosed-space acoustics.
 
 ## 7. Open questions
 
