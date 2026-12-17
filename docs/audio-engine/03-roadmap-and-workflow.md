@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-17
 
@@ -322,6 +322,20 @@
 - keep behavioral action in AI/Gameplay and local player presentation in the client; preserve shared-world authority in multiplayer.
 - verify sensor false positives/negatives, warning confidence, limited lead time, player skill/accessibility, creature responses and locomotion signals across materials.
 
+### P26 — World Hazard Evidence and Warning Contract
+
+- define shared evidence identity, provenance, timestamps, units, modality, quality, uncertainty and world/environment/propagation revisions.
+- distinguish long-term hazard assessment, probabilistic forecast, unrest/anomaly watch, early warning after event onset, and immediate incident detection.
+- define time horizons and update cadence per hazard family; do not combine probability, severity, confidence and lead time into one value.
+- define earthquake long-term probabilities from tectonic/fault/geological data without claiming deterministic date/time/magnitude prediction; model early warning as post-onset wave detection.
+- define volcanic baseline monitoring and probabilistic scenario/event-tree updates from seismic, deformation, gas, thermal and other supported evidence.
+- define external-body tracking and late/sudden impact cases, including unknown/untracked objects.
+- define unclassified biological/environmental disturbances and sudden explosions/collapses without requiring a forecast precursor.
+- define evidence adapters for flood, avalanche, severe wind/water storm and other approved hazard families.
+- define a shared evidence source with receiver-specific availability, perception, confidence and local output for players/devices/creatures.
+- define warning policy, stale/missing coverage, false-positive/false-negative handling, multiplayer authority and response ownership.
+- verify long-term probabilities, rolling forecasts, post-onset early warning, late-detected events, and completely unheralded incidents.
+
 ### P11 — Diagnostics and optimization
 - counters and telemetry.
 - audio capture.
@@ -443,4 +457,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.3.0**
+**End of CRE-AUDIO-004 — Version 1.4.0**
