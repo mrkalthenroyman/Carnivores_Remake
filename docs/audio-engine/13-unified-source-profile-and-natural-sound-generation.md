@@ -1,7 +1,7 @@
 # Unified Acoustic Source Profile Schema and Natural Sound Generation Models
 
 **Document ID:** CRE-AUDIO-014  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposed schema and research architecture  
 **Last updated:** 2026-12-17  
 **Parent:** Audio Engine — Technical Design Specification  
@@ -316,6 +316,98 @@ typedef struct AcousticSourceInstanceState {
 
 ---
 
+### 8.1 Weapon-bound source model: the weapon is the emitter, not a WAV trigger
+
+الفكرة المقترحة هي ربط السلاح نفسه بملف AcousticSourceProfile إجرائي. عند وقوع حدث إطلاق موثوق من Weapon/World Simulation، يستقبل Audio Engine الحدث وحالة السلاح، ثم ينشئ الانبعاثات المناسبة من نموذج السلاح وآليته. بذلك لا يحتاج كل سلاح إلى ملف إطلاق ثابت؛ بل يصبح شكل الصوت نتيجة بيانات السلاح وحالة الحدث، ثم نتيجة انتشار الصوت في البيئة.
+
+لكن يجب التمييز بين **النموذج المرئي** و**النموذج الصوتي**:
+- لا تكفي شبكة المضلعات أو خامات العرض وحدها لتحديد الصوت. فهي لا تصف بالضرورة حركة الأجزاء أو الرنين أو الضغط أو التوقيت.
+- يرفق السلاح ببيانات صوتية authored أو مشتقة من تصميمه: نقاط/مراجع الانبعاث، خصائص ميكانيكية مجردة، خصائص الرنين والمواد المؤثرة، الاتجاهية، ومعلمات النموذج الإجرائي.
+- يمكن إنشاء Acoustic Proxy مبسط من أجزاء مختارة من نموذج السلاح، مع sockets/anchors مسماة مثل muzzle أو receiver أو body. لا نحلل كل مثلث في النموذج المرئي داخل Audio Runtime، ولا نفترض أن كل تفصيل بصري له أثر صوتي مهم.
+- يحتفظ Weapon Definition بمعرف Acoustic Profile المناسب، بينما يحتفظ Weapon Runtime State بحالة النسخة الحالية. ويبقى World/Weapon Simulation هو المالك للحقيقة الزمنية للأحداث؛ فلا يستنتج Audio Engine إطلاق النار من حركة الرسوم أو Animation وحدها.
+
+#### 8.1.1 Decompose one discharge into related acoustic events
+
+يُعامل إطلاق النار كـ Discharge Event جامع، لكنه قد يصدر عدة مساهمات صوتية مستقلة، لكل منها مرساة مكانية وتوقيت واتجاه وخصائص انبعاث خاصة بها:
+
+1. **Muzzle impulse:** انبعاث النبضة/الضغط الأساسي من موضع الفوهة واتجاهها، مع ملف طيفي وزمني واتجاهية خاصة بالسلاح وحالته.
+2. **Mechanical action:** أصوات التلامس والحركة الميكانيكية القريبة عندما تكون ممثلة في المحاكاة ومسموعة فعلاً؛ قد تقع قبل الحدث الأساسي أو بعده، ويحدد النموذج توقيتها النسبي.
+3. **Projectile-associated wave:** مساهمة متحركة على مسار المقذوف إذا كانت سرعة المقذوف وشروط الوسط تجعل موجة الصدمة ممكنة. ليست صوتاً ثابتاً عند السلاح، ويجب أن يحسب كل مستقبِل ما إذا كان المسار/الموجة يمر به.
+4. **Body/contact vibration:** اهتزازات تنتقل إلى اليد أو الحامل أو سطح التلامس، إذا كان World Simulation يمثل هذا الاقتران. لا تدمج تلقائياً مع الانبعاث الهوائي.
+5. **Casing and world impacts:** اصطدامات الأجسام أو الأسطح التي تحدث فعلاً في العالم. تنشأ من World Events الخاصة بها، لا من تشغيل صوت إطلاق إضافي مركب داخل ملف السلاح.
+
+ليست كل هذه المكونات إلزامية لكل سلاح أو لكل طلقة. يحدد النموذج ما ينطبق، وقد يحذف مكوناً عندما لا يكون موجوداً في محاكاة اللعبة.
+
+#### 8.1.2 Static weapon descriptor versus runtime discharge event
+
+**Static weapon/acoustic descriptor** يصف ما لا يتغير في كل طلقة، مثل:
+- نوع نموذج التوليد وإصداره.
+- المراجع الصوتية/الميكانيكية المجردة وAcoustic Proxy.
+- muzzle socket ومراسي الأجزاء التي قد تصدر أصواتاً.
+- خصائص الرنين والمواد والاتجاهية ومعايرة الانبعاث.
+- مخطط المكونات الممكنة وسياسة اختلافها بحسب حالة السلاح أو الملحقات.
+
+**Runtime Discharge Event** يصف ما حدث في هذه اللحظة، مثل:
+- هوية السلاح/نسخته ومرجع الملف الصوتي.
+- الطابع الزمني الدقيق وموقع/اتجاه الفوهة وقت الحدث.
+- حالة التشغيل والملحقات الفعلية ذات الصلة صوتياً.
+- مرجع المقذوف أو بيانات الحركة التي يحتاجها نموذج الموجة المتحركة.
+- بذرة التنويع الحتمية ومعرف الحدث، لمنع التكرار أو اختلاف نتائج إعادة التشغيل.
+
+لا ننسخ الملف الثابت إلى كل طلقة ولا نعيد تحليل النموذج المرئي في كل إطار. يمر الحدث إلى مولد مختزل bounded-cost، ثم تنتقل الانبعاثات الناتجة إلى نظام الانتشار والمواد والطقس والفراغات والمستقبلات.
+
+#### 8.1.3 How weapon geometry and design should contribute
+
+تؤثر بنية السلاح في النموذج بقدر ما تتوفر معلومات صوتية ذات معنى، لا بمجرد عدد المضلعات:
+- موضع الفوهة واتجاه محور السبطانة يحددان موضع واتجاه الانبعاث الأساسي.
+- الأبعاد/الخصائص الهندسية والمواد والرنين يمكن أن تؤثر في استجابة المصدر واتجاهيته عندما يدعم النموذج ذلك.
+- الأجزاء المتحركة أو نقاط التلامس تُسجل كقنوات/أحداث ميكانيكية منفصلة عند الحاجة.
+- الملحقات والتغييرات في إعداد السلاح تغيّر الخصائص ذات الصلة في النموذج، ولا تُترجم آلياً إلى خفض موحد لـ Master Gain.
+- لا يُسمح لملف الصوت بوضع انعكاسات غرفة أو صدى خريطة ثابت داخله إذا كان Audio Propagation سيحسب ذلك من هندسة العالم؛ وإلا سنكرر الأثر مرتين.
+
+نقطة مهمة: النموذج الصوتي لا يحتاج إلى محاكاة كاملة للاحتراق أو الموائع أو مرونة كل جزء. نبدأ بنموذج transient مختزل ذي معلمات واضحة، ونضيف دقة فقط عندما تثبت المقارنة المرجعية أنها تحسن النتيجة.
+
+#### 8.1.4 Illustrative profile fragment (not a finalized schema)
+
+المقطع التالي يوضح الفكرة فقط؛ لم تُحسم أسماء الحقول أو بنية TOML النهائية:
+
+~~~toml
+[construction]
+mode = "procedural"
+
+[procedural]
+generator_id = "impulse.weapon_discharge.v1"
+
+[procedural.weapon]
+acoustic_proxy_id = "weapon_proxy.rifle_variant_a"
+muzzle_anchor = "muzzle"
+mechanical_profile = "weapon_mechanism.variant_a"
+body_resonance_profile = "weapon_body.variant_a"
+
+[procedural.weapon.event_components]
+muzzle_impulse = true
+mechanical_action = "when_world_event_occurs"
+projectile_wave = "when_physical_conditions_apply"
+body_contact_vibration = "optional"
+world_impacts = "consume_separate_world_events"
+~~~
+
+يجب أن تتحقق أداة Profile Validator من وجود المراسي والمراجع، وصحة الوحدات والمديات، واتساق المكونات مع generator ID. أما القيم الديناميكية مثل الاتجاه والسرعة والموقع والتوقيت فتأتي من Runtime Event، لا من ملف Profile.
+
+#### 8.1.5 Acceptance tests for a weapon-bound generator
+
+- تغيير نوع/نسخة السلاح أو Acoustic Proxy يغيّر البصمة المولدة وفق المعلمات الموثقة، لا عبر تبديل WAV فقط.
+- إطلاق السلاح نفسه في اتجاهات مختلفة يغيّر ما يصل إلى المستقبلات تبعاً للاتجاهية والانتشار.
+- تغيير موضع المستقبِل أو العوائق أو المكان المفتوح/المغلق يغيّر الإشارة المستقبلة عبر Propagation، من دون تعديل Source Profile.
+- لا تُنشأ موجة مقذوف متحركة إلا عندما تتحقق شروط النموذج والوسط؛ وتصل إلى المستقبلات وفق المسار والتوقيت، لا كطبقة عامة ملازمة لكل طلقة.
+- لا تصدر أصوات الآلية أو الاصطدامات إلا عند وقوع أحداث العالم الممثلة.
+- إعادة الحدث نفسه بالبذرة والمدخلات نفسيهما تعطي النتيجة الحتمية نفسها ضمن إعدادات الاختبار.
+- لا يتسبب Animation أو rendering culling وحده في إنشاء/حذف إطلاق صوتي.
+- لا يجري Audio Callback تحليلاً هندسياً للنموذج أو حلاً فيزيائياً مرتفع الكلفة أو I/O أو تخصيصاً غير محدود.
+- تتم مقارنة النموذج بتسجيلات/قياسات مرجعية من زوايا ومسافات مختلفة، مع تسجيل مجال صلاحيته وأخطائه.
+
+---
+
 ## 9. Creature vocalizations: anatomy-informed source/filter models
 
 نداءات المخلوقات تحتاج إلى نموذج مختلف عن إطلاقات النبضات. يمكن أن يستخدم المصدر:
@@ -440,7 +532,9 @@ typedef struct AcousticSourceInstanceState {
 
 - [Biomechanical Models to Represent Vocal Physiology: A Systematic Review](https://doi.org/10.1016/j.jvoice.2021.02.014) — مراجعة تصنف نماذج المصدر الصوتي، والمرشح/الجهاز الصوتي، والتفاعل بين تدفق الهواء والمصدر والمرشح.
 - [Formant analysis of vertebrate vocalizations: achievements, pitfalls, and promises](https://pmc.ncbi.nlm.nih.gov/articles/PMC11974057/) — يشرح Source–Filter theory للحيوانات ومخاطر تعميم تحليل الفورمانت على كل النداءات.
+- [Procedural Synthesis of Gunshot Sounds Based on Physically Motivated Models](https://doi.org/10.1007/978-3-319-53088-8_4) — يصف نموذج توليد إجرائياً بارامترياً موجهاً فيزيائياً، ويبين جدوى تفكيك حدث الإطلاق وربطه بمعلمات المصدر.
 - [Variations in recorded acoustic gunshot waveforms generated by small firearms](https://pubmed.ncbi.nlm.nih.gov/21476632/) — يبين أن الإشارات المسجلة تتكون من أحداث متعددة وتتغير باختلاف المسافة وزاوية المستقبِل والانعكاسات.
+- [Model calculations and measurements of shooting sound in practical situations](https://pubmed.ncbi.nlm.nih.gov/38341747/) — يدرس مساهمتي صوت الفوهة وصوت المقذوف وتأثير الأرض والحواجز والانتشار في الإشارة المستقبلة.
 - [The reduction of gunshot noise and auditory risk through the use of firearm suppressors and low-velocity ammunition](https://pmc.ncbi.nlm.nih.gov/articles/PMC8588962/) — مرجع للتمييز بين أثر تقليل muzzle blast وبقاء مكونات صوتية أخرى بحسب الحالة.
 - [Harmonic Fluids — SIGGRAPH 2009](https://www.cs.cornell.edu/projects/HarmonicFluids/) — نموذج إجرائي لفقاعات رنانة مرتبط بمحاكاة تدفق المياه، يشمل القطرات والصبّ والجريان والتناثر.
 - [Liquid-solid interaction sound synthesis](https://doi.org/10.1016/j.gmod.2019.101028) — يميز صوت الفقاعات عن صوت الاصطدام بين الماء والسطح الصلب.
@@ -450,4 +544,4 @@ typedef struct AcousticSourceInstanceState {
 
 ---
 
-**End of CRE-AUDIO-014 — Version 0.1.0**
+**End of CRE-AUDIO-014 — Version 0.2.0**
