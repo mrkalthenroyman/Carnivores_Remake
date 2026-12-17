@@ -127,7 +127,14 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | HAZ-006 | Define hazard evidence adapters by hazard family | Planned | Seismic, volcanic, flood, avalanche, severe storm and external-object evidence |
 | HAZ-007 | Define evidence fusion, confidence and stale-data policy | Planned | Preserve provenance and separate probability, severity, confidence, lead time and coverage |
 | BIO-003 | Define shared hazard evidence access for biological receivers | Planned | Same world evidence source with species/individual-specific modality, availability and response |
-| TEST-008 | Build forecast/early-warning/sudden-incident lifecycle tests | Planned | Long-horizon risk, rolling forecast, post-onset alert and no-precursor incident |\n| EVT-004 | Define emergent event transitions from physical state | Planned | General rules and material/force state create events without pre-authored time/location sequences |\n| EVT-005 | Define causal diagnostics and evidence lineage | Planned | Track source, parent events, affected bodies, propagation, observations and uncertainty |\n| DATA-005 | Define single-source authoritative state reuse | Planned | Shared handles/snapshots/revisions; derived observations only, no duplicate physical variables in consumers |\n| PHY-002 | Define pressure/vibration/load coupling boundaries | Planned | Separate airborne pressure, ground/structure vibration and contact/mechanical loads; no PCM volume as force |\n| TEST-009 | Build emergent player-triggered snowpack event scene | Planned | Player movement/load triggers an avalanche only under weak-layer/terrain conditions |\n| TEST-010 | Build creature-call indirect-cascade scene | Planned | Call affects AI/movement; herd load may trigger instability; direct acoustic force needs explicit evidence/model |\n| TEST-011 | Build shared evidence/no-duplicate-state test | Planned | Player, creatures and devices reuse same world truth/propagation fields with derived local observations |
+| TEST-008 | Build forecast/early-warning/sudden-incident lifecycle tests | Planned | Long-horizon risk, rolling forecast, post-onset alert and no-precursor incident |
+| EVT-004 | Define emergent event transitions from physical state | Planned | General rules and material/force state create events without pre-authored time/location sequences |
+| EVT-005 | Define causal diagnostics and evidence lineage | Planned | Track source, parent events, affected bodies, propagation, observations and uncertainty |
+| DATA-005 | Define single-source authoritative state reuse | Planned | Shared handles/snapshots/revisions; derived observations only, no duplicate physical variables in consumers |
+| PHY-002 | Define pressure/vibration/load coupling boundaries | Planned | Separate airborne pressure, ground/structure vibration and contact/mechanical loads; no PCM volume as force |
+| TEST-009 | Build emergent player-triggered snowpack event scene | Planned | Player movement/load triggers an avalanche only under weak-layer/terrain conditions |
+| TEST-010 | Build creature-call indirect-cascade scene | Planned | Call affects AI/movement; herd load may trigger instability; direct acoustic force needs explicit evidence/model |
+| TEST-011 | Build shared evidence/no-duplicate-state test | Planned | Player, creatures and devices reuse same world truth/propagation fields with derived local observations |
 | TEST-003 | Build multiplayer receiver-difference reference scene | Planned | Same world event with distinct player positions/profiles and a shared authoritative event identity |
 | TEST-004 | Build cascading natural-disturbance reference scene | Planned | No listener at origin; vibration-driven state change; secondary tree/rock impact; nearby receiver detection |
 | RES-001 | Study digital audio and PCM fundamentals | Planned | Before implementation |
@@ -212,7 +219,8 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Added a unified profile schema proposal with a TOML illustration, profile-versus-instance data contract, unit/calibration rules, validation/fallback behavior, and reduced-order natural synthesis models for impulse, creature vocal, river/liquid and volcanic sources.
 - Added heterogeneous propagation-field and sensor-query architecture: separate arrival velocity, attenuation, spectral transmission, boundary response and receiver audibility; sparse medium-specific map fields; dynamic overlays; and ground-motion/seismic device queries.
 - Added shared hazard early-warning and biological sensing architecture: authoritative world-state reuse, multimodal hazard evidence, confidence-aware alerts, sensor localization limits, creature environmental perception and locomotion-derived sound/vibration.
-- Added the World Hazard Evidence and Warning Contract: time-horizon separation, earthquake probability versus prediction, rolling volcanic forecasts, shared evidence provenance, and sudden/unclassified incident detection for unknown creatures, impacts and explosions.\n- Added emergent-world-event and single-source-data principles: shared authoritative physical state, bounded derived observations, unscripted causal transitions, physical coupling constraints and causal diagnostics.
+- Added the World Hazard Evidence and Warning Contract: time-horizon separation, earthquake probability versus prediction, rolling volcanic forecasts, shared evidence provenance, and sudden/unclassified incident detection for unknown creatures, impacts and explosions.
+- Added emergent-world-event and single-source-data principles: shared authoritative physical state, bounded derived observations, unscripted causal transitions, physical coupling constraints and causal diagnostics.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
@@ -686,7 +694,10 @@ This section preserves important ideas that require investigation.
 - Which environmental signal modalities can each creature species/individual perceive?
 - How should each hazard family distinguish long-term probability, rolling forecast, unrest and post-onset early warning?
 - Which hazards can enter only through incident detection because no reliable precursor exists?
-- What evidence/provenance fields are required to audit a warning decision?\n- Which world variables and propagation fields can be reused by reference, and which derived observations require bounded storage?\n- Which material/force transitions should create emergent events in the first prototype?\n- What physical coupling evidence is required before sound or vibration can influence structural/snowpack failure?
+- What evidence/provenance fields are required to audit a warning decision?
+- Which world variables and propagation fields can be reused by reference, and which derived observations require bounded storage?
+- Which material/force transitions should create emergent events in the first prototype?
+- What physical coupling evidence is required before sound or vibration can influence structural/snowpack failure?
 - Which locomotion/contact parameters should affect movement emissions on each surface?
 
 Every resolved question should become a numbered decision in this document.
