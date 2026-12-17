@@ -25,7 +25,7 @@
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v0.2.0 in this documentation branch |
+| Main architecture specification | In Progress | Updated to v0.5.0 in this documentation branch |
 | Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
 | World geometry interface | In Progress | Initial draft added in this documentation branch |
 | Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
@@ -40,6 +40,7 @@
 | Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
 | Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
+| Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
 
 ## 2. Milestone status
 
@@ -104,6 +105,8 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 - Created branch docs/audio-engine-foundation.
 - Updated Audio Engine.md to the v0.2.0 architecture foundation.
 - Added the supplementary specification set in this branch.
+
+- Added the acoustic preprocessing/baking specification and linked it to the master design, geometry contract, roadmap and README.
 
 **Important:** This records documentation operations only. It does not claim audio code, acoustic algorithms, device output or tests have been implemented.
 
