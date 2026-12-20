@@ -61,7 +61,7 @@
 | Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
-| Development environment and executable foundation | In Progress — toolchain recommendation pending local verification | Windows-first MSYS2 UCRT64/GCC 16.x with C23 is the current candidate; CMake/Ninja/GDB are recommended; no local installation or build is claimed yet |
+| Development environment and executable foundation | In Progress — initial Windows x86_64 UCRT64 toolchain and C23 probe verified; BUILD-001 underway | GCC 16.2.0, CMake 4.5.2, Ninja 1.13.2 and GDB 18.1 with exact package records are captured; the developer's C23 probe passed; the repository CMake/Ninja configure/build remains pending |
 | Shared platform architecture | Direction Adopted / Implementation Not Started | One source tree with build-time OS/ABI selection; target families and ABI constraints are documented in shared/platform/README.md |
 
 ## 2. Milestone status
