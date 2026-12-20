@@ -40,6 +40,12 @@ For example, an Audio Engine experiment belongs in the Audio Engine Journal. If 
 
 Avoid copying entire records into multiple journals. Use links and concise summaries instead.
 
+## Branches and integration
+
+The repository uses separate Git branches for the stable project baseline and focused work in progress. Branches are independent histories; a commit on one branch does not automatically appear on another.
+
+See [Branch Model and Integration Status](branch-model-and-integration-status.md) for the current branch roles, synchronization rules and dated integration snapshot.
+
 ## Record types
 
 - **Daily/session entry:** chronological account of work, observations, completed tasks, blockers and next steps.
