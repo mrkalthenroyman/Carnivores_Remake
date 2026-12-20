@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.16.0  
+**Version:** 1.17.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -99,7 +99,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | CLOUD-003 | Add target-specific emulator and remote-device checks | Planned | Select only when the platform API/backend becomes testable; distinguish virtual from physical evidence |
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
 | ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Done / Verified | UCRT64 CLI versions and exact installed package records captured: GCC 16.2.0-7, CMake 4.5.2-1, Ninja 1.13.2-1 and GDB 18.1-4; GCC target x86_64-w64-mingw32 |
-| ENV-003 | Verify C23 mode and native Windows x64 target | In Progress — source file creation reported; compile/run result pending | Need GCC compile/link output and probe process exit status; no C23 pass is claimed yet |
+| ENV-003 | Verify C23 mode and native Windows x64 target | Done / Verified — documented C23 probe passed | Developer supplied `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`; limited probe confirms selected C23 features and native Windows x64 executable run, not full C23 conformance |
 | BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
 | ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
 | API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
@@ -1013,19 +1013,26 @@ Interpretation:
 
 Task state:
 - ENV-002: Done / Verified — tool executables, versions, target triple and installed package records captured.
-- ENV-003: In Progress — source file creation reported, but compile/link output and process exit status remain missing.
+- ENV-003: Done / Verified — developer supplied `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`. The result validates the documented feature probe only, not the full C23 standard or an Audio Engine build.
 
-**Next action:** run the C23 compile/link command and the generated executable as separate commands, recording both exit statuses.
+**Next action:** begin BUILD-001 by establishing the minimal CMake/Ninja project skeleton and obtaining a clean configure/build result.
 
 ---
 
 ## 25. C23 compiler probe status — DEC-ENV-003
 
 **Recorded:** 2026-12-20  
-**Status:** Source file creation reported; compilation, linking and execution not yet verified.
+**Status:** Passed — compile, link and run result supplied by the developer.
 
-The developer pasted the intended C23 probe source into the UCRT64 shell using a here-document. The transcript returned to the shell prompt after the here-document, but it did not include the subsequent GCC compile/link command or the execution result. Later errors show that terminal prompt text and echoed output were accidentally pasted as commands; those errors do not establish that the C23 source itself failed to compile.
+The developer subsequently supplied the final probe output:
 
-No Pass result is recorded. ENV-003 remains In Progress until the compiler command succeeds and the generated executable exits with status 0.
+- `C23_COMPILE=PASS`
+- `C23_RUN_EXIT=0`
 
-**End of CRE-AUDIO-005 — Version 1.16.0**
+This establishes that GCC accepted the documented `-std=c23` probe with the selected strict diagnostic flags, linked the executable, and ran it successfully under the native Windows x86_64 UCRT64 environment. The probe tests a limited set of C23 features; it is not a full standard-conformance suite and is not an Audio Engine project build.
+
+ENV-003 is therefore **Done / Verified** for the documented probe and target tuple. The combined environment gate ENV-001/002/003 is complete for the initial Windows x86_64 toolchain.
+
+**Next execution task:** BUILD-001 — create the minimal CMake/Ninja skeleton, then verify a clean configure/build from a fresh build directory.
+
+**End of CRE-AUDIO-005 — Version 1.17.0**
