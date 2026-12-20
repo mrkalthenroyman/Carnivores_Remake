@@ -29,6 +29,7 @@
 21. [Emergent World Events and Shared Evidence Reuse](20-emergent-world-events-and-shared-evidence.md) — one authoritative world state, bounded derived observations, unplanned causal events, physical pressure/vibration/load boundaries and event investigation.
 22. [World Event Investigation and AI Decision Provenance](21-world-event-investigation-and-ai-decision-provenance.md) — causal evidence graphs, per-creature perception/memory/decision traces, uncertainty, and separate player/developer investigation views.
 23. [Acoustic World Information and Multi-Consumer Data Architecture](22-acoustic-world-information-and-multi-consumer-data.md) — consolidated information lifecycle and consumer-specific reuse for maps, simulation, developers, players and creatures.
+24. [Testing and Verification Strategy](23-testing-strategy-and-evidence.md) — four verification layers, the 1.0.0-rc1 comprehensive-test gate, result states and evidence/journal requirements.
 
 ## Document conventions
 
@@ -37,6 +38,7 @@
 - **Done / Verified** requires acceptance evidence and tests where applicable.
 - Design choices that remain open must be kept in the decision log rather than treated as settled facts.
 - Update the status log whenever a task, decision, test, or relevant hypothesis changes.
+- Keep code-quality reviews, experiments, execution checks and comprehensive qualification clearly distinguished; use the dedicated Audio Engine test journal for reproducible run records.
 
 ## Working directory layout
 
@@ -68,6 +70,7 @@
           20-emergent-world-events-and-shared-evidence.md
           21-world-event-investigation-and-ai-decision-provenance.md
           22-acoustic-world-information-and-multi-consumer-data.md
+          23-testing-strategy-and-evidence.md
         journal/
           README.md
           2026/
@@ -105,4 +108,5 @@
 - Review receiver-local acoustic memory: unknown-source traces, salience-weighted retention, individual divergence, uncertain retrieval, and social cues that do not imply hearing the original event.
 - Review event/decision provenance, causal versus coincident evidence, individual AI traces, player/developer investigation tiers, and bounded event-history storage.
 - Review the unified acoustic-world information lifecycle, map/content-tool integration, multi-consumer access boundaries, inactive-region persistence and bounded data reuse.
+- Maintain the adopted four-layer testing policy and prepare the comprehensive 1.0.0-rc1 acceptance plan only when the integrated baseline is ready.
 
