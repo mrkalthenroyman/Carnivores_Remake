@@ -64,7 +64,7 @@
 
 | Milestone | Status | Exit condition |
 |---|---|---|
-| M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 22 supporting docs indexed; 86 local links path-checked with no unresolved targets |
+| M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 24 supporting docs indexed; 86 local links path-checked with no unresolved targets |
 | M1 Audio fundamentals research | Planned | Notes and equations validated |
 | M2 Carnivores asset audit | Planned | Inventory and cross-version comparison |
 | M3 C API and runtime design | In Progress | Reviewed headers/API contract; compiler and build environment verification is the first gate |
