@@ -57,6 +57,8 @@
 - 20 — Emergent World Events and Shared Evidence Reuse: مصدر واحد للحقيقة الفيزيائية، وعدم تكرار حالة العالم في الأجهزة، والنتائج المشتقة قصيرة العمر، والأحداث الناشئة من تفاعل القواعد والمواد والحركة والانتشار.
 - 21 — World Event Investigation and AI Decision Provenance: سجل سببي قابل للفحص للأحداث، وملاحظات المستقبلات وذاكرتها، وعوامل قرارات AI، والتحقيق اللاعب/المطور مع حفظ عدم اليقين.
 - 22 — Acoustic World Information and Multi-Consumer Data Architecture: ربط بيانات الانبعاث والانتشار والحدث والذاكرة والتحقيق بالخريطة ومحاكاة العالم والمطور واللاعب والمخلوقات، مع ملكية بيانات موحدة وصلاحيات معرفة مختلفة.
+- 23 — Testing and Verification Strategy: طبقات مراجعة الكود والتجارب والتحقق المرحلي والتأهيل الشامل عند 1.0.0-rc1، مع قواعد حفظ الأدلة.
+- 24 — Development Environment and Executable Foundation: اختيار بيئة C على Windows، بناء CMake/Ninja، حدود المصدر والواجهات ودورة حياة التنفيذ وخطة Android اللاحقة.
 
 ---
 
