@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.10.0  
+**Version:** 1.11.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-20
 
@@ -36,7 +36,7 @@
 | P9 | Soundscape & Music | البيئة الديناميكية والموسيقى | Planned |
 | P10 | AI Perception | Stimulus صوتي مستقل عن خرج اللاعب | Planned |
 | P11 | Diagnostics & Optimization | profiler وcapture وoffline tests | Planned |
-| P12 | Platform Expansion | Android backend والتحقق | Deferred |
+| P12 | Platform Expansion | Windows/Linux/Android/Apple/HarmonyOS adapters and ABI validation; Windows Phone legacy feasibility kept separate | Deferred |
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
@@ -64,6 +64,7 @@
 - توثيق متطلبات C والمنصات والمترجمات.
 
 ### P1 — Development environment and executable foundation
+تُطبق قاعدة المصدر الموحد واختيار OS/ABI وقت البناء وفق [Shared Platform Layer](../../../shared/platform/README.md). لا يعني ذلك تنفيذ كل Adapter الآن؛ أول هدف فعلي يبقى Windows x86_64.
 راجع الوثيقة 24: [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md). التوصية الحالية للأدوات تنتظر التحقق على جهاز المطور؛ لا يُعلن اكتمال التثبيت قبل تسجيل الإصدارات ونجاح C23 probe.
 
 - تحديد وحدات C العامة والداخلية.
@@ -511,4 +512,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.10.0**
+**End of CRE-AUDIO-004 — Version 1.11.0**
