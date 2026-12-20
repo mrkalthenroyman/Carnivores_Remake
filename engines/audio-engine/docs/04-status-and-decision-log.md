@@ -11,25 +11,29 @@
 
 ## 1. Current status summary
 
-### Repository baseline
+### Current repository baseline — verified 2026-12-20
 
 - Repository: mrkalthenroyman/Carnivores_Remake
-- Default branch: main
-- Documentation work branch: docs/audio-engine-foundation
-- Repository tree was inspected on 2026-12-17.
-- Before this documentation work, the reviewed tree contained Audio Engine.md and README.md.
-- No audio-engine source implementation or test suite was present in the reviewed tree.
+- Default and sole remaining branch: main.
+- The former docs/audio-engine-foundation branch reference has been deleted after its content and commit history were integrated.
+- Pull Request #1 is closed and merged.
+- The canonical integration commit is c29ac9f8e018511bd5ba81872176db809c955aab; it retains both pre-integration histories as parents.
+- Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
+- Supporting Audio Engine documents: 22 files under engines/audio-engine/docs/.
+- Repository tree and Markdown indexes were inspected after consolidation.
+- Internal-link audit: 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This audit checked local path existence, not external URL availability or heading-fragment validity.
+- No Audio Engine runtime implementation or executable test suite is claimed by the current documentation baseline.
 
 ### Overall state
 
 | Area | Status | Notes |
 |---|---|---|
 | Repository reconnaissance | Done / Verified | Existing files and branch inspected |
-| Main architecture specification | In Progress | Updated to v2.3.0 in this documentation branch |
-| Natural acoustics specification | In Progress | Initial draft added in this documentation branch |
-| World geometry interface | In Progress | Initial draft added in this documentation branch |
-| Roadmap and workflow | In Progress | Initial draft added in this documentation branch |
-| Status and decision log | In Progress | Initial log added in this documentation branch |
+| Main architecture specification | Draft v2.3.0 — consolidated | Canonical specification is in engines/audio-engine/specification.md; technical review and implementation remain separate work |
+| Natural acoustics specification | Draft present | Initial design document is present; technical review and validation remain open |
+| World geometry interface | Draft present | Contract document is present; concrete API and integration tests remain open |
+| Roadmap and workflow | Done / Verified as planning artifact | Roadmap, task lifecycle, Git workflow and verification gates are recorded; roadmap execution remains active |
+| Status and decision log | Done / Verified as tracking artifact | Current repository and implementation status reconciled in this document |
 | C source implementation | Not Started | No implementation claimed |
 | Device backend | Not Started | API choice pending |
 | Audio resource decoder | Not Started | WAV/PCM proposal only |
@@ -53,13 +57,13 @@
 | Data-driven world capabilities and modular sub-engines | Proposed / Planned | World/region/material manifests, load-once resolution, local invalidation, sub-engine boundaries and architecture review gate documented; no resolver/runtime implemented |
 | Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
-| Documentation follow-up | In Progress | Baking pipeline and adaptive region/probe strategy added; pending review and prototype |
+| Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
 
 ## 2. Milestone status
 
 | Milestone | Status | Exit condition |
 |---|---|---|
-| M0 Repository and documentation foundation | In Progress | Docs reviewed and merged |
+| M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 22 supporting docs indexed; 86 local links path-checked with no unresolved targets |
 | M1 Audio fundamentals research | Planned | Notes and equations validated |
 | M2 Carnivores asset audit | Planned | Inventory and cross-version comparison |
 | M3 C API and runtime design | Planned | Reviewed headers/API contract |
@@ -78,11 +82,11 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | Task ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-001 | Inspect repository structure and existing audio draft | Done | Reviewed root tree and current Audio Engine.md / README.md |
-| DOC-002 | Expand main Audio Engine specification | In Progress | Current main specification is v2.0.0 on this documentation branch; shared hazard evidence, emergent event causality and single-source data reuse added |
-| DOC-003 | Write natural acoustics specification | In Progress | Initial draft added; requires review |
-| DOC-004 | Define World Geometry / Acoustic Interface | In Progress | Initial contract added; API remains conceptual |
-| DOC-005 | Add roadmap and workflow | In Progress | Initial roadmap added |
-| DOC-006 | Add status and engineering log | In Progress | Initial log added |
+| DOC-002 | Expand main Audio Engine specification | Done — Draft v2.3.0 | Canonical file is engines/audio-engine/specification.md; future technical review and revisions remain tracked as follow-up work |
+| DOC-003 | Write natural acoustics specification | Done — Draft | Document 01 is present and indexed; technical review remains open |
+| DOC-004 | Define World Geometry / Acoustic Interface | Done — Draft | Document 02 is present and indexed; concrete API design and integration verification remain open |
+| DOC-005 | Add roadmap and workflow | Done | Document 03 is present and indexed; execution status is maintained in this living log |
+| DOC-006 | Add status and engineering log | Done | Document 04 is present, indexed and reconciled with the current repository baseline |
 | MOD-001 | Define Core/Feature Module boundaries and module contract | Planned | One source tree, module IDs, interface versions, dependencies, conflicts, platform support and fallback metadata |
 | MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
 | MOD-003 | Define runtime activation and lifecycle manager | Planned | Safe initialization/activation/suspension/shutdown outside Audio Callback; distinguish engine/world/region/source scopes |
@@ -812,3 +816,36 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 ---
 
 **End of CRE-AUDIO-005 — Version 1.9.0**
+
+
+---
+
+## Final repository and documentation baseline — 2026-12-20
+
+**Closure scope:** Repository organization, canonical project-tree consolidation, journal placement, branch topology and documentation navigation. This does not mean that all acoustic research or Audio Engine design work is complete.
+
+### Verified closure results
+
+- main is the only remaining branch.
+- PR #1 is closed and merged; the former docs/audio-engine-foundation reference was subsequently deleted.
+- The merge commit preserves both histories; deleting the redundant branch name did not remove the commits reachable through main.
+- The canonical project tree and ownership boundaries are in place.
+- The Audio Engine specification and all 22 supporting documents are in their canonical directory and indexed.
+- The Project Journal and Audio Engine Journal have distinct scopes and canonical locations.
+- The root README, directory indexes and project workflow references are present.
+- 44 Markdown files were inspected for conventional inline relative links. All 86 discovered local path targets resolved. External URLs and heading-fragment targets were not part of this path-existence check.
+- The implementation status remains honest: no runtime, device backend, resource decoder, mixer, acoustic solver or production test suite is claimed as implemented.
+
+### Work that remains intentionally outside this closure
+
+- Audio fundamentals research and technical review of draft models.
+- Selection and verification of the C language standard, compiler and build system.
+- Public/internal API design, runtime lifecycle and module boundaries.
+- Windows output proof of concept, resource handling, mixing, spatial audio and acoustic propagation.
+- Platform expansion, including Android, after the initial backend boundary is proven.
+
+### Phase decision
+
+**M0 — Repository and documentation foundation: Done / Verified.**
+
+The next phase is **Audio Engine Development Environment and Executable Foundation**. It begins with toolchain and build-system evaluation, followed by the source/header layout, runtime lifecycle, test foundation and a minimal buildable executable. Research tasks not required to block this foundation remain tracked in the roadmap and are not silently marked complete.
