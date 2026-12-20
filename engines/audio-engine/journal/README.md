@@ -14,8 +14,15 @@ The journal records what happened and what evidence was available at the time. I
 ## Dated entries
 
 - [AEJ-2026-12-20 — Creating and consolidating the Audio Engine Journal](2026/12/2026-12-20.md)
+- [AEJ-2026-12-20 — Layered testing and evidence policy addendum](2026/12/2026-12-20.md#addendum--layered-testing-and-evidence-policy)
 
 New entries are organized by year and month using YYYY/MM/YYYY-MM-DD.md.
+
+## Audio Engine test records
+
+- [Test-record index and policy](tests/README.md)
+
+Execution checks and comprehensive test runs use TST-AUDIO identifiers. Experiments and defects remain in their dedicated experiment and incident indexes.
 
 ## Audio Engine incidents
 
