@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.12.0  
+**Version:** 1.13.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-20
 
@@ -65,7 +65,7 @@
 
 ### P1 — Development environment and executable foundation
 تُطبق قاعدة المصدر الموحد واختيار OS/ABI وقت البناء وفق [Shared Platform Layer](../../../shared/platform/README.md). لا يعني ذلك تنفيذ كل Adapter الآن؛ أول هدف فعلي يبقى Windows x86_64.
-راجع الوثيقة 24: [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md). التوصية الحالية للأدوات تنتظر التحقق على جهاز المطور؛ لا يُعلن اكتمال التثبيت قبل تسجيل الإصدارات ونجاح C23 probe.
+راجع الوثيقة 24: [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md). تم التحقق من أدوات Windows UCRT64 وC23 probe، كما اجتاز BUILD-001 إعداد CMake وبناء Ninja لملف Debug على Windows x86_64. لا يعني ذلك اكتمال تصميم المصدر أو API أو دورة الحياة أو Backend.
 
 - تحديد وحدات C العامة والداخلية.
 - تحديد Core boundary وFeature Module contract وmodule registry.
@@ -517,4 +517,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.12.0**
+**End of CRE-AUDIO-004 — Version 1.13.0**

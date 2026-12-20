@@ -1,8 +1,8 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.7.0  
-**Status:** Active execution plan; Windows x86_64 UCRT64 toolchain and C23 probe verified; BUILD-001 in progress  
+**Version:** 0.8.0  
+**Status:** Active execution plan; initial Windows x86_64 UCRT64 toolchain, C23 probe, and CMake/Ninja configure/build verified; BUILD-001 complete  
 **Last updated:** 2026-12-20
 
 ## 1. Purpose and scope
@@ -47,7 +47,7 @@
 - تتوفر حزم GCC وCMake وNinja وGDB في مستودع MSYS2.
 - ينتج ملفات Windows تنفيذية أصلية، ولا يفرض تشغيل المحرك داخل بيئة POSIX فرعية.
 
-**Adoption status:** Adopted for the initial Windows x86_64 UCRT64 development target on 2026-12-20. The recorded GCC 16.2.0 toolchain, exact package versions and bounded C23 feature probe are verified; the repository's CMake/Ninja configure/build gate remains open.
+**Adoption status:** Adopted for the initial Windows x86_64 UCRT64 development target on 2026-12-20. The recorded GCC 16.2.0 toolchain, exact package versions, bounded C23 feature probe and initial repository CMake/Ninja configure/build are verified for Windows x86_64.
 
 ### 3.2 Secondary compiler candidate — Clang/LLVM
 
@@ -347,18 +347,19 @@ engines/audio-engine/
 
 ## 12. Immediate next action
 
-تم إكمال ENV-01/02/03 للهدف الأول Windows x86_64: الأدوات وإصدارات الحزم والهدف الأصلي موثقة، واختبار C23 المحدود نجح في الترجمة والتشغيل.
+اكتملت بوابات ENV-01/02/03 للهدف الأول Windows x86_64، واكتملت الآن أيضاً مهمة **BUILD-001 — Done / Verified** بعد نجاح إعداد CMake وبناء Ninja النظيف من مجلد Debug أُزيل قبل التنفيذ.
 
-**BUILD-001 is In Progress** on the temporary branch `build/audio-engine-cmake-foundation`, created from the verified PR #3 merge commit. The initial CMake/Ninja scaffold now contains:
+**Next task: ARCH-001** — review and finalize the public/internal source layout and dependency boundaries. The build sentinel remains temporary until the first real implementation unit is selected. API-001 and RT-001 remain subsequent design gates; no public API, runtime lifecycle implementation or audio backend is implied by BUILD-001.
 
-- `CMakeLists.txt` with one private static-library target, `audio_engine_build_probe`.
-- `src/build_probe.c`, a temporary C23 compile sentinel using `static_assert`, `CHAR_BIT` and the C23 `bool` keyword.
-- `CMakePresets.json` with independent Windows x86_64 Ninja Debug and Release configure/build presets.
-- Build output paths under the repository-root `out/audio-engine/` directory, which is already excluded by the root `.gitignore`.
+The comprehensive Audio Engine qualification gate remains unchanged: it begins at `1.0.0-rc1`. This incremental build verification does not start that campaign.
 
-The sentinel exists only to make BUILD-001 compile a real project-owned C translation unit. It does not implement engine behavior, expose a public API, select an audio backend or settle ARCH-001 source ownership. No third-party dependency or platform audio SDK is added.
+## 13. BUILD-001 — CMake/Ninja configure and build verification
 
-**BUILD-001 exit evidence is still pending.** Run the following from the MSYS2 UCRT64 shell at the repository root:
+**Recorded:** 2026-12-20  
+**Status:** Done / Verified — initial native Windows x86_64 Debug target only.  
+**Branch:** `build/audio-engine-cmake-foundation`
+
+The developer cloned the focused branch from GitHub and ran the clean Debug configure/build from the MSYS2 UCRT64 shell, after removing the preset's build directory:
 
 ```bash
 cd engines/audio-engine
@@ -367,9 +368,26 @@ cmake --preset windows-x86_64-debug
 cmake --build --preset windows-x86_64-debug --verbose
 ```
 
-Capture the complete configure and build output, including the selected C compiler and the C23 compile command. A successful configure/build result will close BUILD-001 for this initial Windows x86_64 target only. It will not establish runtime or audio-device behavior. After that evidence is reviewed, continue with ARCH-001, API-001 and RT-001 in the documented order.
+Observed configure results:
+- CMake identified the C compiler as GNU 16.2.0.
+- Compiler ABI detection completed successfully.
+- C compile-feature detection completed successfully.
+- CMake completed configuration and generation and wrote the Ninja build files to `out/audio-engine/windows-x86_64-debug`.
 
-## 13. References
+Observed Ninja build results:
+- Step `[1/2]` compiled `src/build_probe.c` using the UCRT64 `cc.exe`, with `-g -std=c2x`.
+- Step `[2/2]` created `libaudio_engine_build_probe.a` using `ar.exe` and `ranlib.exe`.
+- Ninja returned control to the shell prompt without a reported compiler, archiver or linker error. The pasted transcript did not include a separate numeric `echo $?` line.
+
+**C23 flag clarification:** the generated compile command contains `-std=c2x`, not the newer spelling `-std=c23`. GCC 16.2 documents `c2x` as a deprecated alias for the ISO C23 mode; therefore the observed command still selects C23, and is consistent with CMake's GNU compiler mapping for `C_STANDARD 23`. This is a naming transition, not a fallback to C17 or an older standard.
+
+The developer repeated the configure/build after an unnecessary nested `cd engines/audio-engine` failed because the shell was already in that directory. Bash continued with the following commands; the configure/build output repeated successfully from the correct working directory. The navigation error did not invalidate the build result.
+
+**Scope and limitations:** this verifies fresh CMake configuration and compilation/link-archive creation for the one Windows x86_64 Debug preset. It does not verify the Release preset, a runnable engine executable, runtime lifecycle, audio-device output, any other platform/ABI, or comprehensive Audio Engine qualification. The static-library target is a temporary compile sentinel, not implemented engine functionality.
+
+## 14. References
+
+## 14. References
 
 - [MSYS2 — Supported Windows Versions](https://www.msys2.org/docs/windows_support/)
 - [MSYS2 — Environments and CRT distinctions](https://www.msys2.org/docs/environments/)
@@ -396,4 +414,4 @@ Capture the complete configure and build output, including the selected C compil
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.7.0**
+**End of CRE-AUDIO-025 — Version 0.8.0**
