@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.9.0  
+**Version:** 1.10.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-20
 
@@ -25,7 +25,7 @@
 | ID | Phase | Deliverable | Initial status |
 |---|---|---|---|
 | P0 | Research & Specification | وثائق المتطلبات والصوتيات والهندسة | In Progress |
-| P1 | API & Runtime Foundation | Audio API وRuntime وهيكل البناء | Planned |
+| P1 | Development Environment & Executable Foundation | C toolchain, CMake/Ninja build, source/API boundaries and runtime bootstrap | In Progress |
 | P2 | Backend Proof of Concept | إخراج صوتي أولي على Windows | Planned |
 | P3 | Resource System | تحميل WAV/PCM وفك الترميز والذاكرة | Planned |
 | P4 | Voices & Mixer | الأصوات النشطة والمزج والقنوات | Planned |
@@ -63,7 +63,9 @@
 - مقارنة الاستخدام الفعلي للموارد بين الإصدارات.
 - توثيق متطلبات C والمنصات والمترجمات.
 
-### P1 — API and runtime
+### P1 — Development environment and executable foundation
+راجع الوثيقة 24: [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md). التوصية الحالية للأدوات تنتظر التحقق على جهاز المطور؛ لا يُعلن اكتمال التثبيت قبل تسجيل الإصدارات ونجاح C23 probe.
+
 - تحديد وحدات C العامة والداخلية.
 - تحديد Core boundary وFeature Module contract وmodule registry.
 - تعريف build manifest/dependency validation وruntime activation lifecycle قبل تكاثر الوحدات الاختيارية.
@@ -509,4 +511,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.9.0**
+**End of CRE-AUDIO-004 — Version 1.10.0**
