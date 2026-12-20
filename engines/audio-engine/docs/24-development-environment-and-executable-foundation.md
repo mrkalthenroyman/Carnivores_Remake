@@ -1,7 +1,7 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Active execution plan; hosted/emulated validation strategy documented; local toolchain pending verification  
 **Last updated:** 2026-12-20
 
@@ -144,14 +144,16 @@ pacman -Q mingw-w64-ucrt-x86_64-gdb
 | ninja --version | Ninja 1.13.2 | Version output captured |
 | gdb --version | GDB 18.1 | Version output captured |
 
-This confirms that the four tools are callable from the UCRT64 shell and that GCC reports the expected 64-bit Windows MinGW target. It does not, by itself, record the exact MSYS2 package database versions, prove the C23 probe, or verify a project build.
+This confirms that the four tools are callable from the UCRT64 shell and that GCC reports the expected 64-bit Windows MinGW target. The developer subsequently supplied the exact installed package records:
 
-For package-level evidence, run:
+| MSYS2 package | Installed package version |
+|---|---:|
+| mingw-w64-ucrt-x86_64-gcc | 16.2.0-7 |
+| mingw-w64-ucrt-x86_64-cmake | 4.5.2-1 |
+| mingw-w64-ucrt-x86_64-ninja | 1.13.2-1 |
+| mingw-w64-ucrt-x86_64-gdb | 18.1-4 |
 
-    pacman -Q mingw-w64-ucrt-x86_64-gcc
-    pacman -Q mingw-w64-ucrt-x86_64-cmake
-    pacman -Q mingw-w64-ucrt-x86_64-ninja
-    pacman -Q mingw-w64-ucrt-x86_64-gdb
+The command and package records together establish the initial Windows UCRT64 tool installation/version baseline. They do not prove the C23 probe or verify a repository project build.
 
 ### 5.5 C23 feature probe
 
@@ -177,7 +179,7 @@ gcc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors -Werror \
 /tmp/audio_c23_probe.exe
 ```
 
-النتيجة المطلوبة: نجاح الترجمة والربط والتشغيل دون رسائل خطأ. هذا probe محدود لوضع المترجم وبعض مفردات C23، وليس اختباراً للمحرك أو دليلاً على دعم كل خصائص المعيار.
+النتيجة المطلوبة: نجاح الترجمة والربط والتشغيل دون رسائل خطأ. هذا probe محدود لوضع المترجم وبعض مفردات C23، وليس اختباراً للمحرك أو دليلاً على دعم كل خصائص المعيار. حتى الآن تم تسجيل إنشاء ملف المصدر فقط؛ لم تصل نتيجة أمر GCC أو حالة خروج البرنامج، ولذلك يبقى ENV-003 غير متحقق.
 
 ## 6. Compiler diagnostics and flags
 
@@ -366,4 +368,4 @@ engines/audio-engine/
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.4.0**
+**End of CRE-AUDIO-025 — Version 0.5.0**
