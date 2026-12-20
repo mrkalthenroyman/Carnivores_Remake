@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.12.0  
+**Version:** 1.13.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -59,6 +59,7 @@
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
 | Development environment and executable foundation | In Progress — toolchain recommendation pending local verification | Windows-first MSYS2 UCRT64/GCC 16.x with C23 is the current candidate; CMake/Ninja/GDB are recommended; no local installation or build is claimed yet |
+| Shared platform architecture | Direction Adopted / Implementation Not Started | One source tree with build-time OS/ABI selection; target families and ABI constraints are documented in shared/platform/README.md |
 
 ## 2. Milestone status
 
@@ -74,7 +75,7 @@
 | M7 World geometry adapter | Planned | Ray/material/medium/revision contract tested |
 | M8 Cave/tunnel acoustic prototype | Planned | Reference scenes and dynamic excavation test |
 | M9 Integrated audio engine | Planned | Runtime integration and regression suite |
-| M10 Android port | Deferred | Windows core stable and backend boundary proven |
+| M10 Cross-platform portability | Deferred | Windows Core stable; then validate Linux/Android, Apple and HarmonyOS targets incrementally; Windows Phone legacy remains separate |
 
 ## 3. Initial task backlog
 
@@ -88,6 +89,11 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DOC-004 | Define World Geometry / Acoustic Interface | Done — Draft | Document 02 is present and indexed; concrete API design and integration verification remain open |
 | DOC-005 | Add roadmap and workflow | Done | Document 03 is present and indexed; execution status is maintained in this living log |
 | DOC-006 | Add status and engineering log | Done | Document 04 is present, indexed and reconciled with the current repository baseline |
+| PLAT-001 | Define shared platform abstraction ownership and selection model | Done / Documented | Unified source tree, target tuple, adapter selection, runtime capability separation and support maturity levels recorded in shared/platform/README.md |
+| PLAT-002 | Establish per-platform OS/ABI target matrix | Done / Research documented | Windows, Linux, macOS, iOS, iPadOS, Android, HarmonyOS and Windows Phone legacy constraints documented; targets are not yet built |
+| PLAT-003 | Implement shared Platform API and initial Windows adapter | Planned | Start after the first toolchain/CMake foundation; add only services with more than one intended consumer |
+| PLAT-004 | Add CMake target selection for OS/ABI adapters | Planned | Configure each target independently and compile common source plus selected adapter only |
+| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple |
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
 | ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Planned | Requires execution on the user's Windows machine; record package versions and compiler target |
 | ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
