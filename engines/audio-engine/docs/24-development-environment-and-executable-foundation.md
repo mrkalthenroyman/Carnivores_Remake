@@ -1,7 +1,7 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Status:** Active execution plan; hosted/emulated validation strategy documented; local toolchain pending verification  
 **Last updated:** 2026-12-20
 
@@ -179,7 +179,16 @@ gcc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors -Werror \
 /tmp/audio_c23_probe.exe
 ```
 
-النتيجة المطلوبة: نجاح الترجمة والربط والتشغيل دون رسائل خطأ. هذا probe محدود لوضع المترجم وبعض مفردات C23، وليس اختباراً للمحرك أو دليلاً على دعم كل خصائص المعيار. حتى الآن تم تسجيل إنشاء ملف المصدر فقط؛ لم تصل نتيجة أمر GCC أو حالة خروج البرنامج، ولذلك يبقى ENV-003 غير متحقق.
+النتيجة المطلوبة: نجاح الترجمة والربط والتشغيل دون رسائل خطأ. هذا probe محدود لوضع المترجم وبعض مفردات C23، وليس اختباراً للمحرك أو دليلاً على دعم كل خصائص المعيار.
+
+**Observed result supplied by the developer (2026-12-20):**
+
+| Check | Output |
+|---|---|
+| GCC C23 compile and link | `C23_COMPILE=PASS` |
+| Probe executable | `C23_RUN_EXIT=0` |
+
+The documented probe therefore compiled, linked and ran successfully with the selected UCRT64 GCC toolchain. It verifies the tested C23 language-mode features (`static_assert` and the C23 `bool` keyword) and the Windows x86_64 executable path. It is a narrow compiler probe, not a comprehensive C23 conformance suite and not an Audio Engine build.
 
 ## 6. Compiler diagnostics and flags
 
@@ -337,9 +346,7 @@ engines/audio-engine/
 
 ## 12. Immediate next action
 
-ابدأ بتثبيت MSYS2، وتحديثه، وتثبيت الحزم المذكورة في القسم 5. لا نكتب بعد `CMakeLists.txt` أو واجهات C النهائية قبل معرفة إصدارات الأدوات والهدف الحقيقي للمترجم على جهازك.
-
-تم تسجيل مخرجات الإصدارات الأولية والهدف الأصلي في القسم 5.4. ما يزال علينا التقاط إصدارات الحزم من pacman وتنفيذ C23 feature probe وتسجيل نجاح الترجمة والتشغيل. بعد ذلك فقط نبدأ CMake skeleton وتصميم API/runtime.
+تم إكمال ENV-01/02/03 للهدف الأول Windows x86_64: الأدوات وإصدارات الحزم والهدف الأصلي موثقة، واختبار C23 المحدود نجح في الترجمة والتشغيل. انتقل الآن إلى BUILD-01: صمّم أقل CMake project skeleton قابل لإعادة البناء، مع Ninja ومجلد بناء مستقل، ثم نفّذ configure/build نظيفاً وسجّل المخرجات. بعد نجاح هذا الأساس نتابع ARCH-01 وAPI-01 وRT-01 وفق بوابات الخروج أعلاه.
 
 ## 13. References
 
@@ -368,4 +375,4 @@ engines/audio-engine/
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.5.0**
+**End of CRE-AUDIO-025 — Version 0.6.0**
