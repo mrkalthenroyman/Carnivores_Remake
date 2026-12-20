@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.15.0  
+**Version:** 1.16.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -98,8 +98,8 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | CLOUD-002 | Add hosted CI configure/compile matrix after CMake baseline | Planned | Use exact supported runner images/target tuples; capture logs and artifacts |
 | CLOUD-003 | Add target-specific emulator and remote-device checks | Planned | Select only when the platform API/backend becomes testable; distinguish virtual from physical evidence |
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
-| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | In Progress — CLI versions captured; package-manager confirmation pending | UCRT64 shell reports GCC 16.2.0, target x86_64-w64-mingw32, CMake 4.5.2, Ninja 1.13.2 and GDB 18.1; exact pacman -Q package records remain pending |
-| ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
+| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Done / Verified | UCRT64 CLI versions and exact installed package records captured: GCC 16.2.0-7, CMake 4.5.2-1, Ninja 1.13.2-1 and GDB 18.1-4; GCC target x86_64-w64-mingw32 |
+| ENV-003 | Verify C23 mode and native Windows x64 target | In Progress — source file creation reported; compile/run result pending | Need GCC compile/link output and probe process exit status; no C23 pass is claimed yet |
 | BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
 | ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
 | API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
@@ -900,11 +900,11 @@ The current recommended Windows-first setup is MSYS2 **UCRT64**, GCC 16.x as the
 
 The recommendation reflects the recorded Windows 10 x64 host. Visual Studio 2026 requirements do not list Windows 10, and MSVC's documented C modes list C11/C17/`clatest`, not an explicit stable C23 mode. MSYS2 supports Windows 10 x64 1809+ and offers UCRT64 packages. GCC supports `-std=c23`; current MSYS2 package listings show GCC 16.x. GCC-based MinGW builds should not be assumed to support sanitizer runtimes; MSYS2 documents ASan in its LLVM/Clang environment. CMake's C23 target standard is available from 3.21; Android portability will later use the official NDK CMake toolchain file and NDK Clang.
 
-This is not a claim that a project build or C23 probe has succeeded. Initial tool command outputs were subsequently captured on the developer's UCRT64 host; see DEC-ENV-002 below. Exact pacman -Q output and the C23 probe remain pending.
+The initial tool versions, target triple and exact pacman package records have now been captured on the developer's UCRT64 host; see DEC-ENV-002 and DEC-ENV-003 below. The C23 compile/link/run probe remains pending.
 
 Detailed setup commands, source layout, lifecycle proposal and open decisions are in [Document 24 — Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md).
 
-**Immediate next step:** capture the exact package versions with pacman -Q, then compile and run the documented C23 probe. Do not implement the final C API or backend before this environment gate is complete.
+**Immediate next step:** finish the C23 compile/link/run probe. Do not implement the final C API or backend before this language-mode gate is complete.
 
 
 ## 22. Shared cross-platform source tree and target ABI matrix — DEC-PLATFORM-001
@@ -989,7 +989,7 @@ PR #2 was merged into `main` on 2026-12-20 using merge commit `de43c023213009f53
 
 **Recorded:** 2026-12-20  
 **Evidence source:** Terminal output supplied by the developer from the MSYS2 UCRT64 shell.  
-**Status:** Initial CLI verification captured; package database confirmation and C23 probe pending.
+**Status:** Tool installation and package/version baseline verified; C23 probe pending.
 
 Observed command output:
 
@@ -1005,14 +1005,30 @@ Interpretation:
 - The GCC, CMake, Ninja and GDB executables are callable from the UCRT64 shell.
 - GCC reports the intended Windows x86_64 MinGW target triple.
 - These observations establish an initial toolchain baseline only. They do not prove that C23 compilation succeeds or that the repository configures/builds.
-- The developer did not include the output of the four pacman -Q queries, so exact package database versions remain unrecorded.
+- Exact package-manager records were subsequently supplied:
+  - mingw-w64-ucrt-x86_64-gcc 16.2.0-7
+  - mingw-w64-ucrt-x86_64-cmake 4.5.2-1
+  - mingw-w64-ucrt-x86_64-ninja 1.13.2-1
+  - mingw-w64-ucrt-x86_64-gdb 18.1-4
 
 Task state:
-- ENV-002: In Progress — command-line versions and target triple captured; package-manager records pending.
-- ENV-003: Planned / Awaiting result — compile, link and run the C23 feature probe, and record its exit status.
+- ENV-002: Done / Verified — tool executables, versions, target triple and installed package records captured.
+- ENV-003: In Progress — source file creation reported, but compile/link output and process exit status remain missing.
 
-**Next action:** run the four package queries in Document 24 section 5.4 and the C23 probe in section 5.5. After both results are recorded, decide whether the compiler gate is satisfied and proceed to CMake/Ninja foundation work.
+**Next action:** run the C23 compile/link command and the generated executable as separate commands, recording both exit statuses.
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.15.0**
+
+---
+
+## 25. C23 compiler probe status — DEC-ENV-003
+
+**Recorded:** 2026-12-20  
+**Status:** Source file creation reported; compilation, linking and execution not yet verified.
+
+The developer pasted the intended C23 probe source into the UCRT64 shell using a here-document. The transcript returned to the shell prompt after the here-document, but it did not include the subsequent GCC compile/link command or the execution result. Later errors show that terminal prompt text and echoed output were accidentally pasted as commands; those errors do not establish that the C23 source itself failed to compile.
+
+No Pass result is recorded. ENV-003 remains In Progress until the compiler command succeeds and the generated executable exits with status 0.
+
+**End of CRE-AUDIO-005 — Version 1.16.0**
