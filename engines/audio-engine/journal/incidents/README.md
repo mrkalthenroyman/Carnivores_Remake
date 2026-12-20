@@ -8,6 +8,6 @@ No Audio Engine incident records have been created yet.
 
 ## Recording rules
 
-Use the [incident template](../../../templates/incident-template.md). Assign identifiers sequentially using the INC-AUDIO prefix, for example INC-AUDIO-0001.
+Use the [incident template](../../../../docs/engineering-journal/templates/incident-template.md). Assign identifiers sequentially using the INC-AUDIO prefix, for example INC-AUDIO-0001.
 
 Record the exact build or commit, operating system and device, relevant configuration, prerequisites, reproduction steps, expected and actual behavior, logs or artifacts, every troubleshooting attempt, root-cause confidence, corrective change and verification. Keep failed attempts; they are part of the diagnostic history.

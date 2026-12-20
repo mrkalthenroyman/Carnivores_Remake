@@ -10,6 +10,6 @@ No Audio Engine experiment records have been created yet.
 
 ## Recording rules
 
-Use the [experiment template](../../../templates/experiment-template.md). Assign identifiers sequentially using the EXP-AUDIO prefix, for example EXP-AUDIO-0001.
+Use the [experiment template](../../../../docs/engineering-journal/templates/experiment-template.md). Assign identifiers sequentially using the EXP-AUDIO prefix, for example EXP-AUDIO-0001.
 
 Record the hypothesis or question, input data, environment, controlled variables, procedure, raw or summarized results, analysis, limitations and conclusion. A conclusion must not claim more than the evidence supports.

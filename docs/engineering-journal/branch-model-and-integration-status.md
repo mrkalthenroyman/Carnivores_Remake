@@ -1,84 +1,71 @@
 # Branch Model and Integration Status
 
 **Document ID:** CRE-PROJECT-BRANCH-001  
-**Version:** 0.1.0  
-**Created:** 2026-12-20  
+**Version:** 0.2.0  
+**Updated:** 2026-12-20  
 **Status:** Active reference
 
-## Purpose
+## Canonical repository model
 
-This document explains why the repository has multiple branches, which branch is the project baseline, how focused work is reviewed, and how branch synchronization is handled.
+Carnivores Remake uses one Git repository and one canonical integration branch: main.
 
-A Git branch is a separate line of project history. It is not a second independent repository and it does not automatically receive commits made on another branch.
+The canonical project tree is organized by ownership:
 
-## Branch roles
+- engines/ — independently owned game engines.
+- shared/ — cross-engine contracts and shared components.
+- tools/ — project-wide authoring, conversion and diagnostic tools.
+- tests/ — project-level integration and contract tests.
+- docs/ — project-wide documentation and the Project Journal.
 
-### main — project baseline
+Each engine keeps its specification, engine-specific documentation, journal, source, interfaces and focused tests together under its own directory. There must not be a second permanent home for an engine elsewhere in the repository.
 
-- main is the repository's default branch.
-- It is the shared baseline for the project.
-- Project-wide journal structure and entries currently live here.
-- Changes on main are not automatically copied into work branches.
+## Branch policy
 
-### docs/audio-engine-foundation — Audio Engine documentation work
+- main is the authoritative project state and the only permanent integration branch.
+- Focused branches may be created temporarily for bounded changes and reviewed through pull requests.
+- Do not maintain long-lived branches as alternate homes for a particular engine's files or documentation.
+- Integrate accepted work into main, verify the final tree, and retire temporary work branches when they are no longer needed.
+- Do not force-push or discard history to make branches appear synchronized.
+- Preserve commit ancestry when consolidating work so the original development history remains traceable.
+- A project branch is not a separate project directory. The canonical path is determined by the repository tree on main.
 
-- This branch contains the expanded Audio Engine design and planning documentation.
-- Its work is proposed for review through [Pull Request #1](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/1).
-- Its content is not part of the main baseline until the pull request is merged.
-- It is expected to be synchronized with main before integration when required.
+## Audio Engine consolidation — 2026-12-20
 
-Other focused branches may be created for future engines or project-wide work. Their names should communicate their scope.
+Before consolidation, Audio Engine work existed across two branches:
 
-## Current snapshot — 2026-12-20
+- main contained an early Audio Engine specification (CRE-AUDIO-001 v0.1) and the newly created Project Journal.
+- docs/audio-engine-foundation contained the expanded Audio Engine specification (CRE-AUDIO-001 v2.3.0), 22 supporting documents and a richer project overview.
+- The branches had diverged from common ancestor 9c08b78c2e1e76f7525f098adaf59eca1ddb049b. The work branch had 179 commits not yet contained in main; main had 3 commits not present on the work branch at the time of comparison.
+- Pull Request #1 was open and Draft, but GitHub reported merge conflicts (mergeable_state dirty).
 
-The following is a dated snapshot, not a permanent claim about branch state:
+The consolidation brings the work into one canonical directory:
 
-| Item | Observed value |
-|---|---|
-| main head | b2739e67738353fa224ab91cb7280afef0c97268 |
-| Audio work branch head | baa4ab6e5268747839558941539acca7ecf5ea0f |
-| Common ancestor | 9c08b78c2e1e76f7525f098adaf59eca1ddb049b |
-| Compare result (main to work branch) | Diverged |
-| Commits ahead on work branch | 179 |
-| Commits behind main | 2 |
-| Pull request | [PR #1](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/1) |
-| PR state | Open, Draft, unmerged |
-| GitHub mergeability state | dirty / not mergeable at the time checked |
+- Audio Engine specification: engines/audio-engine/specification.md.
+- Supporting documents: engines/audio-engine/docs/.
+- Audio Engine journal: engines/audio-engine/journal/.
+- Project-wide journal remains under docs/engineering-journal/.
 
-The two commits on main after the common ancestor establish the Engineering Journal structure and update the root README navigation.
+The latest proposed specification (v2.3.0) is the canonical current document. The earlier v0.1 specification remains recoverable through the pre-consolidation main history; it is not kept as a second active specification file.
 
-At this snapshot, the Engineering Journal files exist on main but not yet on docs/audio-engine-foundation. This is expected branch behavior, not file loss.
+## Integration and preservation rules
 
-The root README has also evolved independently: the work branch contains the fuller project and Audio Engine documentation overview, while main currently contains the shorter project introduction plus Engineering Journal navigation. GitHub reports PR #1 as dirty; the exact conflict paths should be inspected during conflict resolution. The README is an obvious reconciliation target because its contents differ between the two branches, but do not assume it is the only conflicting path.
+1. Keep the newest accepted version of each canonical document in its owning directory.
+2. Preserve superseded documents in Git history or an explicitly labeled archive only when there is a concrete need to keep a separately browsable file.
+3. When moving files, update all relative links and search for references to old paths.
+4. Preserve previous commits as ancestry when integrating independent branches.
+5. Reconcile content changes in shared files instead of overwriting one branch's version.
+6. After integration, inspect the entire resulting tree, verify expected document counts, scan internal links, and check that no old duplicate path remains.
+7. Update the Project Journal with what was moved, what version became canonical, what history was preserved, and any limitations.
 
-## Rules for branch synchronization
+## Temporary branch retirement
 
-1. **Do not assume automatic propagation.** A commit on main does not update a feature branch, and a commit on a feature branch does not update main.
-2. **Keep the pull request as the review boundary.** Focused work remains proposed until its PR is reviewed and merged.
-3. **Synchronize deliberately.** Before merging a long-lived branch, bring it up to date with the latest base branch using a reviewed merge or rebase workflow.
-4. **Resolve content, not just Git markers.** When the same document changed on both branches, preserve the valid information from both histories. Reconcile the project description and journal links in the root README.
-5. **Recheck after synchronization.** Inspect the PR file list and diff, ensure no unrelated content disappeared, and verify GitHub reports a mergeable state before requesting final review.
-6. **Do not force-push to hide divergence.** Preserve branch history unless a deliberate history rewrite is necessary and explicitly approved.
-7. **Do not copy branch-only files by guesswork.** Let the reviewed branch integration bring the journal files from main into the work branch; do not create competing duplicates manually.
-8. **Do not merge an open Draft PR automatically.** Keep PR #1 as Draft until its architecture review and integration checks are complete and the repository owner explicitly requests merging.
-
-## Recommended resolution sequence for PR #1
-
-1. Review the exact merge-conflict paths reported by GitHub or resolve them in a local clone.
-2. Preserve the detailed Audio Engine project overview from the work branch and the Engineering Journal navigation from main in one coherent root README.
-3. Merge or rebase the latest main history into docs/audio-engine-foundation through a deliberate, reviewable operation.
-4. Confirm the journal files are present on the work branch after synchronization.
-5. Review the resulting PR diff to ensure the journal history is not misrepresented as new Audio Engine implementation work.
-6. Recheck mergeability and keep the PR Draft until the user requests a different state.
-
-## Historical note
-
-The Engineering Journal was initially created on main on 2026-12-20. It was not backported into the Audio Engine work branch during the branch audit, because the branch already had independent documentation changes and PR #1 reported merge conflicts. The correct integration point is a deliberate branch synchronization and conflict-resolution step, not blind copying.
+A temporary branch should be retired only after its complete useful content and commit history are reachable from main, the pull request has been reconciled, and the main tree has been verified. A branch pointer that remains after integration must not be treated as a separate source of truth.
 
 ## Related records
 
-- [Engineering Journal index](README.md)
+- [Project Engineering Journal](README.md)
 - [Project Journal](project/README.md)
 - [Project entry — 2026-12-20](project/2026/12/2026-12-20.md)
-- [Audio Engine Journal](systems/audio-engine/README.md)
-- [PR #1](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/1)
+- [Audio Engine directory](../../engines/audio-engine/README.md)
+- [Audio Engine Journal](../../engines/audio-engine/journal/README.md)
+- [Pull Request #1 — historical integration work](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/1)

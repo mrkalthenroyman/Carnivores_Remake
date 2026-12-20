@@ -2,7 +2,8 @@
 
 **Scope:** Audio Engine and its dedicated subsystems  
 **Entry prefix:** AEJ  
-**Status:** Active
+**Status:** Active  
+**Canonical location:** engines/audio-engine/journal/
 
 ## Purpose
 
@@ -12,7 +13,7 @@ The journal records what happened and what evidence was available at the time. I
 
 ## Dated entries
 
-- [AEJ-2026-12-20 — Creating the Audio Engine Journal](2026/12/2026-12-20.md)
+- [AEJ-2026-12-20 — Creating and consolidating the Audio Engine Journal](2026/12/2026-12-20.md)
 
 New entries are organized by year and month using YYYY/MM/YYYY-MM-DD.md.
 
@@ -26,10 +27,11 @@ New entries are organized by year and month using YYYY/MM/YYYY-MM-DD.md.
 
 ## Related project documentation
 
-- [Audio Engine specification on main](../../../../Audio%20Engine.md)
-- [Draft PR #1 — broader Audio Engine architecture documentation](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/1)
-- [Project Journal](../../project/README.md)
-- [Engineering Journal index](../../README.md)
+- [Audio Engine specification](../specification.md)
+- [Audio Engine documentation index](../docs/README.md)
+- [Project Journal](../../../docs/engineering-journal/project/README.md)
+- [Engineering Journal index](../../../docs/engineering-journal/README.md)
+- [Branch and integration policy](../../../docs/engineering-journal/branch-model-and-integration-status.md)
 
 ## Scope guidance
 
