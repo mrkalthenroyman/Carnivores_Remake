@@ -836,7 +836,6 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.14.0**
 
 
 ---
@@ -981,3 +980,7 @@ The detailed matrix, official links and required evidence metadata are maintaine
 PR #2 was merged into `main` on 2026-12-20 using merge commit `de43c023213009f530fde9c1d505de54c4b264fb`. This integrates the environment/toolchain plan and unified platform matrix. It does not mean the compiler is installed or any build/emulator/device test has run.
 
 **Next execution gate:** install/update MSYS2 UCRT64 on the Windows x64 host, capture actual tool/package versions and target triple, then run the documented C23 probe. Keep the order in Document 24; do not start CMake or final C API implementation before that evidence is recorded.
+
+---
+
+**End of CRE-AUDIO-005 — Version 1.14.0**
