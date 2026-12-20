@@ -1019,9 +1019,6 @@ Task state:
 
 ---
 
-
----
-
 ## 25. C23 compiler probe status — DEC-ENV-003
 
 **Recorded:** 2026-12-20  
