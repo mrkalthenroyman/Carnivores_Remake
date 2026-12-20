@@ -2,7 +2,7 @@
 
 **Document ID:** CRE-AUDIO-001  
 **Current specification version:** 2.3.0  
-**Status:** Architecture and planning documentation  
+**Status:** Architecture documented; initial development/build foundation in progress  
 **Implementation status:** Runtime implementation is not established by these documents
 
 ## Canonical contents

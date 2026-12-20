@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-x86_64-debug",
+      "displayName": "Windows x86_64 Debug (MSYS2 UCRT64 / Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../out/audio-engine/windows-x86_64-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "windows-x86_64-release",
+      "displayName": "Windows x86_64 Release (MSYS2 UCRT64 / Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../out/audio-engine/windows-x86_64-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-x86_64-debug",
+      "configurePreset": "windows-x86_64-debug"
+    },
+    {
+      "name": "windows-x86_64-release",
+      "configurePreset": "windows-x86_64-release"
+    }
+  ]
+}

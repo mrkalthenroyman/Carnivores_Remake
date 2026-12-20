@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.17.0  
+**Version:** 1.19.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -14,9 +14,12 @@
 ### Current repository baseline — verified 2026-12-20
 
 - Repository: mrkalthenroyman/Carnivores_Remake
-- Default and sole remaining branch: main.
+- Default and only permanent integration branch: main.
+- Temporary working branch `build/audio-engine-cmake-foundation` was created from the PR #3 merge commit to isolate BUILD-001; it is not a permanent integration branch.
 - The former docs/audio-engine-foundation branch reference has been deleted after its content and commit history were integrated.
 - Pull Request #1 is closed and merged.
+- PR #2 is closed and merged into `main` at `de43c023213009f530fde9c1d505de54c4b264fb`.
+- PR #3 is closed and merged into `main` at `374cce8b607323c34ae2d60f5e616768cb56aa4d`; `main` was verified at this merge commit.
 - The canonical integration commit is c29ac9f8e018511bd5ba81872176db809c955aab; it retains both pre-integration histories as parents.
 - Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
 - Supporting Audio Engine documents: 24 numbered files under engines/audio-engine/docs/.
@@ -58,7 +61,7 @@
 | Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
-| Development environment and executable foundation | In Progress — toolchain recommendation pending local verification | Windows-first MSYS2 UCRT64/GCC 16.x with C23 is the current candidate; CMake/Ninja/GDB are recommended; no local installation or build is claimed yet |
+| Development environment and executable foundation | In Progress — ENV-001/002/003 and BUILD-001 complete for initial Windows x86_64 | GCC 16.2.0, CMake 4.5.2, Ninja 1.13.2, GDB 18.1, the bounded C23 probe and a clean CMake/Ninja Debug configure/build are verified; source/API/runtime design remains open |
 | Shared platform architecture | Direction Adopted / Implementation Not Started | One source tree with build-time OS/ABI selection; target families and ABI constraints are documented in shared/platform/README.md |
 
 ## 2. Milestone status
@@ -100,7 +103,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
 | ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Done / Verified | UCRT64 CLI versions and exact installed package records captured: GCC 16.2.0-7, CMake 4.5.2-1, Ninja 1.13.2-1 and GDB 18.1-4; GCC target x86_64-w64-mingw32 |
 | ENV-003 | Verify C23 mode and native Windows x64 target | Done / Verified — documented C23 probe passed | Developer supplied `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`; limited probe confirms selected C23 features and native Windows x64 executable run, not full C23 conformance |
-| BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
+| BUILD-001 | Establish CMake project and Ninja build presets | Done / Verified — Windows x86_64 Debug | Developer ran a clean configure/build from the fresh ignored `out/` preset directory; CMake detected GNU 16.2.0 and generated Ninja files; Ninja compiled the C23 sentinel and created `libaudio_engine_build_probe.a` without reported errors. Release preset and runtime are not verified. |
 | ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
 | API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
 | RT-001 | Define runtime lifecycle and state transitions | Planned | create/configure/initialize/start/stop/shutdown/destroy sequence to be reviewed |
@@ -1035,4 +1038,55 @@ ENV-003 is therefore **Done / Verified** for the documented probe and target tup
 
 **Next execution task:** BUILD-001 — create the minimal CMake/Ninja skeleton, then verify a clean configure/build from a fresh build directory.
 
-**End of CRE-AUDIO-005 — Version 1.17.0**
+## 26. PR #3 integration — platform-validation plan and Windows toolchain evidence
+
+**Recorded:** 2026-12-20  
+**Integration commit:** `374cce8b607323c34ae2d60f5e616768cb56aa4d`
+
+PR [#3 — Document hosted, emulated, and remote platform validation](https://github.com/mrkalthenroyman/Carnivores_Remake/pull/3) was merged into `main` using a merge commit. GitHub subsequently reported the pull request as closed and merged, and the `main` ref was verified at the same merge commit.
+
+The integrated documentation records:
+- the platform-validation distinctions among cross-compilation, hosted OS runners/VMs, containers, emulators/simulators, remote physical devices and local physical devices;
+- the platform-specific candidate environments and the limits of evidence they can provide;
+- the Windows UCRT64 toolchain baseline: GCC 16.2.0, target `x86_64-w64-mingw32`, CMake 4.5.2, Ninja 1.13.2 and GDB 18.1, with exact MSYS2 package versions;
+- the developer-supplied C23 probe result: `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`.
+
+The C23 result is limited to the documented feature probe and native Windows x86_64 execution. It is not full C23 conformance evidence and is not an Audio Engine repository build. PR #3 did not configure CI, build the project, run an emulator or exercise an audio device.
+
+## 27. BUILD-001 — CMake/Ninja project foundation started
+
+**Recorded:** 2026-12-20  
+**Status:** In Progress — repository configure/build evidence not yet received.
+
+A focused temporary branch, `build/audio-engine-cmake-foundation`, was created directly from the PR #3 merge commit. The initial scaffold adds:
+- `engines/audio-engine/CMakeLists.txt`;
+- `engines/audio-engine/CMakePresets.json`;
+- `engines/audio-engine/src/build_probe.c`, a temporary C23 compile sentinel and not engine runtime code.
+
+The CMake target applies C23 at target level with required standard mode and extensions disabled. The two initial presets use Ninja for Windows x86_64 Debug and Release; their independent binary directories are placed under the repository-root `out/audio-engine/` path, already ignored by Git.
+
+No CMake configure/build has yet been executed or claimed. The task remains In Progress until a clean configure and build from a freshly removed Debug build directory succeeds on the developer's MSYS2 UCRT64 host and the actual output is recorded. The result will establish only the initial native Windows x86_64 project-build baseline, not API, runtime, audio backend, device integration or comprehensive qualification.
+
+---
+
+## 28. BUILD-001 — Initial CMake/Ninja build verified
+
+**Recorded:** 2026-12-20  
+**Status:** Done / Verified — Windows x86_64 UCRT64 Debug configure/build.
+
+The developer cloned `build/audio-engine-cmake-foundation` and ran the preset after removing `out/audio-engine/windows-x86_64-debug`.
+
+Observed evidence:
+- CMake identified GNU 16.2.0, completed compiler ABI and C feature detection, then completed configure and generation.
+- Ninja executed both steps successfully: compiled `src/build_probe.c` with `-std=c2x`, then created `libaudio_engine_build_probe.a` using `ar` and `ranlib`.
+- The command returned to the shell prompt with no reported compiler or archive-creation error. A separate numeric shell exit-code line was not included in the supplied transcript.
+
+The GCC 16.2 documentation identifies `-std=c2x` as a deprecated alias for ISO C23. CMake's GNU compiler mapping emits this spelling for `C_STANDARD 23`; the command therefore selected C23, not an older language mode.
+
+A second invocation included a redundant `cd engines/audio-engine` while already in that directory. That `cd` failed, but Bash continued and the subsequent clean configure/build commands again ran from the correct directory and completed without reported errors.
+
+BUILD-001 is closed for the initial Windows x86_64 Debug configure/build gate. The Release preset, executable/runtime behavior, audio output, other OS/ABI targets and comprehensive qualification remain unverified. Next: ARCH-001, followed by API-001 and RT-001 as documented.
+
+---
+
+**End of CRE-AUDIO-005 — Version 1.19.0**

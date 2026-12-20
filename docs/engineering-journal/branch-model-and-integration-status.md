@@ -1,7 +1,7 @@
 # Branch Model and Integration Status
 
 **Document ID:** CRE-PROJECT-BRANCH-001  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Updated:** 2026-12-20  
 **Status:** Active reference
 
@@ -96,3 +96,13 @@ A fresh branch listing after retirement confirmed that **main is the only remain
 The repository organization audit also confirmed 44 Markdown files and 86 conventional inline relative Markdown links, with no unresolved local path targets. The check validated local path existence only; it did not validate external URLs or heading fragments.
 
 **Result:** The one-repository / one-canonical-tree / one-permanent-branch organization goal is complete. Main remains the sole source of truth.
+
+---
+
+## Follow-up integration and temporary build branch — 2026-12-20
+
+PR #2 and PR #3 are closed and merged into `main`. PR #3's merge commit is `374cce8b607323c34ae2d60f5e616768cb56aa4d`; the post-merge verification confirmed that `main` pointed to this commit.
+
+The repository continues to have one permanent integration branch: `main`. A focused temporary branch named `build/audio-engine-cmake-foundation` was subsequently created from the PR #3 merge commit for BUILD-001. This is a task-scoped work branch, not a second permanent home for Audio Engine and not an alternate integration branch.
+
+The branch is expected to be reviewed and integrated through a pull request after its scoped work and required evidence have been reconciled. It should be retired after integration, consistent with the branch policy above.
