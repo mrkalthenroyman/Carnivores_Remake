@@ -24,7 +24,7 @@ Audio Engine owns audio runtime, resources, rendering and mixing, acoustic propa
 
 - [Project Journal](../../docs/engineering-journal/project/README.md)
 - [Engineering Journal Index](../../docs/engineering-journal/README.md)
-- [Shared system contracts](../../shared/README.md)
+- [Shared system contracts](../../shared/README.md) — includes the [Shared Platform Layer](../../shared/platform/README.md).
 - [Repository engine map](../README.md)
 
 ## Documentation rule
