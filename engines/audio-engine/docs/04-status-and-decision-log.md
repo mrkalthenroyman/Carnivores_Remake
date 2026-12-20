@@ -1,9 +1,9 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.9.0  
+**Version:** 1.10.0  
 **Status:** Living document  
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-20
 
 > هذا السجل هو مصدر الحقيقة لحالة العمل. لا يعني إدراج بند أنه نُفذ. يتم تحديثه عند كل تغيير فعلي مع رابط commit أو PR أو نتيجة اختبار عندما تتوفر.
 
@@ -19,7 +19,7 @@
 - Pull Request #1 is closed and merged.
 - The canonical integration commit is c29ac9f8e018511bd5ba81872176db809c955aab; it retains both pre-integration histories as parents.
 - Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
-- Supporting Audio Engine documents: 22 files under engines/audio-engine/docs/.
+- Supporting Audio Engine documents: 23 numbered files under engines/audio-engine/docs/.
 - Repository tree and Markdown indexes were inspected after consolidation.
 - Internal-link audit: 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This audit checked local path existence, not external URL availability or heading-fragment validity.
 - No Audio Engine runtime implementation or executable test suite is claimed by the current documentation baseline.
@@ -40,7 +40,7 @@
 | Mixer / rendering | Not Started | Architecture only |
 | Acoustic propagation | Not Started | Models require research and prototypes |
 | Cave/tunnel integration | Not Started | Depends on World Geometry contract |
-| Tests and benchmarks | Not Started | Test plan documented; no tests implemented |
+| Testing and benchmarks | Policy Defined / Execution Not Started | Four-layer verification policy adopted; no runtime tests or benchmarks are claimed as executed |
 | Extended domains / sonification | Proposed / Deferred | Research proposal documented; no implementation |
 | Fractional material acoustics | Proposed / Deferred | Optional material-response research documented; no prototype or implementation |
 | Acoustic preprocessing and baking | Proposed / Planned | Pipeline documented; no baker, probe generator or runtime loader implemented |
@@ -87,6 +87,7 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DOC-004 | Define World Geometry / Acoustic Interface | Done — Draft | Document 02 is present and indexed; concrete API design and integration verification remain open |
 | DOC-005 | Add roadmap and workflow | Done | Document 03 is present and indexed; execution status is maintained in this living log |
 | DOC-006 | Add status and engineering log | Done | Document 04 is present, indexed and reconciled with the current repository baseline |
+| TEST-POL-001 | Define layered testing and evidence policy | Done / Verified — policy only | Document 23 and the roadmap define continuous code review, experiments, incremental execution verification and comprehensive qualification at 1.0.0-rc1; no test execution is implied |
 | MOD-001 | Define Core/Feature Module boundaries and module contract | Planned | One source tree, module IDs, interface versions, dependencies, conflicts, platform support and fallback metadata |
 | MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
 | MOD-003 | Define runtime activation and lifecycle manager | Planned | Safe initialization/activation/suspension/shutdown outside Audio Callback; distinguish engine/world/region/source scopes |
@@ -849,3 +850,23 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 **M0 — Repository and documentation foundation: Done / Verified.**
 
 The next phase is **Audio Engine Development Environment and Executable Foundation**. It begins with toolchain and build-system evaluation, followed by the source/header layout, runtime lifecycle, test foundation and a minimal buildable executable. Research tasks not required to block this foundation remain tracked in the roadmap and are not silently marked complete.
+
+
+## 20. Layered testing and evidence policy — DEC-TEST-001
+
+**Recorded:** 2026-12-20  
+**Decision:** Adopted as a development-process rule.  
+**Implementation status:** Documentation only; no test harness, test result or runtime test is claimed by this decision.
+
+Audio Engine verification is divided into four distinct layers:
+
+1. **Code Structure and Quality Review:** continuous review of source organization, API boundaries, dependency direction, ownership/lifetime, errors, compiler diagnostics and static analysis. It is not evidence of runtime correctness.
+2. **Experimental and Exploratory Tests:** isolated, hypothesis-driven prototypes and measurements. These are recorded as `EXP-AUDIO-NNNN` under `journal/experiments/`; a prototype result does not automatically become an accepted production feature.
+3. **Build and Execution Verification:** incremental, component-scoped build/run checks after a runnable artifact exists. It may include lifecycle, resource, backend, output, focused unit and post-fix checks. It does not authorize a full-engine test campaign before 1.0.
+4. **Comprehensive Audio Engine Qualification:** starts on an integrated usable release candidate `1.0.0-rc1`, covering the in-scope system, integration, regression, performance, resource, stability, compatibility and reference-scene criteria. The official `1.0.0` baseline is accepted only after blocking findings are resolved and acceptance evidence is recorded.
+
+All execution checks and formal test runs receive `TST-AUDIO-NNNN` records under `journal/tests/`. Defects receive linked `INC-AUDIO-NNNN` records when an incident record is warranted. Daily work and decisions remain chronological in the Audio Engine Journal; this status log keeps the concise current state and cross-references.
+
+The result vocabulary is Pass, Fail, Blocked, Inconclusive, Not Run and Not Applicable. Original failures and unsuccessful attempts must remain in the history; fixes and retests are appended and linked rather than replacing the evidence.
+
+The full policy and minimum evidence fields are maintained in [Document 23 — Testing and Verification Strategy](23-testing-strategy-and-evidence.md).
