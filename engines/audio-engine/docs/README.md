@@ -72,6 +72,7 @@
           21-world-event-investigation-and-ai-decision-provenance.md
           22-acoustic-world-information-and-multi-consumer-data.md
           23-testing-strategy-and-evidence.md
+          24-development-environment-and-executable-foundation.md
         journal/
           README.md
           2026/
@@ -81,6 +82,9 @@
             README.md
           experiments/
             README.md
+          tests/
+            README.md
+            test-record-template.md
 
 ## Next review focus
 
