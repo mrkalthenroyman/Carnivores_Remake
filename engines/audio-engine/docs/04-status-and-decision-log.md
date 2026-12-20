@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.13.0  
+**Version:** 1.14.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -93,7 +93,10 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PLAT-002 | Establish per-platform OS/ABI target matrix | Done / Research documented | Windows, Linux, macOS, iOS, iPadOS, Android, HarmonyOS and Windows Phone legacy constraints documented; targets are not yet built |
 | PLAT-003 | Implement shared Platform API and initial Windows adapter | Planned | Start after the first toolchain/CMake foundation; add only services with more than one intended consumer |
 | PLAT-004 | Add CMake target selection for OS/ABI adapters | Planned | Configure each target independently and compile common source plus selected adapter only |
-| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple |
+| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple and name the exact VM/emulator/remote-device evidence source |
+| CLOUD-001 | Research hosted runners, emulators and remote physical-device options | Done / Researched — plan only | Official options and evidence limitations recorded in Document 24 and shared/platform; no CI, cloud account or device run configured |
+| CLOUD-002 | Add hosted CI configure/compile matrix after CMake baseline | Planned | Use exact supported runner images/target tuples; capture logs and artifacts |
+| CLOUD-003 | Add target-specific emulator and remote-device checks | Planned | Select only when the platform API/backend becomes testable; distinguish virtual from physical evidence |
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
 | ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Planned | Requires execution on the user's Windows machine; record package versions and compiler target |
 | ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
@@ -946,3 +949,35 @@ Official constraints reviewed:
 - Windows on ARM supports native ARM64 apps; x86/x64 emulation is not equivalent to a native ARM64 build.
 
 No platform adapter, target preset, target-specific build, runtime test, device integration or distribution path is claimed as implemented by this decision.
+
+
+---
+
+## 23. Hosted, emulated and remote-device validation — DEC-PLATFORM-002
+
+**Recorded:** 2026-12-20  
+**Decision status:** Validation strategy researched and adopted; implementation not started.
+
+The project will use official hosted CI runners, platform emulators/simulators and cloud-hosted physical devices to extend platform coverage beyond hardware available locally. These environments are complementary and must not be treated as equivalent.
+
+Evidence boundaries:
+- Cross-compilation proves target configuration and compile/link only; it does not prove target execution.
+- A hosted OS VM proves only the exact OS/architecture image and checks actually run there. A container is not a substitute for a full OS VM when kernel or device behavior matters.
+- An emulator/simulator can verify supported functional APIs and lifecycle behavior; it does not establish real device performance, power, hardware routing, drivers or production audio latency.
+- A remote physical device can establish bounded integration behavior on that model; it does not establish coverage for every device in the family.
+- Distribution verification remains separate and requires the relevant packaging, signing, installation and distribution flow.
+
+Initial provider/target direction:
+- GitHub-hosted Windows, Linux and macOS runners are candidates for configure/build checks and bounded native execution. The current published runner catalogue includes x64 and selected ARM64 images; the exact label, image, SDK and billing/usage terms must be captured at job time.
+- Apple Simulator is hosted by macOS/Xcode and is useful for selected iOS/iPadOS functional checks, but Apple's documentation explicitly distinguishes simulated and physical-device capabilities and performance. Real-device checks remain required for hardware-dependent/audio integration.
+- Android Studio Emulator is the local virtual-device path. Google Cloud Developer Device Platform is the forward cloud-device candidate but is currently Preview; its documented platform and workflow coverage, billing and availability must be rechecked before CI adoption. Firebase Test Lab remains transitional only because Google has announced shutdown on 2027-09-30.
+- DevEco Studio supplies HarmonyOS emulation, and Huawei documents remote cloud-hosted physical-device sessions. Emulator limitations must be considered; use remote/physical devices for hardware-dependent evidence.
+- Windows Phone / Windows 10 Mobile remains archival/legacy research only, not a modern CI or release target.
+
+For Audio Engine, each test must record whether it exercised a native API, a virtual/emulated endpoint or a real physical audio endpoint. Simulator/CI timing must not be used as a claim for acoustic quality, production latency, underrun rate, power consumption or thermal behavior.
+
+The detailed matrix, official links and required evidence metadata are maintained in [Document 24](24-development-environment-and-executable-foundation.md) and [Shared Platform Layer](../../../shared/platform/README.md).
+
+PR #2 was merged into `main` on 2026-12-20 using merge commit `de43c023213009f530fde9c1d505de54c4b264fb`. This integrates the environment/toolchain plan and unified platform matrix. It does not mean the compiler is installed or any build/emulator/device test has run.
+
+**Next execution gate:** install/update MSYS2 UCRT64 on the Windows x64 host, capture actual tool/package versions and target triple, then run the documented C23 probe. Keep the order in Document 24; do not start CMake or final C API implementation before that evidence is recorded.
