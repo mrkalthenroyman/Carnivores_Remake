@@ -1,7 +1,7 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Active execution plan; hosted/emulated validation strategy documented; local toolchain pending verification  
 **Last updated:** 2026-12-20
 
@@ -132,7 +132,29 @@ pacman -Q mingw-w64-ucrt-x86_64-gdb
 
 المتوقع أن يكون target triple من عائلة `x86_64-w64-mingw32`. نسجل النتيجة الحقيقية ولا نستبدلها بالقيمة المتوقعة.
 
-### 5.4 C23 feature probe
+### 5.4 Initial Windows UCRT64 toolchain capture
+
+**Capture status:** Initial command-line verification received from the developer on 2026-12-20. The commands ran in the MSYS2 UCRT64 shell and returned:
+
+| Command | Observed output | Evidence status |
+|---|---|---|
+| gcc --version | GCC 16.2.0 (Rev7, built by MSYS2 project) | Version output captured |
+| gcc -dumpmachine | x86_64-w64-mingw32 | Native target triple captured |
+| cmake --version | CMake 4.5.2 | Version output captured |
+| ninja --version | Ninja 1.13.2 | Version output captured |
+| gdb --version | GDB 18.1 | Version output captured |
+
+This confirms that the four tools are callable from the UCRT64 shell and that GCC reports the expected 64-bit Windows MinGW target. It does not, by itself, record the exact MSYS2 package database versions, prove the C23 probe, or verify a project build.
+
+For package-level evidence, run:
+
+    pacman -Q mingw-w64-ucrt-x86_64-gcc
+    pacman -Q mingw-w64-ucrt-x86_64-cmake
+    pacman -Q mingw-w64-ucrt-x86_64-ninja
+    pacman -Q mingw-w64-ucrt-x86_64-gdb
+
+### 5.5 C23 feature probe
+
 
 أنشئ ملفاً مؤقتاً خارج المستودع ثم ابنِه وشغّله:
 
@@ -315,7 +337,7 @@ engines/audio-engine/
 
 ابدأ بتثبيت MSYS2، وتحديثه، وتثبيت الحزم المذكورة في القسم 5. لا نكتب بعد `CMakeLists.txt` أو واجهات C النهائية قبل معرفة إصدارات الأدوات والهدف الحقيقي للمترجم على جهازك.
 
-بعد إرسال مخرجات أوامر التحقق ونتيجة C23 probe، نسجل البيئة الفعلية ثم نبدأ CMake skeleton وتصميم API/runtime.
+تم تسجيل مخرجات الإصدارات الأولية والهدف الأصلي في القسم 5.4. ما يزال علينا التقاط إصدارات الحزم من pacman وتنفيذ C23 feature probe وتسجيل نجاح الترجمة والتشغيل. بعد ذلك فقط نبدأ CMake skeleton وتصميم API/runtime.
 
 ## 13. References
 
@@ -344,4 +366,4 @@ engines/audio-engine/
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.3.0**
+**End of CRE-AUDIO-025 — Version 0.4.0**
