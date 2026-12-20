@@ -1,0 +1,46 @@
+# Build output and generated directories
+/build/
+/out/
+/bin/
+/obj/
+/cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled objects, libraries and executables
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.pch
+
+# IDE and editor user state
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs, caches and temporary files
+*.log
+*.tmp
+*.temp
+.cache/
+.cache-*/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
