@@ -1,7 +1,7 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Active foundation plan; toolchain recommendation pending local verification  
 **Last updated:** 2026-12-20
 
@@ -22,8 +22,11 @@
 ## 2. Verified project constraints
 
 - لغة التنفيذ المستهدفة: C؛ يجب اختيار معيار محدد والتحقق من المترجم فعلياً.
-- المنصة الأولى: Windows x64.
-- هدف النقل اللاحق: Android عبر Android NDK.
+- عائلات الأهداف المخططة: Windows Desktop وLinux وmacOS وiOS وiPadOS وAndroid وHarmonyOS، مع Windows Phone/Windows 10 Mobile كهدف legacy بحثي منفصل.
+- أول هدف تنفيذ فعلي: Windows x64 على جهاز التطوير الحالي.
+- يجب التعامل مع OS/Platform وCPU architecture وABI وSDK/toolchain كأبعاد مستقلة؛ لا ننشئ حاصل ضرب افتراضياً لكل التركيبات.
+- مصفوفة الأهداف الرسمية ومستويات النضج محفوظة في [Shared Platform Layer](../../../shared/platform/README.md).
+- 32-bit لا يُفرض على الأنظمة التي لا تدعمه؛ macOS وiOS/iPadOS الحديثة أهداف 64-bit فقط، بينما Android وHarmonyOS وLinux وWindows لها مصفوفات ABIs خاصة بكل SDK.
 - يجب عزل تفاصيل نظام التشغيل وجهاز الصوت داخل Platform/Backend.
 - يجب أن تبقى Core مستقلة عن WASAPI أو XAudio2 أو أي API آخر.
 - لا نمزج object files أو static libraries مبنية لبيئات CRT/ABI مختلفة مثل UCRT وMSVCRT دون عقد توافق صريح.
@@ -77,15 +80,11 @@
 
 التوصية هي استخدام **Ninja** مع CMake في البداية. CMake هو وصف البناء، وNinja ينفذ أوامر البناء. ويمكن إنشاء ملفات Ninja على Windows والمنصات الرئيسية.
 
-### 4.3 CMake Presets
+### 4.3 CMake Presets and target tuples
 
-بعد تثبيت الأدوات والتحقق من مساراتها، نضيف `CMakePresets.json` بأسماء إعدادات واضحة:
-- `windows-gcc-debug`
-- `windows-gcc-release`
-- `windows-clang-debug` لاحقاً إذا اعتمدنا Clang.
-- `android-arm64` لاحقاً باستخدام ملف NDK toolchain الرسمي.
+بعد تثبيت الأدوات والتحقق من مساراتها، نضيف `CMakePresets.json` بأسماء تصف المنصة والمعمارية والإعداد، مثل `windows-x86_64-debug` و`windows-x86_64-release`، ثم أهداف Linux وAndroid وApple وHarmonyOS عندما تتوفر toolchains/SDKs اللازمة. يمكن استخدام preset مستقل لكل ABI؛ ولا نعيد استخدام build directory أو CMake cache بين أهداف مختلفة.
 
-لا نضيف presets بمسارات محلية مطلقة قبل معرفة مسارات التثبيت الفعلية. ولا نثبت نسخة CMake واحدة على أنها إلزامية قبل التأكد من توافقها مع Android Gradle/NDK لاحقاً.
+كل preset يستدعي toolchain/SDK المناسب ويختار ملفات المصدر المشتركة ومحولات الهدف المطلوب فقط. المصفوفة الكاملة ومستويات دعمها في [Shared Platform Layer](../../../shared/platform/README.md). لا نضيف presets بمسارات محلية مطلقة، ولا نزعم تهيئة هدف قبل توفر toolchain/SDK الخاص به.
 
 ## 5. Windows environment setup
 
@@ -245,27 +244,29 @@ engines/audio-engine/
 
 الأسماء النهائية للدوال والأنواع، وتفاصيل الحالات، واختيار static/shared library تبقى قرارات مستقلة.
 
-## 9. Windows first, Android later
+## 9. Multi-platform source and adapter strategy
 
-### Windows
+تُطبق سياسة المشروع المشتركة الموثقة في [Shared Platform Layer](../../../shared/platform/README.md): شجرة مصدر واحدة، واختيار OS/ABI وقت إعداد البناء، وترجمة code common مع Adapter/overrides الهدف المختار فقط. لا نترجم adapters غير المستهدفة، ولا نجعل المنطق الصوتي يعرف أسماء الأنظمة.
 
-يبدأ البناء على Windows x64 داخل UCRT64. وبعد تحديد حدود Backend، نقارن خيارات إخراج الصوت وفق:
-- توافق Windows 10 والمنصات المستهدفة.
-- ملاءمة C والواجهات المتاحة.
-- الكمون وbuffering.
-- فقد الجهاز واستعادته.
-- الأجهزة ومعدلات العينة والقنوات.
-- إمكان اختبار المسار دون جهاز صوت فعلي.
-- الاعتماديات والترخيص والصيانة.
+### First implementation target — Windows x86_64
 
-لا تعتمد هذه الوثيقة WASAPI أو XAudio2 أو غيرهما بعد.
+يبدأ التحقق العملي على Windows x64 داخل MSYS2 UCRT64. وبعد استقرار Core، نوسع المصفوفة تدريجياً بدلاً من محاولة تشغيل جميع المنصات في أول build.
 
-### Android
+### Planned platform families
 
-عند بدء النقل نستخدم ملف Android NDK الرسمي:
-`<NDK>/build/cmake/android.toolchain.cmake`، ونحدد ABI وAPI level في preset مستقل. لا نعيد استخدام compiler أو CRT الخاصين بـWindows.
+- Windows Desktop: x86, x86_64, ARM64؛ وARM32 فقط لملفات legacy/IoT محددة.
+- Linux: x86, x86_64, ARMv7-A, AArch64 مع تحديد libc والتوزيعة والحد الأدنى للنظام.
+- macOS: x86_64 وarm64؛ Universal binary عند الحاجة. لا يوجد هدف حديث 32-bit.
+- iOS وiPadOS: arm64 للأجهزة؛ المحاكيات أهداف منفصلة ولا تمثل دعم تطبيقات 32-bit.
+- Android: armeabi-v7a وarm64-v8a وx86 وx86_64، مع مراعاة شرط 64-bit لقنوات Google Play.
+- HarmonyOS: armeabi-v7a وarm64-v8a وx86_64 بحسب Huawei NDK والـSDK وطريق البناء الفعلي.
+- Windows Phone/Windows 10 Mobile: مسار legacy/archival منفصل لا يدخل في أهداف الإنتاج الحديثة.
 
-يستخدم NDK مترجم Clang الخاص به؛ ودعم C23 في Clang موصوف بأنه جزئي، لذا نثبت subset اللغة المستخدم ببناء Core على NDK قبل إعلان النقل متحققاً.
+لا يعني إدراج هدف في هذه الخطة أنه قابل للبناء أو التشغيل الآن. لكل هدف مستوى نضج مستقل من Architecture Planned إلى Distribution Verified. يتطلب بناء Apple SDK الأصلي الوصول إلى بيئة macOS/Xcode؛ جهاز Windows وحده لا يحقق دورة البناء والتحقق الأصلية.
+
+### Audio backend selection remains separate
+
+بعد تحديد حدود Backend، نقارن خيارات إخراج الصوت داخل كل platform family وفق دعم النظام والكمون والـbuffering وفقد الجهاز واستعادته والأجهزة ومعدلات العينة والقنوات والاعتماديات والترخيص والصيانة. لا تعتمد هذه الوثيقة WASAPI أو XAudio2 أو AAudio أو Core Audio أو غيرها بعد.
 
 ## 10. Phased execution and exit gates
 
@@ -309,4 +310,4 @@ engines/audio-engine/
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.1.0**
+**End of CRE-AUDIO-025 — Version 0.2.0**
