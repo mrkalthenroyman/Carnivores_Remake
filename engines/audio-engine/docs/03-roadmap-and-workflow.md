@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.11.0  
+**Version:** 1.12.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-20
 
@@ -396,10 +396,15 @@
 - performance budgets.
 
 ### P12 — Platform expansion
-- Android backend research.
-- native device/output adapter.
-- mobile memory and power budgets.
-- parity and fallback tests.
+- Validate target tuples incrementally using hosted native OS runners, cross toolchains, emulators/simulators and remote physical-device services where available.
+- Keep configure/compile, emulator runtime, remote physical-device integration and distribution evidence as separate maturity levels.
+- Use GitHub-hosted Windows/Linux/macOS runners for the specific published OS/architecture images available at execution time; capture runner labels and image versions.
+- Use Xcode Simulator on macOS for selected iOS/iPadOS functional checks, followed by physical-device validation for hardware-dependent behavior.
+- Use Android Studio Emulator for bounded Android API/lifecycle checks; evaluate Google Cloud Developer Device Platform for cloud devices after reviewing its Preview status, device matrix and billing. Do not make Firebase Test Lab a long-term dependency due to its announced 2027-09-30 shutdown.
+- Use DevEco Emulator for supported HarmonyOS functionality and Huawei Remote Device sessions for cloud-hosted physical-device integration.
+- Keep Windows Phone/Windows 10 Mobile on a separate archival/legacy research track.
+- Implement native device/output adapters only after the backend contract and required device behavior are understood.
+- Verify mobile memory, power and performance on physical devices; do not infer them from emulator/CI timing.
 
 ### P13 — Extended phenomena and sonification (optional)
 - distinguish physical acoustic waves from instrument measurements and derived data.
@@ -512,4 +517,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.11.0**
+**End of CRE-AUDIO-004 — Version 1.12.0**
