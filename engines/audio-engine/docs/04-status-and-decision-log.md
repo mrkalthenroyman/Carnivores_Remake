@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.10.0  
+**Version:** 1.13.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -19,7 +19,7 @@
 - Pull Request #1 is closed and merged.
 - The canonical integration commit is c29ac9f8e018511bd5ba81872176db809c955aab; it retains both pre-integration histories as parents.
 - Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
-- Supporting Audio Engine documents: 23 numbered files under engines/audio-engine/docs/.
+- Supporting Audio Engine documents: 24 numbered files under engines/audio-engine/docs/.
 - Repository tree and Markdown indexes were inspected after consolidation.
 - Pre-policy navigation audit (2026-12-20): 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This snapshot predates the testing-policy files added in the current update; the newly added policy, index and template paths were checked against the files created. The audit checked local path existence, not external URL availability or heading-fragment validity.
 - No Audio Engine runtime implementation or executable test suite is claimed by the current documentation baseline.
@@ -58,22 +58,24 @@
 | Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
+| Development environment and executable foundation | In Progress — toolchain recommendation pending local verification | Windows-first MSYS2 UCRT64/GCC 16.x with C23 is the current candidate; CMake/Ninja/GDB are recommended; no local installation or build is claimed yet |
+| Shared platform architecture | Direction Adopted / Implementation Not Started | One source tree with build-time OS/ABI selection; target families and ABI constraints are documented in shared/platform/README.md |
 
 ## 2. Milestone status
 
 | Milestone | Status | Exit condition |
 |---|---|---|
-| M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 22 supporting docs indexed; 86 local links path-checked with no unresolved targets |
+| M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 24 supporting docs indexed; 86 local links path-checked with no unresolved targets |
 | M1 Audio fundamentals research | Planned | Notes and equations validated |
 | M2 Carnivores asset audit | Planned | Inventory and cross-version comparison |
-| M3 C API and runtime design | Planned | Reviewed headers/API contract |
+| M3 C API and runtime design | In Progress | Reviewed headers/API contract; compiler and build environment verification is the first gate |
 | M4 Windows output prototype | Planned | Stable test signal and device recovery |
 | M5 Resource and voice prototype | Planned | Verified PCM playback and resource lifetime |
 | M6 Mixer and spatial prototype | Planned | Deterministic mix and spatial tests |
 | M7 World geometry adapter | Planned | Ray/material/medium/revision contract tested |
 | M8 Cave/tunnel acoustic prototype | Planned | Reference scenes and dynamic excavation test |
 | M9 Integrated audio engine | Planned | Runtime integration and regression suite |
-| M10 Android port | Deferred | Windows core stable and backend boundary proven |
+| M10 Cross-platform portability | Deferred | Windows Core stable; then validate Linux/Android, Apple and HarmonyOS targets incrementally; Windows Phone legacy remains separate |
 
 ## 3. Initial task backlog
 
@@ -87,6 +89,21 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DOC-004 | Define World Geometry / Acoustic Interface | Done — Draft | Document 02 is present and indexed; concrete API design and integration verification remain open |
 | DOC-005 | Add roadmap and workflow | Done | Document 03 is present and indexed; execution status is maintained in this living log |
 | DOC-006 | Add status and engineering log | Done | Document 04 is present, indexed and reconciled with the current repository baseline |
+| PLAT-001 | Define shared platform abstraction ownership and selection model | Done / Documented | Unified source tree, target tuple, adapter selection, runtime capability separation and support maturity levels recorded in shared/platform/README.md |
+| PLAT-002 | Establish per-platform OS/ABI target matrix | Done / Research documented | Windows, Linux, macOS, iOS, iPadOS, Android, HarmonyOS and Windows Phone legacy constraints documented; targets are not yet built |
+| PLAT-003 | Implement shared Platform API and initial Windows adapter | Planned | Start after the first toolchain/CMake foundation; add only services with more than one intended consumer |
+| PLAT-004 | Add CMake target selection for OS/ABI adapters | Planned | Configure each target independently and compile common source plus selected adapter only |
+| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple |
+| ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
+| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Planned | Requires execution on the user's Windows machine; record package versions and compiler target |
+| ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
+| BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
+| ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
+| API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
+| RT-001 | Define runtime lifecycle and state transitions | Planned | create/configure/initialize/start/stop/shutdown/destroy sequence to be reviewed |
+| EXE-001 | Build a minimal executable foundation | Planned | Small bootstrap program only; not an audio simulation feature or full-engine test |
+| WIN-001 | Compare Windows audio output APIs | Planned | Decide backend after neutral backend boundary and requirements are written |
+| AND-001 | Validate Core portability with Android NDK Clang | Deferred | Begin after Windows Core/build boundary is stable; use the official NDK CMake toolchain file |
 | TEST-POL-001 | Define layered testing and evidence policy | Done / Verified — policy only | Document 23 and the roadmap define continuous code review, experiments, incremental execution verification and comprehensive qualification at 1.0.0-rc1; no test execution is implied |
 | MOD-001 | Define Core/Feature Module boundaries and module contract | Planned | One source tree, module IDs, interface versions, dependencies, conflicts, platform support and fallback metadata |
 | MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
@@ -870,3 +887,62 @@ All execution checks and formal test runs receive `TST-AUDIO-NNNN` records under
 The result vocabulary is Pass, Fail, Blocked, Inconclusive, Not Run and Not Applicable. Original failures and unsuccessful attempts must remain in the history; fixes and retests are appended and linked rather than replacing the evidence.
 
 The full policy and minimum evidence fields are maintained in [Document 23 — Testing and Verification Strategy](23-testing-strategy-and-evidence.md).
+
+
+## 21. Development environment and executable foundation — DEC-ENV-001
+
+**Recorded:** 2026-12-20  
+**Decision status:** Initial toolchain recommendation recorded; local adoption pending.
+
+The current recommended Windows-first setup is MSYS2 **UCRT64**, GCC 16.x as the primary Windows C compiler using `-std=c23` after the local probe succeeds, CMake as the canonical build description, Ninja as the initial build executor and GDB as the debugger. Clang/LLVM CLANG64 is retained as a secondary candidate for portability and sanitizer work; each sanitizer must be tested against its compiler/runtime.
+
+The recommendation reflects the recorded Windows 10 x64 host. Visual Studio 2026 requirements do not list Windows 10, and MSVC's documented C modes list C11/C17/`clatest`, not an explicit stable C23 mode. MSYS2 supports Windows 10 x64 1809+ and offers UCRT64 packages. GCC supports `-std=c23`; current MSYS2 package listings show GCC 16.x. GCC-based MinGW builds should not be assumed to support sanitizer runtimes; MSYS2 documents ASan in its LLVM/Clang environment. CMake's C23 target standard is available from 3.21; Android portability will later use the official NDK CMake toolchain file and NDK Clang.
+
+This is not a claim that any compiler or tool has been installed or executed on the developer's PC. Actual versions, target triple and probe result must be recorded before ENV-002/ENV-003 are marked verified.
+
+Detailed setup commands, source layout, lifecycle proposal and open decisions are in [Document 24 — Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md).
+
+**Immediate next step:** install/update MSYS2 UCRT64 and capture GCC, CMake, Ninja and GDB versions. Do not implement the final C API or backend before this environment gate is complete.
+
+
+## 22. Shared cross-platform source tree and target ABI matrix — DEC-PLATFORM-001
+
+**Recorded:** 2026-12-20  
+**Decision status:** Architectural direction adopted; implementation and target verification not started.
+
+The project adopts **Unified Source Tree with Build-Time Platform and ABI Selection**. The authoritative project-wide contract is `shared/platform/README.md`.
+
+Planned platform families:
+- Windows Desktop.
+- Linux.
+- macOS.
+- iOS.
+- iPadOS.
+- Android.
+- HarmonyOS.
+- Windows Phone / Windows 10 Mobile as an isolated legacy/archival research target.
+
+The project does not promise every bitness/architecture combination for every OS. The per-platform matrix is:
+- Windows Desktop: x86, x86_64, ARM64; ARM32 only as a product-specific legacy/IoT profile.
+- Linux: x86, x86_64, ARMv7-A, AArch64, with distro/libc/ABI constraints explicitly identified.
+- macOS: x86_64 and arm64; no current 32-bit target.
+- iOS/iPadOS: arm64 device targets; simulator ABIs are separate non-shipping targets.
+- Android: armeabi-v7a, arm64-v8a, x86, x86_64.
+- HarmonyOS: armeabi-v7a, arm64-v8a, x86_64, subject to SDK/DevEco/CMake validation.
+- Windows Phone/Windows 10 Mobile: legacy device ABI/toolchain profile only; not a modern production commitment.
+
+The build target is a tuple of OS/platform, CPU architecture, ABI, SDK/minimum OS, toolchain, configuration and selected product features. CMake chooses shared source plus only the adapter/overrides for the selected target; adapters for other platforms are not compiled into that target. OS selection, architecture/ABI selection, runtime hardware capabilities and product feature selection remain separate decisions.
+
+Common platform services used by multiple engines belong in `shared/platform/`. Audio/graphics/input device APIs remain owned by their engines. POSIX-like APIs or shared Apple foundations may be reused only where behavior and ABI contracts have been verified; kernel or CPU similarities alone do not prove interchangeability.
+
+Support maturity is explicit: Architecture Planned, Configure Verified, Compile Verified, Runtime Verified, Integration Verified and Distribution Verified. Windows x86_64 remains the first implementation target. Linux/Android follow as early portability targets; Apple and HarmonyOS require their native SDK/toolchain environments; secondary ABIs and Windows Phone legacy follow when justified.
+
+Official constraints reviewed:
+- Apple macOS no longer runs 32-bit apps from Catalina 10.15.
+- Xcode 14 builds 64-bit apps only; iOS 11 ended 32-bit app execution.
+- Android NDK lists armeabi-v7a, arm64-v8a, x86 and x86_64; Google Play requires 64-bit support for apps containing native code.
+- Huawei HarmonyOS NDK documents armeabi-v7a, arm64-v8a and x86_64.
+- Windows 10 Mobile support ended 2019-12-10.
+- Windows on ARM supports native ARM64 apps; x86/x64 emulation is not equivalent to a native ARM64 build.
+
+No platform adapter, target preset, target-specific build, runtime test, device integration or distribution path is claimed as implemented by this decision.

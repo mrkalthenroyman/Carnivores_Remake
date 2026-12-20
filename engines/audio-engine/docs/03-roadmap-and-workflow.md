@@ -1,7 +1,7 @@
 # Audio Engine Roadmap and Workflow
 
 **Document ID:** CRE-AUDIO-004  
-**Version:** 1.9.0  
+**Version:** 1.11.0  
 **Status:** Active planning document  
 **Last updated:** 2026-12-20
 
@@ -25,7 +25,7 @@
 | ID | Phase | Deliverable | Initial status |
 |---|---|---|---|
 | P0 | Research & Specification | وثائق المتطلبات والصوتيات والهندسة | In Progress |
-| P1 | API & Runtime Foundation | Audio API وRuntime وهيكل البناء | Planned |
+| P1 | Development Environment & Executable Foundation | C toolchain, CMake/Ninja build, source/API boundaries and runtime bootstrap | In Progress |
 | P2 | Backend Proof of Concept | إخراج صوتي أولي على Windows | Planned |
 | P3 | Resource System | تحميل WAV/PCM وفك الترميز والذاكرة | Planned |
 | P4 | Voices & Mixer | الأصوات النشطة والمزج والقنوات | Planned |
@@ -36,7 +36,7 @@
 | P9 | Soundscape & Music | البيئة الديناميكية والموسيقى | Planned |
 | P10 | AI Perception | Stimulus صوتي مستقل عن خرج اللاعب | Planned |
 | P11 | Diagnostics & Optimization | profiler وcapture وoffline tests | Planned |
-| P12 | Platform Expansion | Android backend والتحقق | Deferred |
+| P12 | Platform Expansion | Windows/Linux/Android/Apple/HarmonyOS adapters and ABI validation; Windows Phone legacy feasibility kept separate | Deferred |
 | P13 | Extended Phenomena & Sonification | محولات بيانات البلازما/القياسات والبيانات الفلكية إلى صوت | Deferred / Optional |
 | P14 | Fractional Material Response | دراسة ونموذج أولي محدود لاستجابة مادة مسامية/كسرية داخل العالم 3D | Deferred / Optional |
 | P15 | ECS/DOD World Acoustic Integration | بيانات المناطق، أحداث العالم، إدراك المخلوقات، والاستقلال عن اللاعب | Planned architecture / Prototype later |
@@ -63,7 +63,10 @@
 - مقارنة الاستخدام الفعلي للموارد بين الإصدارات.
 - توثيق متطلبات C والمنصات والمترجمات.
 
-### P1 — API and runtime
+### P1 — Development environment and executable foundation
+تُطبق قاعدة المصدر الموحد واختيار OS/ABI وقت البناء وفق [Shared Platform Layer](../../../shared/platform/README.md). لا يعني ذلك تنفيذ كل Adapter الآن؛ أول هدف فعلي يبقى Windows x86_64.
+راجع الوثيقة 24: [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md). التوصية الحالية للأدوات تنتظر التحقق على جهاز المطور؛ لا يُعلن اكتمال التثبيت قبل تسجيل الإصدارات ونجاح C23 probe.
+
 - تحديد وحدات C العامة والداخلية.
 - تحديد Core boundary وFeature Module contract وmodule registry.
 - تعريف build manifest/dependency validation وruntime activation lifecycle قبل تكاثر الوحدات الاختيارية.
@@ -509,4 +512,4 @@
 
 ---
 
-**End of CRE-AUDIO-004 — Version 1.9.0**
+**End of CRE-AUDIO-004 — Version 1.11.0**

@@ -7,8 +7,8 @@
 يُدار المشروع داخل مستودع واحد. لكل محرك مجلد مستقل يجمع مواصفاته ووثائقه ويومياته ومصدره واختباراته المستقبلية. تبقى الأنظمة والواجهات المشتركة في مجلد واحد لمنع تكرار الملكية أو ظهور نسخ متعارضة.
 
 - [Engines](engines/README.md) — المحركات المستقلة داخل المستودع.
-- [Audio Engine](engines/audio-engine/README.md) — أول محرك موثق بالتفصيل؛ يحتوي على المواصفة و22 وثيقة مساندة ودفتره الهندسي.
-- [Shared](shared/README.md) — العقود والمكونات التي تملكها عدة محركات.
+- [Audio Engine](engines/audio-engine/README.md) — أول محرك موثق بالتفصيل؛ يحتوي على المواصفة و24 وثيقة مساندة ودفتره الهندسي.
+- [Shared](shared/README.md) — العقود والمكونات المشتركة، بما فيها [Shared Platform Layer](shared/platform/README.md) ومصفوفة المنصات والمعماريات.
 - [Tools](tools/README.md) — أدوات التطوير والتحرير والتحليل.
 - [Tests](tests/README.md) — اختبارات التكامل على مستوى المشروع.
 - [Project Documentation](docs/README.md) — الوثائق والسياسات المشتركة.
@@ -20,6 +20,7 @@
 - One permanent integration branch: main.
 - Engine ownership is defined by directory boundaries.
 - Shared contracts and reusable infrastructure have one owner under shared.
+- One cross-platform source tree selects only the requested OS/ABI adapters at build time; runtime capabilities remain a separate concern.
 - Modular architecture with explicit subsystem interfaces.
 - Data-driven configuration and content definitions.
 - Physics-inspired behavior rather than hard-coded per-location cases.

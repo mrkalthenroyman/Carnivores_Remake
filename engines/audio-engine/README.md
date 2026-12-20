@@ -10,7 +10,8 @@
 This directory is the single permanent home for Audio Engine material in the repository.
 
 - [Technical Design Specification](specification.md) — main architecture and system contract.
-- [Documentation Index](docs/README.md) — index of the 22 supporting design documents.
+- [Documentation Index](docs/README.md) — index of the 24 supporting design documents.
+- [Development Environment and Executable Foundation Plan](docs/24-development-environment-and-executable-foundation.md) — Windows-first toolchain recommendation, CMake/Ninja build plan, source layout and runtime foundation.
 - [Audio Engine Journal](journal/README.md) — dated technical history, investigations, experiments, incidents and lessons.
 
 ## Intended ownership
@@ -23,7 +24,7 @@ Audio Engine owns audio runtime, resources, rendering and mixing, acoustic propa
 
 - [Project Journal](../../docs/engineering-journal/project/README.md)
 - [Engineering Journal Index](../../docs/engineering-journal/README.md)
-- [Shared system contracts](../../shared/README.md)
+- [Shared system contracts](../../shared/README.md) — includes the [Shared Platform Layer](../../shared/platform/README.md).
 - [Repository engine map](../README.md)
 
 ## Documentation rule
