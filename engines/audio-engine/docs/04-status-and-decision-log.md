@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.10.0  
+**Version:** 1.11.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -19,7 +19,7 @@
 - Pull Request #1 is closed and merged.
 - The canonical integration commit is c29ac9f8e018511bd5ba81872176db809c955aab; it retains both pre-integration histories as parents.
 - Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
-- Supporting Audio Engine documents: 23 numbered files under engines/audio-engine/docs/.
+- Supporting Audio Engine documents: 24 numbered files under engines/audio-engine/docs/.
 - Repository tree and Markdown indexes were inspected after consolidation.
 - Pre-policy navigation audit (2026-12-20): 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This snapshot predates the testing-policy files added in the current update; the newly added policy, index and template paths were checked against the files created. The audit checked local path existence, not external URL availability or heading-fragment validity.
 - No Audio Engine runtime implementation or executable test suite is claimed by the current documentation baseline.
@@ -58,6 +58,7 @@
 | Cooperative sub-engine scheduling and player-independent event flow | Proposed / Planned | Cooperative task/result contracts, precomputed map data, and separation of events, propagation, receiver detection and output documented; no scheduler implementation |
 | Multiplayer perception and cascading world events | Proposed / Planned | Causal event lineage, physical/acoustic coupling boundary, player-specific receiver outcomes, map-assisted sensors and shared-world authority documented; no implementation |
 | Technical documentation follow-up | In Progress | Structural consolidation and link audit are complete; technical review, research and prototypes remain open |
+| Development environment and executable foundation | In Progress — toolchain recommendation pending local verification | Windows-first MSYS2 UCRT64/GCC 16.x with C23 is the current candidate; CMake/Ninja/GDB are recommended; no local installation or build is claimed yet |
 
 ## 2. Milestone status
 
@@ -66,7 +67,7 @@
 | M0 Repository and documentation foundation | Done / Verified | One canonical tree on main; PR #1 merged; old branch ref deleted; 22 supporting docs indexed; 86 local links path-checked with no unresolved targets |
 | M1 Audio fundamentals research | Planned | Notes and equations validated |
 | M2 Carnivores asset audit | Planned | Inventory and cross-version comparison |
-| M3 C API and runtime design | Planned | Reviewed headers/API contract |
+| M3 C API and runtime design | In Progress | Reviewed headers/API contract; compiler and build environment verification is the first gate |
 | M4 Windows output prototype | Planned | Stable test signal and device recovery |
 | M5 Resource and voice prototype | Planned | Verified PCM playback and resource lifetime |
 | M6 Mixer and spatial prototype | Planned | Deterministic mix and spatial tests |
@@ -87,6 +88,16 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | DOC-004 | Define World Geometry / Acoustic Interface | Done — Draft | Document 02 is present and indexed; concrete API design and integration verification remain open |
 | DOC-005 | Add roadmap and workflow | Done | Document 03 is present and indexed; execution status is maintained in this living log |
 | DOC-006 | Add status and engineering log | Done | Document 04 is present, indexed and reconciled with the current repository baseline |
+| ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
+| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Planned | Requires execution on the user's Windows machine; record package versions and compiler target |
+| ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
+| BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
+| ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
+| API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
+| RT-001 | Define runtime lifecycle and state transitions | Planned | create/configure/initialize/start/stop/shutdown/destroy sequence to be reviewed |
+| EXE-001 | Build a minimal executable foundation | Planned | Small bootstrap program only; not an audio simulation feature or full-engine test |
+| WIN-001 | Compare Windows audio output APIs | Planned | Decide backend after neutral backend boundary and requirements are written |
+| AND-001 | Validate Core portability with Android NDK Clang | Deferred | Begin after Windows Core/build boundary is stable; use the official NDK CMake toolchain file |
 | TEST-POL-001 | Define layered testing and evidence policy | Done / Verified — policy only | Document 23 and the roadmap define continuous code review, experiments, incremental execution verification and comprehensive qualification at 1.0.0-rc1; no test execution is implied |
 | MOD-001 | Define Core/Feature Module boundaries and module contract | Planned | One source tree, module IDs, interface versions, dependencies, conflicts, platform support and fallback metadata |
 | MOD-002 | Define build manifest and dependency resolution | Planned | Select modules centrally at build time; avoid scattered feature macros; compare minimal/standard/extended/research configurations |
@@ -870,3 +881,19 @@ All execution checks and formal test runs receive `TST-AUDIO-NNNN` records under
 The result vocabulary is Pass, Fail, Blocked, Inconclusive, Not Run and Not Applicable. Original failures and unsuccessful attempts must remain in the history; fixes and retests are appended and linked rather than replacing the evidence.
 
 The full policy and minimum evidence fields are maintained in [Document 23 — Testing and Verification Strategy](23-testing-strategy-and-evidence.md).
+
+
+## 21. Development environment and executable foundation — DEC-ENV-001
+
+**Recorded:** 2026-12-20  
+**Decision status:** Initial toolchain recommendation recorded; local adoption pending.
+
+The current recommended Windows-first setup is MSYS2 **UCRT64**, GCC 16.x as the primary Windows C compiler using `-std=c23` after the local probe succeeds, CMake as the canonical build description, Ninja as the initial build executor and GDB as the debugger. Clang/LLVM CLANG64 is retained as a secondary candidate for portability and sanitizer work; each sanitizer must be tested against its compiler/runtime.
+
+The recommendation reflects the recorded Windows 10 x64 host. Visual Studio 2026 requirements do not list Windows 10, and MSVC's documented C modes list C11/C17/`clatest`, not an explicit stable C23 mode. MSYS2 supports Windows 10 x64 1809+ and offers UCRT64 packages. GCC supports `-std=c23`; current MSYS2 package listings show GCC 16.x. GCC-based MinGW builds should not be assumed to support sanitizer runtimes; MSYS2 documents ASan in its LLVM/Clang environment. CMake's C23 target standard is available from 3.21; Android portability will later use the official NDK CMake toolchain file and NDK Clang.
+
+This is not a claim that any compiler or tool has been installed or executed on the developer's PC. Actual versions, target triple and probe result must be recorded before ENV-002/ENV-003 are marked verified.
+
+Detailed setup commands, source layout, lifecycle proposal and open decisions are in [Document 24 — Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md).
+
+**Immediate next step:** install/update MSYS2 UCRT64 and capture GCC, CMake, Ninja and GDB versions. Do not implement the final C API or backend before this environment gate is complete.
