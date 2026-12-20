@@ -1,7 +1,7 @@
 # Shared Platform Layer — Architecture and Target Matrix
 
 **Document ID:** CRE-SHARED-PLATFORM-001  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Adopted architectural direction; implementation not started  
 **Last updated:** 2026-12-20  
 **Owner:** shared/platform/
@@ -212,7 +212,61 @@ shared/platform/
 
 إدراج هدف في المصفوفة لا يعني أنه سينفذ في المرحلة الحالية.
 
-## 11. Relationship to Audio Engine
+## 11. Validation through hosted runners, emulators and remote devices
+
+التحقق متعدد المنصات لا يشترط امتلاك كل جهاز محلياً. يمكن استخدام CI runners والآلات الافتراضية والمحاكيات والأجهزة الحقيقية المستضافة عن بُعد، بشرط تسجيل **نوع البيئة** وحدود ما تثبته. هذه البيئات مكملة للاختبارات المحلية وليست بديلاً واحداً عن الآخر.
+
+### 11.1 Evidence boundaries
+
+| Environment | What it can establish | What it cannot establish by itself |
+|---|---|---|
+| Cross-compile toolchain | Target configuration, headers, ABI selection, compile and link | Successful execution on target OS/device |
+| Native hosted OS runner / VM | Configure, compile, link and bounded runtime checks for the exact hosted OS/architecture image | Every OS release, vendor driver or physical-device behavior |
+| Emulator / simulator | Selected OS APIs, lifecycle, filesystem/sandbox behavior and functional flows implemented by that emulator | Physical performance, power, thermal behavior, real driver behavior, exact audio latency or hardware routing |
+| Cloud-hosted physical device | Device-specific API integration and bounded behavior on the actual remote model | All devices in the product family, local acoustic quality, or release/distribution correctness |
+| Locally attached target device | Final device integration, hardware paths and user-facing behavior for that device | Coverage of every other model or ABI |
+
+A successful cross-build must never be recorded as Runtime Verified. An emulator result must name the emulator and image/version; it must not be described as a physical-device result. Provider-hosted devices must be identified as physical or virtual.
+
+### 11.2 Initial environment candidates
+
+| Target family | Candidate validation environment | Qualification notes |
+|---|---|---|
+| Windows Desktop x86_64 | Windows x64 hosted runner; Windows 10 x64 developer host | Record exact Windows image and compiler/CRT tuple. |
+| Windows Desktop ARM64 | Windows ARM64 hosted runner where available; compatible remote hardware later | Current hosted Windows ARM runners use Windows 11 ARM; they do not prove Windows 10 ARM compatibility. |
+| Linux x86_64 / AArch64 | Linux x64 and ARM64 hosted VMs; additional containers/VMs for selected distro and libc variants | A container validates its user-space image, not every host-kernel or device behavior. |
+| macOS | macOS Intel and Apple Silicon hosted runners with the required Xcode/SDK | Record Xcode, SDK and runner image. |
+| iOS / iPadOS | Xcode Simulator on a macOS host; remote physical iPhone/iPad when available (for example, AWS Device Farm) | Simulator functional results are not physical hardware or performance qualification. Confirm hardware-specific APIs and audio behavior on real devices; recheck device catalog, region and billing before selecting a farm. |
+| Android | Android Studio Emulator/AVD; Google Cloud Developer Device Platform; optional physical-device farm (for example, AWS Device Farm) | Keep NDK compile checks separate from emulator/device runtime results. Developer Device Platform is currently Preview and its available workflows/ABIs must be rechecked before use. Firebase Test Lab is scheduled for shutdown on 2027-09-30, so it is transitional rather than a long-term dependency. Recheck provider device catalog, region and billing before adoption. |
+| HarmonyOS | DevEco Studio Emulator; Huawei Remote Device service for cloud-hosted physical devices | The emulator has documented graphics, multimedia, performance and resource limitations. Use remote/physical devices for behavior that depends on actual hardware. |
+| Windows Phone / Windows 10 Mobile legacy | Archival SDK/emulator or preserved hardware if a justified research task arises | No modern release or continuous-integration commitment is made. |
+
+GitHub-hosted runner labels and images change over time. The workflow must pin or record the selected runner label and image/software versions at execution time rather than assuming that a moving `*-latest` label is immutable. Some runner classes are containers rather than full VMs; use a full VM runner when the evidence requires an operating-system environment. Availability, minutes, quotas and charges must be checked against the repository visibility and account terms before enabling recurring jobs.
+
+### 11.3 Audio Engine-specific restrictions
+
+For Audio Engine, an emulator or remote device is useful for bounded API and lifecycle checks, but it is not automatically evidence of real audio hardware behavior. Every audio-related record must state which path was exercised:
+
+- OS audio API call path and negotiated format;
+- actual output/input endpoint, virtual endpoint or emulator-provided route;
+- whether the test measured only successful API operation or measured real acoustic output;
+- whether latency, underruns, route changes, suspend/resume, CPU and memory were measured on physical hardware.
+
+Do not use emulator or shared-runner timing as a production latency, glitch-rate, power or performance claim. When a backend requires an actual audio endpoint, obtain a remote physical device or locally attached target for that integration gate.
+
+### 11.4 Required evidence metadata
+
+Each hosted, emulated or remote-device run should record:
+- target tuple: OS, architecture, ABI, SDK/minimum OS and toolchain;
+- environment kind: cross compiler, full VM, container, emulator, simulator, remote physical device or local physical device;
+- provider, runner label/image, emulator/device model and OS image/version;
+- relevant runtime/SDK and hypervisor configuration;
+- tested API/feature and explicit exclusions;
+- logs/artifacts, date, costs/quotas where applicable, and reproducible invocation.
+
+This strategy is adopted as a validation-planning rule only. No hosted runner, emulator, cloud account, device session or multi-platform build has been configured or executed by this document update.
+
+## 12. Relationship to Audio Engine
 
 تستهلك Audio Engine خدمات OS العامة من `shared/platform/` حين تكون مشتركة حقاً. أما هذه العمليات فتبقى ملك Audio Engine:
 - audio device enumeration and endpoint negotiation.
@@ -223,7 +277,7 @@ shared/platform/
 
 تنفذ Windows/Android/Linux/Apple/HarmonyOS Audio Backends عقد Audio Engine؛ ولا تتحول إلى Platform Core عام.
 
-## 12. Official references
+## 13. Official references
 
 - [Microsoft — Windows on Arm](https://learn.microsoft.com/windows/arm/overview)
 - [Microsoft — App package architectures](https://learn.microsoft.com/en-us/windows/msix/package/device-architecture)
@@ -236,7 +290,18 @@ shared/platform/
 - [Huawei — HarmonyOS NDK overview](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ndk-development-overview/)
 - [Huawei — HarmonyOS ABIs](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ohos-abi/)
 - [Huawei — Building with the HarmonyOS NDK](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/build-with-ndk-overview)
+- [GitHub Actions — Hosted runners and architectures](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+- [Apple — Running on simulated or physical devices](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
+- [Apple — Differences between Simulator and physical devices](https://help.apple.com/simulator/mac/current/en.lproj/devb0244142d.html)
+- [Android Developers — Android Emulator](https://developer.android.com/studio/run/emulator)
+- [Google Cloud — Developer Device Platform overview](https://docs.cloud.google.com/developer-device-platform/overview)
+- [Google Cloud — Developer Device Platform Device Run](https://docs.cloud.google.com/developer-device-platform/device-run)
+- [Firebase — Migration from Firebase Test Lab to Developer Device Platform](https://firebase.google.com/docs/test-lab/migrate)
+- [Huawei — DevEco Studio IDE tools and emulator](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-tools-overview/)
+- [Huawei — HarmonyOS emulator specification and limitations](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-emulator-specification/)
+- [Huawei — Running on a cloud-hosted remote device](https://developer.huawei.com/consumer/en/doc/harmonyos-guides-V2/ide-remote-real-device-0000001167977777-V2/)
+- [AWS — Device Farm real-device testing](https://docs.aws.amazon.com/devicefarm/latest/developerguide/welcome.html)
 
 ---
 
-**End of CRE-SHARED-PLATFORM-001 — Version 0.1.0**
+**End of CRE-SHARED-PLATFORM-001 — Version 0.2.0**

@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.13.0  
+**Version:** 1.17.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -93,10 +93,13 @@ Statuses: **Done**, **In Progress**, **Planned**, **Blocked**, **Deferred**.
 | PLAT-002 | Establish per-platform OS/ABI target matrix | Done / Research documented | Windows, Linux, macOS, iOS, iPadOS, Android, HarmonyOS and Windows Phone legacy constraints documented; targets are not yet built |
 | PLAT-003 | Implement shared Platform API and initial Windows adapter | Planned | Start after the first toolchain/CMake foundation; add only services with more than one intended consumer |
 | PLAT-004 | Add CMake target selection for OS/ABI adapters | Planned | Configure each target independently and compile common source plus selected adapter only |
-| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple |
+| PLAT-005 | Validate platform targets at configure/compile/runtime/distribution levels | Planned | Maintain distinct evidence level per exact OS/ABI/SDK tuple and name the exact VM/emulator/remote-device evidence source |
+| CLOUD-001 | Research hosted runners, emulators and remote physical-device options | Done / Researched — plan only | Official options and evidence limitations recorded in Document 24 and shared/platform; no CI, cloud account or device run configured |
+| CLOUD-002 | Add hosted CI configure/compile matrix after CMake baseline | Planned | Use exact supported runner images/target tuples; capture logs and artifacts |
+| CLOUD-003 | Add target-specific emulator and remote-device checks | Planned | Select only when the platform API/backend becomes testable; distinguish virtual from physical evidence |
 | ENV-001 | Evaluate Windows-first C toolchain and build-system options | Done / Research — recommendation only | MSYS2 UCRT64/GCC 16.x, CMake/Ninja/GDB recommended; actual host versions and C23 probe still pending |
-| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Planned | Requires execution on the user's Windows machine; record package versions and compiler target |
-| ENV-003 | Verify C23 mode and native Windows x64 target | Planned | Compile/run the documented C23 probe and capture compiler output |
+| ENV-002 | Install/update MSYS2 UCRT64 and initial tools | Done / Verified | UCRT64 CLI versions and exact installed package records captured: GCC 16.2.0-7, CMake 4.5.2-1, Ninja 1.13.2-1 and GDB 18.1-4; GCC target x86_64-w64-mingw32 |
+| ENV-003 | Verify C23 mode and native Windows x64 target | Done / Verified — documented C23 probe passed | Developer supplied `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`; limited probe confirms selected C23 features and native Windows x64 executable run, not full C23 conformance |
 | BUILD-001 | Establish CMake project and Ninja build presets | Planned | After local toolchain verification; keep generated output under ignored out/ |
 | ARCH-001 | Define public/internal source layout and dependency boundaries | Planned | Review header ownership, Core, Platform and Backend separation before implementation |
 | API-001 | Design public C API, error model and ownership contract | Planned | Opaque handles where useful; exact signatures remain open |
@@ -833,7 +836,6 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.9.0**
 
 
 ---
@@ -898,11 +900,11 @@ The current recommended Windows-first setup is MSYS2 **UCRT64**, GCC 16.x as the
 
 The recommendation reflects the recorded Windows 10 x64 host. Visual Studio 2026 requirements do not list Windows 10, and MSVC's documented C modes list C11/C17/`clatest`, not an explicit stable C23 mode. MSYS2 supports Windows 10 x64 1809+ and offers UCRT64 packages. GCC supports `-std=c23`; current MSYS2 package listings show GCC 16.x. GCC-based MinGW builds should not be assumed to support sanitizer runtimes; MSYS2 documents ASan in its LLVM/Clang environment. CMake's C23 target standard is available from 3.21; Android portability will later use the official NDK CMake toolchain file and NDK Clang.
 
-This is not a claim that any compiler or tool has been installed or executed on the developer's PC. Actual versions, target triple and probe result must be recorded before ENV-002/ENV-003 are marked verified.
+The initial tool versions, target triple and exact pacman package records have now been captured on the developer's UCRT64 host; see DEC-ENV-002 and DEC-ENV-003 below. The C23 compile/link/run probe remains pending.
 
 Detailed setup commands, source layout, lifecycle proposal and open decisions are in [Document 24 — Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md).
 
-**Immediate next step:** install/update MSYS2 UCRT64 and capture GCC, CMake, Ninja and GDB versions. Do not implement the final C API or backend before this environment gate is complete.
+**Immediate next step:** finish the C23 compile/link/run probe. Do not implement the final C API or backend before this language-mode gate is complete.
 
 
 ## 22. Shared cross-platform source tree and target ABI matrix — DEC-PLATFORM-001
@@ -946,3 +948,91 @@ Official constraints reviewed:
 - Windows on ARM supports native ARM64 apps; x86/x64 emulation is not equivalent to a native ARM64 build.
 
 No platform adapter, target preset, target-specific build, runtime test, device integration or distribution path is claimed as implemented by this decision.
+
+
+---
+
+## 23. Hosted, emulated and remote-device validation — DEC-PLATFORM-002
+
+**Recorded:** 2026-12-20  
+**Decision status:** Validation strategy researched and adopted; implementation not started.
+
+The project will use official hosted CI runners, platform emulators/simulators and cloud-hosted physical devices to extend platform coverage beyond hardware available locally. These environments are complementary and must not be treated as equivalent.
+
+Evidence boundaries:
+- Cross-compilation proves target configuration and compile/link only; it does not prove target execution.
+- A hosted OS VM proves only the exact OS/architecture image and checks actually run there. A container is not a substitute for a full OS VM when kernel or device behavior matters.
+- An emulator/simulator can verify supported functional APIs and lifecycle behavior; it does not establish real device performance, power, hardware routing, drivers or production audio latency.
+- A remote physical device can establish bounded integration behavior on that model; it does not establish coverage for every device in the family.
+- Distribution verification remains separate and requires the relevant packaging, signing, installation and distribution flow.
+
+Initial provider/target direction:
+- GitHub-hosted Windows, Linux and macOS runners are candidates for configure/build checks and bounded native execution. The current published runner catalogue includes x64 and selected ARM64 images; the exact label, image, SDK and billing/usage terms must be captured at job time.
+- Apple Simulator is hosted by macOS/Xcode and is useful for selected iOS/iPadOS functional checks, but Apple's documentation explicitly distinguishes simulated and physical-device capabilities and performance. Real-device checks remain required for hardware-dependent/audio integration.
+- Android Studio Emulator is the local virtual-device path. Google Cloud Developer Device Platform is the forward cloud-device candidate but is currently Preview; its documented platform and workflow coverage, billing and availability must be rechecked before CI adoption. Firebase Test Lab remains transitional only because Google has announced shutdown on 2027-09-30.
+- DevEco Studio supplies HarmonyOS emulation, and Huawei documents remote cloud-hosted physical-device sessions. Emulator limitations must be considered; use remote/physical devices for hardware-dependent evidence.
+- Windows Phone / Windows 10 Mobile remains archival/legacy research only, not a modern CI or release target.
+
+For Audio Engine, each test must record whether it exercised a native API, a virtual/emulated endpoint or a real physical audio endpoint. Simulator/CI timing must not be used as a claim for acoustic quality, production latency, underrun rate, power consumption or thermal behavior.
+
+The detailed matrix, official links and required evidence metadata are maintained in [Document 24](24-development-environment-and-executable-foundation.md) and [Shared Platform Layer](../../../shared/platform/README.md).
+
+PR #2 was merged into `main` on 2026-12-20 using merge commit `de43c023213009f530fde9c1d505de54c4b264fb`. This integrates the environment/toolchain plan and unified platform matrix. It does not mean the compiler is installed or any build/emulator/device test has run.
+
+**Next execution gate:** install/update MSYS2 UCRT64 on the Windows x64 host, capture actual tool/package versions and target triple, then run the documented C23 probe. Keep the order in Document 24; do not start CMake or final C API implementation before that evidence is recorded.
+
+---
+
+---
+
+## 24. Initial Windows UCRT64 toolchain evidence — DEC-ENV-002
+
+**Recorded:** 2026-12-20  
+**Evidence source:** Terminal output supplied by the developer from the MSYS2 UCRT64 shell.  
+**Status:** Tool installation and package/version baseline verified; C23 probe pending.
+
+Observed command output:
+
+| Command | Result |
+|---|---|
+| gcc --version | GCC 16.2.0 (Rev7, Built by MSYS2 project) |
+| gcc -dumpmachine | x86_64-w64-mingw32 |
+| cmake --version | CMake 4.5.2 |
+| ninja --version | Ninja 1.13.2 |
+| gdb --version | GDB 18.1 |
+
+Interpretation:
+- The GCC, CMake, Ninja and GDB executables are callable from the UCRT64 shell.
+- GCC reports the intended Windows x86_64 MinGW target triple.
+- These observations establish an initial toolchain baseline only. They do not prove that C23 compilation succeeds or that the repository configures/builds.
+- Exact package-manager records were subsequently supplied:
+  - mingw-w64-ucrt-x86_64-gcc 16.2.0-7
+  - mingw-w64-ucrt-x86_64-cmake 4.5.2-1
+  - mingw-w64-ucrt-x86_64-ninja 1.13.2-1
+  - mingw-w64-ucrt-x86_64-gdb 18.1-4
+
+Task state:
+- ENV-002: Done / Verified — tool executables, versions, target triple and installed package records captured.
+- ENV-003: Done / Verified — developer supplied `C23_COMPILE=PASS` and `C23_RUN_EXIT=0`. The result validates the documented feature probe only, not the full C23 standard or an Audio Engine build.
+
+**Next action:** begin BUILD-001 by establishing the minimal CMake/Ninja project skeleton and obtaining a clean configure/build result.
+
+---
+
+## 25. C23 compiler probe status — DEC-ENV-003
+
+**Recorded:** 2026-12-20  
+**Status:** Passed — compile, link and run result supplied by the developer.
+
+The developer subsequently supplied the final probe output:
+
+- `C23_COMPILE=PASS`
+- `C23_RUN_EXIT=0`
+
+This establishes that GCC accepted the documented `-std=c23` probe with the selected strict diagnostic flags, linked the executable, and ran it successfully under the native Windows x86_64 UCRT64 environment. The probe tests a limited set of C23 features; it is not a full standard-conformance suite and is not an Audio Engine project build.
+
+ENV-003 is therefore **Done / Verified** for the documented probe and target tuple. The combined environment gate ENV-001/002/003 is complete for the initial Windows x86_64 toolchain.
+
+**Next execution task:** BUILD-001 — create the minimal CMake/Ninja skeleton, then verify a clean configure/build from a fresh build directory.
+
+**End of CRE-AUDIO-005 — Version 1.17.0**
