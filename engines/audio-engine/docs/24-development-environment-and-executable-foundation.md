@@ -1,8 +1,8 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.2.0  
-**Status:** Active foundation plan; toolchain recommendation pending local verification  
+**Version:** 0.3.0  
+**Status:** Active execution plan; hosted/emulated validation strategy documented; local toolchain pending verification  
 **Last updated:** 2026-12-20
 
 ## 1. Purpose and scope
@@ -268,7 +268,32 @@ engines/audio-engine/
 
 بعد تحديد حدود Backend، نقارن خيارات إخراج الصوت داخل كل platform family وفق دعم النظام والكمون والـbuffering وفقد الجهاز واستعادته والأجهزة ومعدلات العينة والقنوات والاعتماديات والترخيص والصيانة. لا تعتمد هذه الوثيقة WASAPI أو XAudio2 أو AAudio أو Core Audio أو غيرها بعد.
 
-## 10. Phased execution and exit gates
+## 10. Hosted, emulated and remote-device validation strategy
+
+لا يشترط اختبار كل منصة امتلاك جهاز فعلي محلياً. سنستخدم بيئات CI المستضافة والمحاكيات والمحاكيات الافتراضية والأجهزة السحابية الحقيقية كلما كانت متاحة، مع تحديد ما تثبته كل بيئة وما لا تثبته. العقد المرجعي وحدود الأدلة موجودان في [Shared Platform Layer — Validation Environments](../../../shared/platform/README.md#11-validation-through-hosted-runners-emulators-and-remote-devices).
+
+الترتيب المقترح للتحقق من كل هدف:
+1. **Configure / cross-compile:** إثبات أن CMake وtoolchain وSDK يختاران ABI والمصادر الصحيحة.
+2. **Compile / link:** إثبات ترجمة الملفات المشتركة وAdapter المحدد وربطهما للهدف.
+3. **Hosted native OS runner:** تشغيل فحوص محدودة على VM/runner مطابق قدر الإمكان للهدف.
+4. **Emulator / simulator:** التحقق من واجهات النظام ودورة الحياة والتدفقات الوظيفية التي يدعمها المحاكي.
+5. **Remote physical device:** التحقق من تكامل الجهاز الفعلي عندما يكون الجهاز بعيداً أو غير متوفر محلياً.
+6. **Local physical device / distribution:** تأكيد السلوك النهائي والتعبئة والتوقيع والتثبيت عند الحاجة.
+
+لا نساوي بين هذه المستويات: نجاح cross-compilation لا يثبت التشغيل، ونتيجة المحاكي لا تثبت أداء العتاد أو استهلاك الطاقة أو سلوك driver حقيقي. بالنسبة للصوت، نسجل تحديداً هل جرى استدعاء API فقط، أو استخدام endpoint افتراضي، أو إخراج فعلي إلى جهاز صوتي؛ ولا نستخدم المحاكيات أو زمن CI لإعلان latency أو جودة صوت إنتاجية.
+
+الخيارات الأولية التي سنعيد فحص توافرها عند إعداد CI هي:
+- GitHub-hosted runners لأنظمة Windows وLinux وmacOS، بما فيها صور x64 وبعض صور ARM64؛ ويجب تسجيل runner label والصورة وإصدارات SDK الفعلية. لا نفترض أن `latest` اسم صورة ثابت.
+- Xcode Simulator على مضيف macOS لاختبارات iOS/iPadOS الوظيفية، مع اختبار الأجهزة الفعلية لاحقاً.
+- Android Studio Emulator، ثم Google Cloud Developer Device Platform للأجهزة البعيدة عند الحاجة. الخدمة الجديدة Preview وتحتاج مراجعة دعم الأجهزة والتكلفة؛ Firebase Test Lab مقرر إيقافه في 2027-09-30، ولذلك لا نعتمده كأساس طويل الأمد.
+- DevEco Studio Emulator، ثم Huawei Remote Device للوصول السحابي إلى أجهزة HarmonyOS فعلية.
+- Windows Phone يظل مساراً أرشيفياً؛ لا نضعه ضمن CI أو بوابة إصدار حديثة.
+
+تُسجل في كل نتيجة: target tuple، نوع البيئة، المضيف/المزود، صورة النظام وإصدارها، SDK/toolchain، نوع الجهاز أو المحاكي، نطاق الاختبار والاستثناءات والآثار والتكلفة/الحصة عند انطباقها.
+
+هذه خطة اختيار بيئات فقط. لم تُنشأ بعد أي workflow أو حساب سحابي ولم يُنفذ أي بناء أو جلسة محاكاة متعددة المنصات.
+
+## 11. Phased execution and exit gates
 
 | ID | Work | Exit evidence |
 |---|---|---|
@@ -282,16 +307,17 @@ engines/audio-engine/
 | WIN-01 | Compare Windows audio output APIs | Backend decision record |
 | WIN-02 | Implement bounded Windows output proof of concept | Simple output path with targeted verification record |
 | AND-01 | Validate Core with Android NDK Clang | Separate Android configure/build evidence |
+| CLOUD-01 | Select and configure hosted/virtual/remote validation environments | Exact provider, runner/image/device and evidence limits recorded before use |
 
 إن بناء وتشغيل bootstrap يعد تحققاً من الطبقة الثالثة ضمن سياسة الاختبارات، ولا يبدأ حملة التأهيل الشامل للمحرك.
 
-## 11. Immediate next action
+## 12. Immediate next action
 
 ابدأ بتثبيت MSYS2، وتحديثه، وتثبيت الحزم المذكورة في القسم 5. لا نكتب بعد `CMakeLists.txt` أو واجهات C النهائية قبل معرفة إصدارات الأدوات والهدف الحقيقي للمترجم على جهازك.
 
 بعد إرسال مخرجات أوامر التحقق ونتيجة C23 probe، نسجل البيئة الفعلية ثم نبدأ CMake skeleton وتصميم API/runtime.
 
-## 12. References
+## 13. References
 
 - [MSYS2 — Supported Windows Versions](https://www.msys2.org/docs/windows_support/)
 - [MSYS2 — Environments and CRT distinctions](https://www.msys2.org/docs/environments/)
@@ -307,7 +333,15 @@ engines/audio-engine/
 - [Android NDK — CMake](https://developer.android.com/ndk/guides/cmake)
 - [Visual Studio 2026 — System Requirements](https://learn.microsoft.com/en-us/visualstudio/releases/2026/VS-system-requirements)
 - [MSVC — C and C++ Standard Options](https://learn.microsoft.com/en-us/cpp/build/reference/std-specify-language-standard-version)
+- [GitHub Actions — Hosted runners and architectures](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+- [Apple — Running on simulated or physical devices](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
+- [Android Developers — Android Emulator](https://developer.android.com/studio/run/emulator)
+- [Google Cloud — Developer Device Platform](https://docs.cloud.google.com/developer-device-platform/overview)
+- [Firebase — Test Lab migration and shutdown schedule](https://firebase.google.com/docs/test-lab/migrate)
+- [Huawei — DevEco Studio tools and emulator](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-tools-overview/)
+- [Huawei — Emulator limitations](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-emulator-specification/)
+- [Huawei — Cloud-hosted remote physical devices](https://developer.huawei.com/consumer/en/doc/harmonyos-guides-V2/ide-remote-real-device-0000001167977777-V2/)
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.2.0**
+**End of CRE-AUDIO-025 — Version 0.3.0**
