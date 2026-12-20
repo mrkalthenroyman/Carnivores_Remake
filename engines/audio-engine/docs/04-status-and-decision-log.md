@@ -21,7 +21,7 @@
 - Canonical Audio Engine specification: engines/audio-engine/specification.md, CRE-AUDIO-001 v2.3.0.
 - Supporting Audio Engine documents: 23 numbered files under engines/audio-engine/docs/.
 - Repository tree and Markdown indexes were inspected after consolidation.
-- Internal-link audit: 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This audit checked local path existence, not external URL availability or heading-fragment validity.
+- Pre-policy navigation audit (2026-12-20): 44 Markdown files inspected; 86 conventional relative Markdown links found; 0 unresolved local path targets. This snapshot predates the testing-policy files added in the current update; the newly added policy, index and template paths were checked against the files created. The audit checked local path existence, not external URL availability or heading-fragment validity.
 - No Audio Engine runtime implementation or executable test suite is claimed by the current documentation baseline.
 
 ### Overall state
