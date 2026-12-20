@@ -30,6 +30,7 @@
 22. [World Event Investigation and AI Decision Provenance](21-world-event-investigation-and-ai-decision-provenance.md) — causal evidence graphs, per-creature perception/memory/decision traces, uncertainty, and separate player/developer investigation views.
 23. [Acoustic World Information and Multi-Consumer Data Architecture](22-acoustic-world-information-and-multi-consumer-data.md) — consolidated information lifecycle and consumer-specific reuse for maps, simulation, developers, players and creatures.
 24. [Testing and Verification Strategy](23-testing-strategy-and-evidence.md) — four verification layers, the 1.0.0-rc1 comprehensive-test gate, result states and evidence/journal requirements.
+25. [Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md) — Windows-first toolchain evaluation, C23 verification, CMake/Ninja, source architecture, runtime lifecycle and Android portability path.
 
 ## Document conventions
 
