@@ -1,7 +1,7 @@
 # Audio Engine — Project Status and Engineering Log
 
 **Document ID:** CRE-AUDIO-005  
-**Version:** 1.11.0  
+**Version:** 1.12.0  
 **Status:** Living document  
 **Last updated:** 2026-12-20
 
@@ -897,3 +897,46 @@ This is not a claim that any compiler or tool has been installed or executed on 
 Detailed setup commands, source layout, lifecycle proposal and open decisions are in [Document 24 — Development Environment and Executable Foundation](24-development-environment-and-executable-foundation.md).
 
 **Immediate next step:** install/update MSYS2 UCRT64 and capture GCC, CMake, Ninja and GDB versions. Do not implement the final C API or backend before this environment gate is complete.
+
+
+## 22. Shared cross-platform source tree and target ABI matrix — DEC-PLATFORM-001
+
+**Recorded:** 2026-12-20  
+**Decision status:** Architectural direction adopted; implementation and target verification not started.
+
+The project adopts **Unified Source Tree with Build-Time Platform and ABI Selection**. The authoritative project-wide contract is `shared/platform/README.md`.
+
+Planned platform families:
+- Windows Desktop.
+- Linux.
+- macOS.
+- iOS.
+- iPadOS.
+- Android.
+- HarmonyOS.
+- Windows Phone / Windows 10 Mobile as an isolated legacy/archival research target.
+
+The project does not promise every bitness/architecture combination for every OS. The per-platform matrix is:
+- Windows Desktop: x86, x86_64, ARM64; ARM32 only as a product-specific legacy/IoT profile.
+- Linux: x86, x86_64, ARMv7-A, AArch64, with distro/libc/ABI constraints explicitly identified.
+- macOS: x86_64 and arm64; no current 32-bit target.
+- iOS/iPadOS: arm64 device targets; simulator ABIs are separate non-shipping targets.
+- Android: armeabi-v7a, arm64-v8a, x86, x86_64.
+- HarmonyOS: armeabi-v7a, arm64-v8a, x86_64, subject to SDK/DevEco/CMake validation.
+- Windows Phone/Windows 10 Mobile: legacy device ABI/toolchain profile only; not a modern production commitment.
+
+The build target is a tuple of OS/platform, CPU architecture, ABI, SDK/minimum OS, toolchain, configuration and selected product features. CMake chooses shared source plus only the adapter/overrides for the selected target; adapters for other platforms are not compiled into that target. OS selection, architecture/ABI selection, runtime hardware capabilities and product feature selection remain separate decisions.
+
+Common platform services used by multiple engines belong in `shared/platform/`. Audio/graphics/input device APIs remain owned by their engines. POSIX-like APIs or shared Apple foundations may be reused only where behavior and ABI contracts have been verified; kernel or CPU similarities alone do not prove interchangeability.
+
+Support maturity is explicit: Architecture Planned, Configure Verified, Compile Verified, Runtime Verified, Integration Verified and Distribution Verified. Windows x86_64 remains the first implementation target. Linux/Android follow as early portability targets; Apple and HarmonyOS require their native SDK/toolchain environments; secondary ABIs and Windows Phone legacy follow when justified.
+
+Official constraints reviewed:
+- Apple macOS no longer runs 32-bit apps from Catalina 10.15.
+- Xcode 14 builds 64-bit apps only; iOS 11 ended 32-bit app execution.
+- Android NDK lists armeabi-v7a, arm64-v8a, x86 and x86_64; Google Play requires 64-bit support for apps containing native code.
+- Huawei HarmonyOS NDK documents armeabi-v7a, arm64-v8a and x86_64.
+- Windows 10 Mobile support ended 2019-12-10.
+- Windows on ARM supports native ARM64 apps; x86/x64 emulation is not equivalent to a native ARM64 build.
+
+No platform adapter, target preset, target-specific build, runtime test, device integration or distribution path is claimed as implemented by this decision.
