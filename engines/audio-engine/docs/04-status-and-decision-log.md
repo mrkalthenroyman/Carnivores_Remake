@@ -836,7 +836,7 @@ Prefer adding a dated entry rather than silently replacing historical context. C
 
 ---
 
-**End of CRE-AUDIO-005 — Version 1.9.0**
+**End of CRE-AUDIO-005 — Version 1.14.0**
 
 
 ---
