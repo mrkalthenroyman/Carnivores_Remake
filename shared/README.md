@@ -2,6 +2,11 @@
 
 This directory is the single ownership location for code, interfaces, schemas, utilities and data contracts intentionally shared by multiple engines or project tools.
 
+## Platform abstraction architecture
+
+- [Shared Platform Layer — Architecture and Target Matrix](platform/README.md) is the authoritative project-wide contract for one source tree, build-time OS/ABI selection, shared platform services, runtime capabilities and support maturity.
+- Platform-neutral services used by multiple consumers belong here. Engine-specific device APIs and backends remain owned by their engines.
+
 ## What belongs here
 
 - Cross-engine interfaces and versioned contracts.
