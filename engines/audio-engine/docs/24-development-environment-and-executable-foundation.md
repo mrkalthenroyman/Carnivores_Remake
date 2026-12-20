@@ -1,8 +1,8 @@
 # Audio Engine — Development Environment and Executable Foundation
 
 **Document ID:** CRE-AUDIO-025  
-**Version:** 0.6.0  
-**Status:** Active execution plan; hosted/emulated validation strategy documented; local toolchain pending verification  
+**Version:** 0.7.0  
+**Status:** Active execution plan; Windows x86_64 UCRT64 toolchain and C23 probe verified; BUILD-001 in progress  
 **Last updated:** 2026-12-20
 
 ## 1. Purpose and scope
@@ -47,7 +47,7 @@
 - تتوفر حزم GCC وCMake وNinja وGDB في مستودع MSYS2.
 - ينتج ملفات Windows تنفيذية أصلية، ولا يفرض تشغيل المحرك داخل بيئة POSIX فرعية.
 
-**Adoption status:** Recommended, not yet locally verified. لا نعتمد رقم الحزمة الظاهر في موقع الحزم بديلاً عن نتيجة `gcc --version` على الجهاز.
+**Adoption status:** Adopted for the initial Windows x86_64 UCRT64 development target on 2026-12-20. The recorded GCC 16.2.0 toolchain, exact package versions and bounded C23 feature probe are verified; the repository's CMake/Ninja configure/build gate remains open.
 
 ### 3.2 Secondary compiler candidate — Clang/LLVM
 
@@ -262,6 +262,7 @@ engines/audio-engine/
 - تبقى وثائق الأدلة في `journal/` منفصلة عن الاختبارات التنفيذية التي قد توضع لاحقاً في `tests/`.
 - لا نكرر الأنظمة التي ستكون ملكيتها مشتركة تحت `shared/`.
 - لا ننشئ ملفات أو مجلدات فارغة لمجرد مطابقة الرسم.
+- `src/build_probe.c` is a temporary BUILD-001 compile sentinel only; it is not a Core module, public API, runtime bootstrap or audio feature. Replace it when ARCH-001 defines the first meaningful implementation unit.
 
 ## 8. Initial runtime contract to design
 
@@ -346,7 +347,27 @@ engines/audio-engine/
 
 ## 12. Immediate next action
 
-تم إكمال ENV-01/02/03 للهدف الأول Windows x86_64: الأدوات وإصدارات الحزم والهدف الأصلي موثقة، واختبار C23 المحدود نجح في الترجمة والتشغيل. انتقل الآن إلى BUILD-01: صمّم أقل CMake project skeleton قابل لإعادة البناء، مع Ninja ومجلد بناء مستقل، ثم نفّذ configure/build نظيفاً وسجّل المخرجات. بعد نجاح هذا الأساس نتابع ARCH-01 وAPI-01 وRT-01 وفق بوابات الخروج أعلاه.
+تم إكمال ENV-01/02/03 للهدف الأول Windows x86_64: الأدوات وإصدارات الحزم والهدف الأصلي موثقة، واختبار C23 المحدود نجح في الترجمة والتشغيل.
+
+**BUILD-001 is In Progress** on the temporary branch `build/audio-engine-cmake-foundation`, created from the verified PR #3 merge commit. The initial CMake/Ninja scaffold now contains:
+
+- `CMakeLists.txt` with one private static-library target, `audio_engine_build_probe`.
+- `src/build_probe.c`, a temporary C23 compile sentinel using `static_assert`, `CHAR_BIT` and the C23 `bool` keyword.
+- `CMakePresets.json` with independent Windows x86_64 Ninja Debug and Release configure/build presets.
+- Build output paths under the repository-root `out/audio-engine/` directory, which is already excluded by the root `.gitignore`.
+
+The sentinel exists only to make BUILD-001 compile a real project-owned C translation unit. It does not implement engine behavior, expose a public API, select an audio backend or settle ARCH-001 source ownership. No third-party dependency or platform audio SDK is added.
+
+**BUILD-001 exit evidence is still pending.** Run the following from the MSYS2 UCRT64 shell at the repository root:
+
+```bash
+cd engines/audio-engine
+rm -rf ../../out/audio-engine/windows-x86_64-debug
+cmake --preset windows-x86_64-debug
+cmake --build --preset windows-x86_64-debug --verbose
+```
+
+Capture the complete configure and build output, including the selected C compiler and the C23 compile command. A successful configure/build result will close BUILD-001 for this initial Windows x86_64 target only. It will not establish runtime or audio-device behavior. After that evidence is reviewed, continue with ARCH-001, API-001 and RT-001 in the documented order.
 
 ## 13. References
 
@@ -375,4 +396,4 @@ engines/audio-engine/
 
 ---
 
-**End of CRE-AUDIO-025 — Version 0.6.0**
+**End of CRE-AUDIO-025 — Version 0.7.0**
