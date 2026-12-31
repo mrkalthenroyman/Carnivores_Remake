@@ -4,7 +4,9 @@
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 typedef struct {
     double phase;
@@ -37,8 +39,14 @@ static void on_error(AAudioStream *stream, void *user, aaudio_result_t error)
     atomic_store_explicit(&probe->error, error, memory_order_relaxed);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "--page-size") == 0) {
+        long size = sysconf(_SC_PAGESIZE);
+        if (size <= 0) return 1;
+        printf("%ld\n", size);
+        return 0;
+    }
     Probe probe = {0};
     AAudioStreamBuilder *builder = NULL;
     AAudioStream *stream = NULL;
@@ -66,8 +74,8 @@ int main(void)
     result = AAudioStream_requestStart(stream);
     if (result != AAUDIO_OK) { AAudioStream_close(stream); goto failed; }
     const struct timespec pause = {0, 50000000};
-    for (int i = 0; i < 80 && atomic_load(&probe.callbacks) < 5 &&
-         atomic_load(&probe.error) == 0; ++i) nanosleep(&pause, NULL);
+    for (int i = 0; i < 40 && atomic_load(&probe.error) == 0; ++i)
+        nanosleep(&pause, NULL);
     int callbacks = atomic_load(&probe.callbacks);
     int error = atomic_load(&probe.error);
     int xruns = AAudioStream_getXRunCount(stream);

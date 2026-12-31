@@ -8,7 +8,9 @@ Jobs use standard Ubuntu hosted runners and do not retain device images.
 The AAudio smoke test is a separate native shell process. It reports whether
 an output stream delivered callbacks. An unavailable audio service or shell
 restriction can make this check fail even when offline tests pass. The job
-summary records the result separately. This does not validate an Android
+summary records the result separately. A PulseAudio null sink captures the
+emulator's output to check for a signal, without a physical speaker.
+This does not validate an Android
 backend in the audio core or measure physical audio latency.
 
 ARM Android runtime execution, app lifecycle, and physical audio output
