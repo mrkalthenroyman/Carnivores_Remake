@@ -1,0 +1,91 @@
+name: Audio architecture validation
+
+on:
+  push:
+    branches:
+      - test/audio-architecture-validation-20261231
+    paths:
+      - 'engines/audio-engine/experiments/architecture-tests/**'
+      - '.github/workflows/audio-architecture-validation.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: engines/audio-engine/experiments/architecture-tests
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            platform: Win32
+            runner: windows-2025
+            host: X64
+          - arch: x64
+            platform: x64
+            runner: windows-2025
+            host: X64
+          - arch: ARM64
+            platform: ARM64
+            runner: windows-11-arm
+            host: Arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify host architecture
+        shell: pwsh
+        run: |
+          $hostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          Write-Host "Host OS architecture $hostArch"
+          if ($hostArch -ne '${{ matrix.host }}') { throw "Unexpected host architecture" }
+      - name: Configure
+        run: cmake -S . -B build -A ${{ matrix.platform }}
+      - name: Build
+        run: cmake --build build --config Release --parallel 2
+      - name: Verify PE architecture
+        shell: pwsh
+        run: |
+          $pe = ./verify-pe.ps1 -File build/Release/native_audio_tests.exe
+          $pe | Format-List
+          if ($pe.Architecture -ne '${{ matrix.arch }}') { throw "Unexpected PE architecture" }
+      - name: Test offline mixer
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Test WASAPI on ARM64
+        id: wasapi
+        if: matrix.arch == 'ARM64'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          & ./build/Release/native_audio_device.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Summarize ARM64 WASAPI result
+        if: always() && matrix.arch == 'ARM64'
+        shell: pwsh
+        env:
+          WASAPI_OUTCOME: ${{ steps.wasapi.outcome }}
+        run: |
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "ARM64 WASAPI step outcome: $env:WASAPI_OUTCOME. See the device test log for the backend stage and error code."
+
+  linux-arm32:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install ARM compiler and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-arm-linux-gnueabihf qemu-user
+      - name: Build ARMv7
+        run: |
+          cmake -S . -B build-arm32 -DCMAKE_TOOLCHAIN_FILE=cmake/armhf-linux.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-arm32 --parallel 2
+      - name: Verify ARM32 ELF
+        run: |
+          readelf -h build-arm32/native_audio_tests
+          readelf -h build-arm32/native_audio_tests | grep -E 'Class:.*ELF32'
+          readelf -h build-arm32/native_audio_tests | grep -E 'Machine:.*ARM'
+      - name: Test offline mixer under QEMU
+        run: ctest --test-dir build-arm32 --output-on-failure
