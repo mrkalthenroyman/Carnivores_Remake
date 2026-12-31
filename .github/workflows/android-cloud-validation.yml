@@ -1,0 +1,56 @@
+name: Android cloud audio validation
+
+on:
+  push:
+    branches: [test/android-cloud-validation-20261231]
+    paths:
+      - '.github/workflows/android-cloud-validation.yml'
+      - 'engines/audio-engine/experiments/architecture-tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android API ${{ matrix.api }} (${{ matrix.abi }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 26
+            abi: x86
+            image: 'system-images;android-26;google_apis;x86'
+          - api: 30
+            abi: x86_64
+            image: 'system-images;android-30;google_apis;x86_64'
+          - api: 36
+            abi: x86_64
+            image: 'system-images;android-36;google_apis_ps16k;x86_64'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Prepare Android SDK and KVM
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          echo "Free space before setup:"
+          df -h /
+          test -c /dev/kvm
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$manager"
+          set +o pipefail
+          yes | "$manager" --licenses >/dev/null
+          set -o pipefail
+          "$manager" --install 'ndk;27.2.12479018' 'platform-tools' 'emulator' "$IMAGE"
+      - name: Build and run Android audio checks
+        env:
+          API: ${{ matrix.api }}
+          ABI: ${{ matrix.abi }}
+          IMAGE: ${{ matrix.image }}
+        run: bash engines/audio-engine/experiments/architecture-tests/android-ci/run.sh
